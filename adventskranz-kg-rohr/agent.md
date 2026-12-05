@@ -5,6 +5,7 @@ Arbeitsanweisung und Projektstand für KI-Agenten. Sprache mit dem Nutzer: **Deu
 ## Zuerst lesen
 
 1. `README.md` in diesem Ordner: Aufbau, Maße, Elektronik, Entscheidungen des Nutzers, offene Punkte.
+   `anleitung_elektronik.md`: Teileliste und Bauschritte der Elektronik. Bei Änderungen an Schaltung oder Teilen mitpflegen.
 2. `adventskerze.scad`: alle Teile in einer Datei, Auswahl über `teil` (und `variante` für Deckel/Box).
 3. `esphome/adventskranz.yaml`: Firmware mit Advents-Automatik.
 

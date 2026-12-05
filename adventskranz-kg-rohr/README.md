@@ -32,6 +32,7 @@ Vier Kerzen aus KG-Rohr DN 90 für einen großen Adventskranz im Freien. Jede Ke
 | `stl/wachslaeufer.stl` | 6 Wachsläufer auf einer Platte | flach |
 | `stl/variante1/` | Alternative: Box mit Innengewinde steckt im Rohr, Deckel mit Außengewinde | |
 | `adventskerze.scad` | Parametrisches Modell aller Teile | |
+| `anleitung_elektronik.md` | Teileliste und Bauanleitung Elektronik | |
 | `esphome/adventskranz.yaml` | ESPHome-Firmware mit Advents-Automatik | |
 | `werkzeuge/exportiere.sh` | Erzeugt alle STLs und Bilder neu | |
 | `werkzeuge/pruefe_gewinde.py` | Kollisionsprüfung Gewinde Deckel/Box | |
@@ -56,6 +57,8 @@ Das Modell braucht OpenSCAD (≥ 2021.01) und die Bibliothek [BOSL2](https://git
 **Gewinde-Prüfung (CAD):** Bei 12 mm Gewindelänge in beiden Varianten gerechnet, in der passenden Drehlage keine Überschneidung. Für die aktuelle Länge von 8 mm (Variante 2) mit `werkzeuge/pruefe_gewinde.py` nachgeprüft: in der Drehlage 300° keine Überschneidung, in den anderen 60°-Schritten Überschneidung. Das ist erwartet, weil das Gewinde nur in einer Lage ineinandergreift. Ein Probedruck steht noch aus.
 
 ## Elektronik
+
+Schritt-für-Schritt-Anleitung mit vollständiger Teileliste: [`anleitung_elektronik.md`](anleitung_elektronik.md).
 
 - **Flamme:** Flammen-COB 3 V, max. 20 mA, 1800 K, mit eingebautem Flacker-IC (AliExpress 1005010217684037). Sie flackert selbst und wird nur ein- und ausgeschaltet. Nicht per PWM dimmen. Vorwiderstand an 5 V ca. 100 Ω, am Muster nachmessen.
 - **Controller:** ESP32-WROOM-Devboard, in Buchsenleisten auf Lochraster 4×6 cm.

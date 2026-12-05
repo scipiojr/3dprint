@@ -100,8 +100,8 @@ schl_stift   = 2.6;    // Kernloch für 2 Schrauben M3 x 12 als Stifte
 pfosten_x    = 60.5;   // Pfosten Außenmaß lange Seite (gemessen)
 pfosten_y    = 42.1;   // Pfosten Außenmaß kurze Seite (gemessen)
 pfosten_spiel= 0.8;    // Spiel gesamt je Richtung
-fuss_h       = 60;     // Höhe des Rahmens; der Pfosten stößt ca. 10 mm tiefer an die Anschlagnasen
-fuss_loch    = 77;     // große Öffnung für Pfosten + Leitungen
+fuss_h       = 60;     // Höhe des Rahmens (Führungslänge am Pfosten); kein Höhenanschlag, die Klemmschraube hält die Höhe
+fuss_loch    = 81;     // große Öffnung für Pfosten + Leitungen (bis an die Hülse)
 fuss_wand    = 3;      // Wandstärke der Eckwinkel
 klemm        = true;   // Klemmschraube M6 (Gewindestift) mit eingelassener Mutter
 klemm_z      = 20;     // Höhe der Klemmschraube über Unterseite Fußplatte
@@ -521,7 +521,7 @@ module schluessel() {
 }
 
 // Fußplatte: Rohr steht auf dem Flansch, Pfosten geht durch die große Öffnung nach oben,
-// 4 Eckwinkel führen ihn, Nasen oben sind der Höhenanschlag. Eine Hülse über die ganze Höhe verbindet alles. Leitungen laufen auf der +Y-Seite
+// 4 Eckwinkel führen ihn (kein Höhenanschlag, die Klemmschraube hält). Eine Hülse über die ganze Höhe verbindet alles. Leitungen laufen auf der +Y-Seite
 // zwischen Pfosten und Rohrwand (auch RJ45-Stecker passen durch). Auf der −Y-Seite drückt
 // ein Gewindestift M6 den Pfosten gegen die +Y-Winkel. Druck: Flansch auf dem Bett, ohne Stützen.
 module fussplatte() {
@@ -543,11 +543,6 @@ module fussplatte() {
                         // Eckwinkel
                         translate([px-10, py, 0]) cube([10+w, w, fuss_h]);
                         translate([px, py-9, 0]) cube([w, 9+w, fuss_h]);
-                        // Anschlagnase oben mit schräger Unterseite (druckbar)
-                        hull() {
-                            translate([px-6, py-6, fuss_h-2]) cube([6+w, 6+w, 2]);
-                            translate([px, py, fuss_h-11]) cube([w, w, 11]);
-                        }
                     }
                     if (klemm) translate([-26, wy0, 0]) cube([52, wy1-wy0, ktop]);
                 }

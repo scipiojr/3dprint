@@ -66,11 +66,11 @@ Das Modell braucht OpenSCAD (≥ 2021.01) und die Bibliothek [BOSL2](https://git
 
 Für Zaunpfosten **60,5 × 42,1 mm** (gemessen). Die Fußplatte wird unten ins Rohr gesteckt, das Rohr steht auf ihrem Flansch (Ø 90). Die Kerze wird dann von oben auf den Pfosten gesteckt.
 
-- **Rahmen:** 4 Eckwinkel führen den Pfosten (0,4 mm Spiel je Seite). Eine Hülse über die ganze Höhe (60 mm) verbindet Winkel und Klemmsteg und führt die Kerze im Rohr.
-- **Höhenanschlag:** Nasen oben an den Winkeln. Der Pfosten geht ca. **50 mm** ins Rohr (im CAD geprüft).
-- **Leitungen:** eine große Öffnung (Ø 77). Auf der Längsseite ohne Klemmsteg bleibt zwischen Pfosten und Hülse genug Platz, dass auch RJ45-Stecker durchpassen (16 × 15 mm im CAD geprüft).
+- **Rahmen:** 4 Eckwinkel führen den Pfosten über 60 mm Länge (0,4 mm Spiel je Seite). Eine Hülse über die ganze Höhe verbindet Winkel und Klemmsteg und führt die Kerze im Rohr.
+- **Kein Höhenanschlag** (Entscheidung des Nutzers): Die Höhe hält allein die Klemmschraube. Beim Aufstecken darauf achten, dass der Pfosten nicht an Box oder Stecker stößt.
+- **Leitungen:** eine große Öffnung bis an die Hülse (Ø 81). Auf der Längsseite ohne Klemmsteg passen **1 × USB (Ø 4,5) und 3 × Netzwerkkabel (Ø 6) und gleichzeitig ein RJ45-Stecker (16 × 15 mm)** durch, im CAD geprüft. An den Schmalseiten ist zusätzlich Platz für je ein weiteres Kabel Ø 6.
 - **Klemmung:** Auf der anderen Längsseite sitzt eine M6-Mutter im Steg (von oben eingelegt). Ein Gewindestift M6 × 16 mit Innensechskant drückt den Pfosten gegen die Gegenseite. Gedreht wird mit einem 3-mm-Inbusschlüssel von außen: **Loch Ø 8 ins Rohr, 17 mm über der Rohrunterkante**, auf der Seite der Kerbe im Flansch.
-- **Rohrlänge:** Unter dem Deckel brauchen Box (bis ca. 70 mm unter der Oberkante), Steckerbögen (ca. 50 mm) und Pfosten (50 mm) Platz. Das Rohr sollte also mindestens ca. **190 mm** lang sein (Schätzung).
+- **Rohrlänge:** Unter dem Deckel brauchen Box (bis ca. 70 mm unter der Oberkante), Steckerbögen (ca. 50 mm) und mindestens 60 mm Pfosten in der Fußplatte Platz. Das Rohr sollte also mindestens ca. **190 mm** lang sein (Schätzung).
 - Parameter: `pfosten_x`, `pfosten_y`, `pfosten_spiel`, `fuss_h`, `klemm`, `klemm_z`. Druck: Flansch aufs Bett, ohne Stützen. Datei: `stl/fussplatte_pfosten.stl`, 4 Stück auf `3mf/fussplatten_pfosten.3mf`.
 
 ## Drucken (3MF für Anycubic Slicer Next, weißes PETG)
@@ -170,7 +170,7 @@ GND ────────┴── Emitter
 - Wachskappe mit Schlitz statt Loch für die Flamme.
 - Schraubaufnahmen im Deckel-Stopfen ohne Verbindung nach innen (Sacklöcher von außen mit Einschmelzmuttern), damit kein Wasser zur Elektronik gezogen wird.
 - Drucker: Anycubic Kobra S1 (Bett 250 × 250 mm).
-- Optionale Fußplatte zum Aufstecken auf Zaunpfosten 60,5 × 42,1 mm: Rahmen, Höhenanschlag, eine große Öffnung auch für die Leitungen, Klemmung mit M6-Gewindestift und eingelassener Mutter, von außen durchs Rohr bedienbar.
+- Optionale Fußplatte zum Aufstecken auf Zaunpfosten 60,5 × 42,1 mm: Rahmen, kein Höhenanschlag, eine große Öffnung für Pfosten, 1 × USB, 3 × Netzwerkkabel und jeweils einen Stecker, Klemmung mit M6-Gewindestift und eingelassener Mutter, von außen durchs Rohr bedienbar.
 - Box wird über zwei Löcher im Boden mit Spitzzange oder eigenem Schlüssel (mit Rundstab-Verlängerung für tiefe Rohre) gedreht, keine seitlichen Griffkerben.
 - Druck in weißem PETG, 3MF je Druckplatte für Anycubic Slicer Next, Teile fertig gedreht und platziert.
 - Kondenswasser-Abläufe im Boxboden bleiben, aber nur Ø 2 mm.

@@ -20,6 +20,7 @@ Arbeitsanweisung und Projektstand für KI-Agenten. Sprache mit dem Nutzer: **Deu
 - Nach jeder Änderung am Modell `werkzeuge/exportiere.sh` laufen lassen, damit STLs und Bilder zum SCAD passen. Danach die STLs auf Dichtheit prüfen (trimesh `is_watertight` nach `merge_vertices`).
 - Nach Änderungen an Gewinde, Deckel oder Box `werkzeuge/pruefe_gewinde.py` laufen lassen. In mindestens einer Drehlage darf es keine Überschneidung geben.
 - Nach Änderungen an der Advents-Logik `werkzeuge/pruefe_advent.py` laufen lassen.
+- Nach Änderungen an der Schaltung `werkzeuge/schaltplan.py` anpassen und laufen lassen (Python mit `schemdraw`), dazu den Text-Schaltplan in `anleitung_elektronik.md` mitpflegen.
 - Zahlen, die nicht gemessen sind, als **Schätzung** kennzeichnen. Die Buchsenmaße im SCAD sind bisher aus Produktfotos geschätzt.
 - Schnitte (`difference`) nur so hoch wie nötig machen. Ein Ausschnitt mit Höhe 60 hat einmal den Gewindehals der Master-Box angeschnitten.
 

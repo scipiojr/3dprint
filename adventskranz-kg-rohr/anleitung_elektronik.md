@@ -43,6 +43,10 @@ Für 1 Master-Kerze und 3 Slave-Kerzen. Stand 05.12.2026, **noch nicht nachgebau
 
 ## Schaltplan
 
+![Schaltplan](bilder/schaltplan.png)
+
+Als Vektorgrafik: [`bilder/schaltplan.svg`](bilder/schaltplan.svg). Erzeugt mit `werkzeuge/schaltplan.py` (schemdraw). Dieselbe Schaltung als Text:
+
 ```
                  Master-Box
  USB-C ─ PD-Trigger ─┬─ +5V ───────────────┬──────────┬───────────┐

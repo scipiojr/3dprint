@@ -37,6 +37,7 @@ Vier Kerzen aus KG-Rohr DN 90 für einen großen Adventskranz im Freien. Jede Ke
 | `werkzeuge/exportiere.sh` | Erzeugt alle STLs und Bilder neu | |
 | `werkzeuge/pruefe_gewinde.py` | Kollisionsprüfung Gewinde Deckel/Box | |
 | `werkzeuge/pruefe_advent.py` | Prüft die Advents-Formel der Firmware | |
+| `werkzeuge/schaltplan.py` | Zeichnet `bilder/schaltplan.svg/.png` (schemdraw) | |
 
 Material: ASA oder PETG, kein PLA (Außeneinsatz, UV, Kriechen). Die Teile werden lackiert.
 
@@ -58,7 +59,7 @@ Das Modell braucht OpenSCAD (≥ 2021.01) und die Bibliothek [BOSL2](https://git
 
 ## Elektronik
 
-Schritt-für-Schritt-Anleitung mit vollständiger Teileliste: [`anleitung_elektronik.md`](anleitung_elektronik.md).
+Schritt-für-Schritt-Anleitung mit vollständiger Teileliste: [`anleitung_elektronik.md`](anleitung_elektronik.md). Schaltplan: [`bilder/schaltplan.png`](bilder/schaltplan.png) (auch als SVG).
 
 - **Flamme:** Flammen-COB 3 V, max. 20 mA, 1800 K, mit eingebautem Flacker-IC (AliExpress 1005010217684037). Sie flackert selbst und wird nur ein- und ausgeschaltet. Nicht per PWM dimmen. Vorwiderstand an 5 V ca. 100 Ω, am Muster nachmessen.
 - **Controller:** ESP32-WROOM-Devboard, in Buchsenleisten auf Lochraster 4×6 cm.

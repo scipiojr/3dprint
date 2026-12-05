@@ -20,6 +20,9 @@ stl box_slave           -D 'teil="box_slave"'
 stl niederhalter_slave  -D 'teil="niederhalter"'
 stl wachskappe          -D 'teil="wachs"'
 stl wachslaeufer        -D 'teil="laeufer"'
+stl schluessel          -D 'teil="schluessel"'
+stl fussplatte_pfosten  -D 'teil="fussplatte"'
+stl fussplatte_pfosten_anschlag -D 'teil="fussplatte"' -D anschlag=true
 # Variante 1: Box steckt im Rohr, Deckel wird eingeschraubt
 stl variante1/box_innengewinde      -D 'teil="box"' -D variante=1
 stl variante1/deckel_aussengewinde  -D 'teil="deckel"' -D variante=1

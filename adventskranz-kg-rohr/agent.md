@@ -32,7 +32,7 @@ Arbeitsanweisung und Projektstand für KI-Agenten. Sprache mit dem Nutzer: **Deu
 - Der Deckel wird mit der Oberseite auf dem Bett gedruckt. Wachsrand und Wachsläufer sind deshalb eigene Teile.
 - Wachsrand 1–2 cm hoch, damit die Flamme nicht verdeckt wird. Regenwasser läuft über zwei organische Abfälle im Rand seitlich ab.
 - Boxen nur so hoch wie nötig.
-- Fußplatte (optional) für Zaunpfosten 60,5 × 42,1: eine Platte mit großer Öffnung für Pfosten, 1 × USB + 3 × Netzwerkkabel und jeweils einen Stecker gleichzeitig, Rahmen, **kein** Höhenanschlag, Klemmung M6 von außen.
+- Fußplatte (optional) für Zaunpfosten 60,5 × 42,1: eine Platte mit großer Öffnung für Pfosten, 1 × USB + 3 × Netzwerkkabel und jeweils einen Stecker gleichzeitig, Rahmen, Höhenanschlag 40 mm optional (`anschlag`), ohne Anschlag flach (30 mm), Klemmung M6 von außen.
 - Schraubaufnahmen dürfen keine Verbindung zum Innenraum mit der Elektronik haben (kein Wasserweg). Deshalb Sacklöcher von außen im Deckel-Stopfen.
 - Flammen-COB mit eingebautem Flacker-IC: nur schalten, nicht dimmen.
 - Material: weißes PETG. Drucker: Anycubic Kobra S1 mit ACE, Anycubic Slicer Next, Bett 250 × 250.

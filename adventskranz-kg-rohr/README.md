@@ -66,12 +66,14 @@ Das Modell braucht OpenSCAD (≥ 2021.01) und die Bibliothek [BOSL2](https://git
 
 Für Zaunpfosten **60,5 × 42,1 mm** (gemessen). Die Fußplatte wird unten ins Rohr gesteckt, das Rohr steht auf ihrem Flansch (Ø 90). Die Kerze wird dann von oben auf den Pfosten gesteckt.
 
-- **Rahmen:** 4 Eckwinkel führen den Pfosten über 60 mm Länge (0,4 mm Spiel je Seite). Eine Hülse über die ganze Höhe verbindet Winkel und Klemmsteg und führt die Kerze im Rohr.
-- **Kein Höhenanschlag** (Entscheidung des Nutzers): Die Höhe hält allein die Klemmschraube. Beim Aufstecken darauf achten, dass der Pfosten nicht an Box oder Stecker stößt.
-- **Leitungen:** eine große Öffnung bis an die Hülse (Ø 81). Auf der Längsseite ohne Klemmsteg passen **1 × USB (Ø 4,5) und 3 × Netzwerkkabel (Ø 6) und gleichzeitig ein RJ45-Stecker (16 × 15 mm)** durch, im CAD geprüft. An den Schmalseiten ist zusätzlich Platz für je ein weiteres Kabel Ø 6.
+- **Zwei Varianten** (Schalter `anschlag`):
+  - **flach, ohne Höhenanschlag** (Standard, 30 mm hoch): Der Pfosten kann durchgehen, die Höhe hält allein die Klemmschraube. Darauf achten, dass der Pfosten nicht an Box oder Stecker stößt.
+  - **mit Höhenanschlag** (50 mm hoch): Nasen oben an den Eckwinkeln, der Pfosten geht genau **40 mm** ins Rohr (`anschlag_tiefe`, im CAD geprüft: 40,1 mm).
+- **Rahmen:** 4 Eckwinkel führen den Pfosten (0,4 mm Spiel je Seite). Eine Hülse über die ganze Höhe verbindet Winkel und Klemmsteg und führt die Kerze im Rohr.
+- **Leitungen:** eine große Öffnung bis an die Hülse (Ø 81). Auf der Längsseite ohne Klemmsteg passen **1 × USB (Ø 4,5) und 3 × Netzwerkkabel (Ø 6) und gleichzeitig ein RJ45-Stecker (16 × 15 mm)** durch, in beiden Varianten im CAD geprüft. An den Schmalseiten ist zusätzlich Platz für je ein weiteres Kabel Ø 6.
 - **Klemmung:** Auf der anderen Längsseite sitzt eine M6-Mutter im Steg (von oben eingelegt). Ein Gewindestift M6 × 16 mit Innensechskant drückt den Pfosten gegen die Gegenseite. Gedreht wird mit einem 3-mm-Inbusschlüssel von außen: **Loch Ø 8 ins Rohr, 17 mm über der Rohrunterkante**, auf der Seite der Kerbe im Flansch.
-- **Rohrlänge:** Unter dem Deckel brauchen Box (bis ca. 70 mm unter der Oberkante), Steckerbögen (ca. 50 mm) und mindestens 60 mm Pfosten in der Fußplatte Platz. Das Rohr sollte also mindestens ca. **190 mm** lang sein (Schätzung).
-- Parameter: `pfosten_x`, `pfosten_y`, `pfosten_spiel`, `fuss_h`, `klemm`, `klemm_z`. Druck: Flansch aufs Bett, ohne Stützen. Datei: `stl/fussplatte_pfosten.stl`, 4 Stück auf `3mf/fussplatten_pfosten.3mf`.
+- **Rohrlänge:** Unter dem Deckel brauchen Box (bis ca. 70 mm unter der Oberkante), Steckerbögen (ca. 50 mm) und der Pfosten Platz. Mit Anschlag (40 mm) also mindestens ca. **160 mm** Rohr, flach entsprechend mehr Pfosten möglich, die Klemmhöhe bestimmst du selbst (Schätzung).
+- Parameter: `pfosten_x`, `pfosten_y`, `pfosten_spiel`, `anschlag`, `anschlag_tiefe`, `fuss_h_flach`, `klemm`, `klemm_z`. Druck: Flansch aufs Bett, ohne Stützen. Dateien: `stl/fussplatte_pfosten.stl` (flach) und `stl/fussplatte_pfosten_anschlag.stl`, je 4 Stück auf `3mf/fussplatten_pfosten.3mf` bzw. `3mf/fussplatten_pfosten_anschlag.3mf`.
 
 ## Drucken (3MF für Anycubic Slicer Next, weißes PETG)
 
@@ -84,7 +86,8 @@ Im Ordner `3mf/` liegt **ein 3MF pro Druckplatte** für einen ganzen Kranz (1 Ma
 | `3mf/platte_3_boxen.3mf` | 1 Master-Box (60 mm) + 3 Slave-Boxen (30 mm) |
 | `3mf/platte_4_laeufer_niederhalter.3mf` | 12 Wachsläufer (2 Sätze), 3 Niederhalter, 1 Schlüssel |
 | `3mf/kerze_master.3mf` | **alle Teile für eine Master-Kerze** auf einer Platte: Deckel, Wachskappe, Master-Box, 6 Wachsläufer, Schlüssel |
-| `3mf/fussplatten_pfosten.3mf` | 4 Fußplatten für Zaunpfosten (optional) |
+| `3mf/fussplatten_pfosten.3mf` | 4 Fußplatten für Zaunpfosten, flach ohne Anschlag (optional) |
+| `3mf/fussplatten_pfosten_anschlag.3mf` | 4 Fußplatten mit Höhenanschlag 40 mm (optional) |
 | `3mf/kerze_slave.3mf` | **alle Teile für eine Slave-Kerze** auf einer Platte: Deckel, Wachskappe, Slave-Box, 6 Wachsläufer, Niederhalter |
 
 ![Druckplatten](bilder/druckplatten.png)
@@ -170,7 +173,7 @@ GND ────────┴── Emitter
 - Wachskappe mit Schlitz statt Loch für die Flamme.
 - Schraubaufnahmen im Deckel-Stopfen ohne Verbindung nach innen (Sacklöcher von außen mit Einschmelzmuttern), damit kein Wasser zur Elektronik gezogen wird.
 - Drucker: Anycubic Kobra S1 (Bett 250 × 250 mm).
-- Optionale Fußplatte zum Aufstecken auf Zaunpfosten 60,5 × 42,1 mm: Rahmen, kein Höhenanschlag, eine große Öffnung für Pfosten, 1 × USB, 3 × Netzwerkkabel und jeweils einen Stecker, Klemmung mit M6-Gewindestift und eingelassener Mutter, von außen durchs Rohr bedienbar.
+- Optionale Fußplatte zum Aufstecken auf Zaunpfosten 60,5 × 42,1 mm: Rahmen, optionaler Höhenanschlag 40 mm (ohne Anschlag flacher: 30 statt 50 mm), eine große Öffnung für Pfosten, 1 × USB, 3 × Netzwerkkabel und jeweils einen Stecker, Klemmung mit M6-Gewindestift und eingelassener Mutter, von außen durchs Rohr bedienbar.
 - Box wird über zwei Löcher im Boden mit Spitzzange oder eigenem Schlüssel (mit Rundstab-Verlängerung für tiefe Rohre) gedreht, keine seitlichen Griffkerben.
 - Druck in weißem PETG, 3MF je Druckplatte für Anycubic Slicer Next, Teile fertig gedreht und platziert.
 - Kondenswasser-Abläufe im Boxboden bleiben, aber nur Ø 2 mm.

@@ -149,9 +149,12 @@ def einzelkerzen(wachs_master, wachs_slave):
 
 
 def fussplatten():
-    fp = lade(os.path.join(STL, "fussplatte_pfosten.stl"))
-    schreibe_3mf(os.path.join(AUS, "fussplatten_pfosten.3mf"), "Adventskranz – 4 Fußplatten für Zaunpfosten",
-                 [(f"Fußplatte Kerze {i+1}", platziere(fp, x, y)) for i, (x, y) in enumerate(raster(4, 100))])
+    for datei, titel in (("fussplatte_pfosten", "flach, ohne Höhenanschlag"),
+                         ("fussplatte_pfosten_anschlag", "mit Höhenanschlag 40 mm")):
+        fp = lade(os.path.join(STL, datei + ".stl"))
+        schreibe_3mf(os.path.join(AUS, datei.replace("fussplatte", "fussplatten") + ".3mf"),
+                     f"Adventskranz – 4 Fußplatten für Zaunpfosten, {titel}",
+                     [(f"Fußplatte Kerze {i+1}", platziere(fp, x, y)) for i, (x, y) in enumerate(raster(4, 100))])
 
 
 if __name__ == "__main__":

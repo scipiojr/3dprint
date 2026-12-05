@@ -266,7 +266,8 @@ function profil_ablauf(t) =
 
 function profil(t) =
     let(d = abfall(t), p = profil_rand(t), q = profil_ablauf(t))
-    concat([for (i=[0:len(p)-1]) p[i]*(1-d) + q[i]*d], spiegel(t));
+    concat([for (i=[0:len(p)-1]) p[i]*(1-d) + q[i]*d], spiegel(t),
+           [[rh, spiegel_mitte+0.6]]);   // Innenkante senkrecht bei rh, liegt ganz im Schlitz
 
 module wachs() {
     np = len(profil(0));

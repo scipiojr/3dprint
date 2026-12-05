@@ -104,7 +104,8 @@ anschlag     = false;  // optionaler Höhenanschlag (Nasen oben an den Eckwinkel
 anschlag_tiefe = 40;   // mit Anschlag: so tief geht der Pfosten ins Rohr
 fuss_h_flach = 30;     // ohne Anschlag: Höhe der flachen Fußplatte (Führung + Klemmschraube)
 fuss_h       = anschlag ? anschlag_tiefe + 10.4 : fuss_h_flach;   // Höhe Rahmen/Hülse
-fuss_loch    = 81;     // große Öffnung für Pfosten + Leitungen (bis an die Hülse)
+kabel_b      = 47;     // Kabelaussparung neben dem Pfosten (+Y-Seite): Breite
+kabel_t      = 16.5;   // ... Tiefe ab Pfostenfläche (RJ45-Stecker 16 x 15 + 3 LAN + 1 USB)
 fuss_wand    = 3;      // Wandstärke der Eckwinkel
 klemm        = true;   // Klemmschraube M6 (Gewindestift) mit eingelassener Mutter
 klemm_z      = 20;     // Höhe der Klemmschraube über Unterseite Fußplatte
@@ -523,10 +524,18 @@ module schluessel() {
     }
 }
 
-// Fußplatte: Rohr steht auf dem Flansch, Pfosten geht durch die große Öffnung nach oben,
-// 4 Eckwinkel führen ihn, optional mit Höhenanschlag (sonst flach, die Klemmschraube hält). Eine Hülse über die ganze Höhe verbindet alles. Leitungen laufen auf der +Y-Seite
+// Fußplatte: geschlossene Bodenplatte, auf der das Rohr steht. Pfosten geht durch eine Öffnung nach oben,
+// daneben eine Aussparung für die Kabel. 4 Eckwinkel führen ihn, optional mit Höhenanschlag (sonst flach, die Klemmschraube hält). Eine Hülse über die ganze Höhe verbindet alles. Leitungen laufen auf der +Y-Seite
 // zwischen Pfosten und Rohrwand (auch RJ45-Stecker passen durch). Auf der −Y-Seite drückt
 // ein Gewindestift M6 den Pfosten gegen die +Y-Winkel. Druck: Flansch auf dem Bett, ohne Stützen.
+module fuss_oeffnung(px, py) {
+    square([2*px, 2*py], center=true);
+    intersection() {
+        circle(r=box_da/2 - 2.2, $fn=96);
+        translate([0, py - 1 + (kabel_t+1)/2]) offset(r=3) offset(delta=-3) square([kabel_b, kabel_t+1], center=true);
+    }
+}
+
 module fussplatte() {
     px = (pfosten_x + pfosten_spiel)/2;
     py = (pfosten_y + pfosten_spiel)/2;
@@ -536,7 +545,11 @@ module fussplatte() {
     ktop = klemm_z + mutter6_sw/2/cos(30) + 4;
     difference() {
         union() {
-            tube(h=fl, od=rohr_da, id=fuss_loch, anchor=BOT, chamfer1=0.5);
+            // geschlossene Bodenplatte, nur Öffnung für Pfosten + Kabelaussparung
+            difference() {
+                cyl(h=fl, d=rohr_da, anchor=BOT, chamfer1=0.5);
+                down(1) linear_extrude(fl+2) fuss_oeffnung(px, py);
+            }
             // Hülse über die ganze Höhe: verbindet Winkel und Klemmsteg, führt die Kerze im Rohr
             up(fl-eps) tube(h=fuss_h-fl, od=box_da, id=box_da-3.2, anchor=BOT, chamfer2=0.5);
             intersection() {

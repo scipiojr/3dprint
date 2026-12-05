@@ -24,9 +24,12 @@ Erzeugt mit `explosion.scad` (vereinfachte Platzhalter für die Bauteile, ungef�
 - **Wachsläufer** (6 Stück, flach gedruckt): mit Heißluft anwärmen, an Deckel und Rohr andrücken und ankleben, mit etwas Abstand neben den beiden Abläufen, damit es echt aussieht. Weil der Deckel fest bleibt, dürfen sie über die Fuge zwischen Deckel und Rohr laufen.
 - **Elektronik-Box** wird von unten in den Deckel geschraubt (Außengewinde). Die Elektronik lässt sich nach unten herausnehmen, die Deko oben bleibt unberührt. Steckverbinder sitzen im Boden der Box und zeigen nach unten. Dort sind sie regengeschützt und brauchen keine IP-Schutzart.
   - **Master-Box (60 mm):** RJ45 1×4 (abgewinkelt, 21 mm) in einem Schacht, die Buchsenplatine steht senkrecht in Führungen. USB-C-PD-Trigger in einer Tasche, Lochraster 4×6 cm quer auf 4 Stützen (23 mm) mit ESP32-Devboard.
+  - **Ein- und Ausdrehen:** Im Boden jeder Box sitzen zwei Sacklöcher Ø 4 mm im Abstand von 40 mm, nur von unten offen (innen örtlich verdickt, keine Verbindung nach innen). Dort greift eine Spitzzange oder der gedruckte **Schlüssel**: ein Steg mit zwei Schrauben M3 × 12 als Stahlstifte und einem Sockel für einen Rundstab Ø 16 mm (Baumarkt) als Verlängerung für tiefe Rohre. Der Rundstab wird mit einer Querschraube (M4 oder Holzschraube 4 mm) gesichert. Die seitlichen Griffkerben der Box sind entfallen, weil die Box im Rohr seitlich nicht zu greifen ist.
   - **Slave-Box (30 mm):** RJ45 vertikal auf Adapterplatine, liegt auf einem Schacht und wird mit einem Niederhalter (2 Schrauben) gehalten.
 
 ![Wachskappe](bilder/wachskappe.png)
+
+![Schlüssel](bilder/schluessel.png)
 
 ![Schnitt](bilder/schnitt.png)
 
@@ -38,6 +41,7 @@ Erzeugt mit `explosion.scad` (vereinfachte Platzhalter für die Bauteile, ungef�
 | `stl/box_master.stl` | Master-Box 60 mm (1×) | Boden aufs Bett, ohne Stützen |
 | `stl/box_slave.stl` | Slave-Box 30 mm (3×) | Boden aufs Bett, ohne Stützen |
 | `stl/niederhalter_slave.stl` | Niederhalter für die Slave-Buchse (3×) | flach |
+| `stl/schluessel.stl` | Schlüssel zum Ein- und Ausdrehen der Boxen (1×) | Stiftseite aufs Bett, ohne Stützen |
 | `stl/wachskappe.stl` | Wachsrand (4×, für Unikate `wachs_seed` ändern) | Unterseite aufs Bett |
 | `stl/wachslaeufer.stl` | 6 Wachsläufer auf einer Platte | flach |
 | `stl/variante1/` | Alternative: Box mit Innengewinde steckt im Rohr, Deckel mit Außengewinde | |
@@ -65,7 +69,7 @@ Im Ordner `3mf/` liegt **ein 3MF pro Druckplatte** für einen ganzen Kranz (1 Ma
 | `3mf/platte_1_deckel.3mf` | 4 Deckel mit Stopfen (Oberseite auf dem Bett) |
 | `3mf/platte_2_wachskappen.3mf` | 4 Wachskappen, jede mit eigener Form |
 | `3mf/platte_3_boxen.3mf` | 1 Master-Box (60 mm) + 3 Slave-Boxen (30 mm) |
-| `3mf/platte_4_laeufer_niederhalter.3mf` | 12 Wachsläufer (2 Sätze) + 3 Niederhalter |
+| `3mf/platte_4_laeufer_niederhalter.3mf` | 12 Wachsläufer (2 Sätze), 3 Niederhalter, 1 Schlüssel |
 
 ![Druckplatten](bilder/druckplatten.png)
 
@@ -146,6 +150,7 @@ GND ────────┴── Emitter
 - Wachskappe mit Schlitz statt Loch für die Flamme.
 - Schraubaufnahmen im Deckel-Stopfen ohne Verbindung nach innen (Sacklöcher von außen mit Einschmelzmuttern), damit kein Wasser zur Elektronik gezogen wird.
 - Drucker: Anycubic Kobra S1 (Bett 250 × 250 mm).
+- Box wird über zwei Löcher im Boden mit Spitzzange oder eigenem Schlüssel (mit Rundstab-Verlängerung für tiefe Rohre) gedreht, keine seitlichen Griffkerben.
 - Druck in weißem PETG, 3MF je Druckplatte für Anycubic Slicer Next, Teile fertig gedreht und platziert.
 - Kondenswasser-Abläufe im Boxboden bleiben, aber nur Ø 2 mm.
 - Regenwasser-Ablauf an der Wachskappe: Der Wachswulst fällt organisch auf zwei Öffnungen ab, das Wasser läuft seitlich über die Kerzenaußenwand ab. Daneben werden mit Abstand die senkrechten Wachsläufer aufgeklebt.

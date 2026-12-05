@@ -94,6 +94,7 @@ def main():
     slave = lade(os.path.join(STL, "box_slave.stl"))
     nh = lade(os.path.join(STL, "niederhalter_slave.stl"))
     lf = lade(os.path.join(STL, "wachslaeufer.stl"))
+    sk = lade(os.path.join(STL, "schluessel.stl"))
 
     schreibe_3mf(os.path.join(AUS, "platte_1_deckel.3mf"), "Adventskranz – 4 Deckel",
                  [(f"Deckel Kerze {i+1}", platziere(deckel, x, y)) for i, (x, y) in enumerate(raster(4, 100))])
@@ -111,8 +112,9 @@ def main():
     c = BETT / 2
     klein = [("Wachsläufer Satz 1", platziere(lf, c - 42, c + 25)),
              ("Wachsläufer Satz 2", platziere(lf, c + 42, c + 25))]
-    klein += [(f"Niederhalter Slave {i+1}", platziere(nh, c, c - 45 - i * 16)) for i in range(3)]
-    schreibe_3mf(os.path.join(AUS, "platte_4_laeufer_niederhalter.3mf"), "Adventskranz – Wachsläufer und Niederhalter", klein)
+    klein += [(f"Niederhalter Slave {i+1}", platziere(nh, c - 20, c - 45 - i * 16)) for i in range(3)]
+    klein += [("Schlüssel für die Box", platziere(sk, c + 62, c - 62))]
+    schreibe_3mf(os.path.join(AUS, "platte_4_laeufer_niederhalter.3mf"), "Adventskranz – Wachsläufer, Niederhalter, Schlüssel", klein)
 
 
 if __name__ == "__main__":

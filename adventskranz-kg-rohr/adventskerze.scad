@@ -88,6 +88,14 @@ rjv_pcb_b    = 30;     // Adapterplatine X
 rjv_pcb_l    = 26;     // Adapterplatine Y
 rjv_pcb_t    = 1.6;
 
+/* [Schlüssel zum Ein-/Ausdrehen der Box] */
+schl_loch_d  = 4.0;    // 2 Sacklöcher im Boxboden (von unten), auch für Spitzzange
+schl_loch_t  = 5;      // Tiefe
+schl_abst    = 40;     // Abstand der Löcher
+schl_y       = -12;    // Lage der Lochreihe (frei von Buchsen, Tasche und Stützen)
+griffstab_d  = 16.3;   // Rundstab 16 mm (Baumarkt) als Verlängerung, + Spiel
+schl_stift   = 2.6;    // Kernloch für 2 Schrauben M3 x 12 als Stifte
+
 /* [Deckel] */
 deckel_t     = 4;      // Dicke Deckelscheibe (liegt auf Rohrrand)
 // Flammen-Tasche (unten offen, wird mit Epoxid vergossen) – AN DER FLAMME NACHMESSEN!
@@ -375,8 +383,6 @@ module box2() {
         }
         for (p=kabel_pos()) translate([p.x,p.y,-1]) cyl(h=50, d=kabel_d, anchor=BOT);
         if (ablauf_d>0) for (a=[90,270]) zrot(a) translate([box_di/2-ablauf_d,0,-1]) cyl(h=10, d=ablauf_d, anchor=BOT);
-        // Griffmulden außen unten zum Ein-/Ausdrehen
-        for (a=[0:60:300]) zrot(a) translate([box_da/2+2.2, 0, 3]) cyl(h=25, d=6, anchor=BOT, rounding=3);
     }
 }
 
@@ -405,7 +411,6 @@ module box2_rumpf(h) {
                 down(1) cyl(h=hals_l+2, d=hals_di, anchor=BOT);
             }
         }
-        for (a=[0:60:300]) zrot(a) translate([box_da/2+2.2, 0, 3]) cyl(h=min(25, kh-10), d=6, anchor=BOT, rounding=3);
     }
 }
 
@@ -420,6 +425,7 @@ module box_master() {
     difference() {
         union() {
             box2_rumpf(master_h);
+            schl_verdickung();
             intersection() {
                 innen();
                 union() {
@@ -447,6 +453,7 @@ module box_master() {
         translate([0, -26, boden_t]) cuboid([usbc_pl_b, usbc_pl_d, usbc_tasche_h+1], anchor=BOT);
         translate([0, -26, -1]) cuboid([usbc_mund_b, usbc_mund_d, 10], anchor=BOT, rounding=1.2, edges="Z");
         translate([0, -26-(usbc_pl_d+3.2)/2, boden_t+usbc_tasche_h-5]) cuboid([5, 4, 10], anchor=BOT); // Kabelschlitz
+        schl_loecher();
         // Kondenswasser-Abläufe
         if (ablauf_d>0) for (x=[-1,1]) translate([x*30, -20, -1]) cyl(h=10, d=ablauf_d, anchor=BOT);
     }
@@ -460,13 +467,44 @@ module box_slave() {
     difference() {
         union() {
             box2_rumpf(slave_h);
+            schl_verdickung();
             cuboid([rjv_b+sp+3.2, rjv_l+sp+3.2, zt], anchor=BOT);
             for (s=[-1,1]) translate([s*py, 0, 0]) cyl(h=zt+rjv_pcb_t-0.3, d=8, anchor=BOT);
         }
         down(1) cuboid([rjv_b+sp, rjv_l+sp, 60], anchor=BOT);
         down(1) cuboid([rjv_b+sp+1.6, rjv_l+sp+1.6, 1.6], anchor=BOT);   // Fase unten
         for (s=[-1,1]) translate([s*py, 0, boden_t]) cyl(h=40, d=2.6, anchor=BOT, $fn=20);
+        schl_loecher();
         if (ablauf_d>0) for (s=[-1,1]) translate([0, s*30, -1]) cyl(h=10, d=ablauf_d, anchor=BOT);
+    }
+}
+
+
+// Schlüssellöcher im Boden: nur von unten offen, innen örtlich verdickt
+module schl_verdickung() {
+    for (x=[-1,1]) translate([x*schl_abst/2, schl_y, 0])
+        cyl(h=schl_loch_t+1.6, d=schl_loch_d+5, anchor=BOT, chamfer2=1);
+}
+module schl_loecher() {
+    for (x=[-1,1]) translate([x*schl_abst/2, schl_y, -1]) {
+        cyl(h=schl_loch_t+1, d=schl_loch_d, anchor=BOT, $fn=32);
+        cyl(h=1.6, d1=schl_loch_d+1.2, d2=schl_loch_d, anchor=BOT, $fn=32);   // Einführfase
+    }
+}
+
+// Schlüssel: Steg mit 2 Stiften (Schrauben M3 x 12 von der Sockelseite eingedreht)
+// und Sockel für einen Rundstab als Verlängerung. Druck: Stiftseite auf dem Bett, keine Stützen.
+module schluessel() {
+    sl = schl_abst + 18;
+    sh = griffstab_d + 9;
+    difference() {
+        union() {
+            cuboid([sl, 14, 6], anchor=BOT, rounding=3, edges="Z");
+            cyl(h=32, d=sh, anchor=BOT, chamfer2=1);
+        }
+        for (x=[-1,1]) translate([x*schl_abst/2, 0, -1]) cyl(h=40, d=schl_stift, anchor=BOT, $fn=24);
+        up(32-26) cyl(h=40, d=griffstab_d, anchor=BOT);                          // Rundstab-Sockel
+        translate([0, 0, 32-13]) xrot(90) cyl(h=40, d=4.2, anchor=CENTER, $fn=24); // Querschraube M4 / Holzschraube
     }
 }
 
@@ -490,6 +528,7 @@ if (teil=="laeufer")  laeufer_platte();
 if (teil=="box_master")  box_master();
 if (teil=="box_slave")   box_slave();
 if (teil=="niederhalter") niederhalter();
+if (teil=="schluessel")   schluessel();
 if (teil=="baugruppe" || teil=="schnitt") {
     difference() {
         union() {

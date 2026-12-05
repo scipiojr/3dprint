@@ -131,21 +131,34 @@ def main():
 
 
 def einzelkerzen(wachs_master, wachs_slave):
-    """Je ein 3MF mit allen Teilen für genau eine Kerze."""
+    """Je ein 3MF mit allen Teilen für genau eine Kerze, inkl. flacher Fußplatte.
+    4 runde Teile im 2x2-Raster, die 6 Wachsläufer einzeln am oberen und unteren Rand,
+    Schlüssel bzw. Niederhalter waagerecht in der Mitte (freie Gasse zwischen den runden Teilen)."""
     c = BETT / 2
     deckel = lade(os.path.join(STL, "deckel_stopfen.stl"))
-    lf = lade(os.path.join(STL, "wachslaeufer.stl"))
-    gemeinsam = lambda wachs: [("Deckel", platziere(deckel, c - 55, c + 55)),
-                               ("Wachskappe", platziere(wachs, c + 55, c + 55)),
-                               ("Wachsläufer", platziere(lf, c + 55, c - 55))]
+    fuss = lade(os.path.join(STL, "fussplatte_pfosten.stl"))
+    laeufer = sorted(lade(os.path.join(STL, "wachslaeufer.stl")).split(only_watertight=True),
+                     key=lambda m: -m.extents.max())
+    def raender():
+        teile, reihen = [], [laeufer[0::2], laeufer[1::2]]       # je 3 Läufer oben und unten
+        for y, reihe in zip((13, BETT - 13), reihen):
+            breite = sum(m.extents[0] for m in reihe) + 8 * (len(reihe) - 1)
+            x = c - breite / 2
+            for m in reihe:
+                teile.append(("Wachsläufer", platziere(m, x + m.extents[0] / 2, y)))
+                x += m.extents[0] + 8
+        return teile
+    p = raster(4, 102)
+    gemeinsam = lambda wachs, box: ([("Deckel", platziere(deckel, *p[0])),
+                                     ("Wachskappe", platziere(wachs, *p[1])),
+                                     (box[0], platziere(box[1], *p[2])),
+                                     ("Fußplatte (flach)", platziere(fuss, *p[3]))] + raender())
     schreibe_3mf(os.path.join(AUS, "kerze_master.3mf"), "Adventskranz – eine Master-Kerze",
-                 gemeinsam(wachs_master) +
-                 [("Box Master", platziere(lade(os.path.join(STL, "box_master.stl")), c - 55, c - 55)),
-                  ("Schlüssel für die Box", platziere(lade(os.path.join(STL, "schluessel.stl")), c, c, 90))])
+                 gemeinsam(wachs_master, ("Box Master", lade(os.path.join(STL, "box_master.stl")))) +
+                 [("Schlüssel für die Box", platziere(lade(os.path.join(STL, "schluessel.stl")), c, c))])
     schreibe_3mf(os.path.join(AUS, "kerze_slave.3mf"), "Adventskranz – eine Slave-Kerze",
-                 gemeinsam(wachs_slave) +
-                 [("Box Slave", platziere(lade(os.path.join(STL, "box_slave.stl")), c - 55, c - 55)),
-                  ("Niederhalter", platziere(lade(os.path.join(STL, "niederhalter_slave.stl")), c, c, 90))])
+                 gemeinsam(wachs_slave, ("Box Slave", lade(os.path.join(STL, "box_slave.stl")))) +
+                 [("Niederhalter", platziere(lade(os.path.join(STL, "niederhalter_slave.stl")), c, c))])
 
 
 def fussplatten():

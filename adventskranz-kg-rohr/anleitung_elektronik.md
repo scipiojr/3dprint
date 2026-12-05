@@ -37,6 +37,7 @@ Für 1 Master-Kerze und 3 Slave-Kerzen. Stand 05.12.2026, **noch nicht nachgebau
 | 2 | Schraube M3 × 12 (Stahl) | Stifte des Schlüssels, von der Sockelseite eingedreht |
 | 1 | Rundstab Holz Ø 16 mm, Länge nach Rohrlänge | Verlängerung für den Schlüssel |
 | 1 | Schraube M4 × 30 oder Holzschraube 4 × 30 | sichert den Rundstab im Schlüssel |
+| je Kerze 1 | Gewindestift M6 × 16 mit Innensechskant (ISO 4026) + Mutter M6 | nur mit Fußplatte: klemmt den Pfosten |
 | – | Epoxid-Gießharz (kein 5-Minuten-Kleber) | Flammentasche im Deckel vergießen |
 | – | Schutzlack, z. B. Plastik 70 | Platinen gegen Kondenswasser |
 | – | Heißkleber | PD-Trigger in der Tasche, Kabel fixieren |
@@ -130,7 +131,8 @@ Die Platine liegt in der Box **quer**: 40 mm in X, 60 mm in Y (Lochabstand 36 ×
 5. **Einschmelzmuttern:** vor dem Einsetzen des Deckels die 4 M3-Einschmelzmuttern mit dem Lötkolben (ca. 220 °C) von außen in die Sacklöcher am Stopfen drücken, bündig mit der Oberfläche. Die Sacklöcher haben keine Verbindung nach innen; bitte nicht durchbohren.
 6. **Rohre:** 4 Löcher Ø 3,4 mm bei 45/135/225/315°, **4,5 mm unter der Oberkante** bohren. Das ist nah am Rand, also vorsichtig bohren. Die 4 Stellen mit 90° Abstand anzeichnen (Umfang 283 mm, also alle 70,7 mm, z. B. mit einem Papierstreifen). Deckel einsetzen, so drehen, dass die Einschmelzmuttern hinter den Löchern liegen, und mit 4 × M3 × 8 verschrauben.
 7. JST-Stecker der Flamme in die Box stecken, Box von unten in den Deckel schrauben (ca. 3 Umdrehungen, das Kabel dreht sich mit, deshalb Spiel lassen). Zum Drehen in die zwei Löcher im Boxboden greifen: mit dem Schlüssel (zwei M3 × 12 als Stifte eindrehen, Rundstab Ø 16 einstecken und mit der Querschraube sichern) oder mit einer Spitzzange. Patchkabel vorher abziehen.
-8. Patchkabel von unten einstecken, Netzteil anschließen. Das Netzteil muss geschützt stehen (Innenraum oder Außensteckdose mit Deckel).
+8. **Mit Fußplatte (optional):** M6-Mutter von oben in den Schlitz im Klemmsteg legen, Gewindestift von der Pfostenseite eindrehen, bis er nicht mehr in den Pfostenraum ragt. Ins Rohr ein Loch Ø 8 mm, 17 mm über der Unterkante, auf Höhe der Kerbe im Flansch bohren. Patchkabel unten durch die Öffnung der Fußplatte neben dem Pfosten führen, Kerze auf den Pfosten stecken, mit 3-mm-Inbusschlüssel durch das Loch festklemmen.
+9. Patchkabel von unten einstecken, Netzteil anschließen. Das Netzteil muss geschützt stehen (Innenraum oder Außensteckdose mit Deckel).
 
 ## Fehlersuche
 

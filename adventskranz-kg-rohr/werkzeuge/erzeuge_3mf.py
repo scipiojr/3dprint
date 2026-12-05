@@ -113,6 +113,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         wachs = wachs_varianten(tmp)
     einzelkerzen(wachs[0][1], wachs[1][1])
+    fussplatten()
     schreibe_3mf(os.path.join(AUS, "platte_2_wachskappen.3mf"), "Adventskranz – 4 Wachskappen",
                  [(n, platziere(m, x, y)) for (n, m), (x, y) in zip(wachs, raster(4, 100))])
 
@@ -145,6 +146,12 @@ def einzelkerzen(wachs_master, wachs_slave):
                  gemeinsam(wachs_slave) +
                  [("Box Slave", platziere(lade(os.path.join(STL, "box_slave.stl")), c - 55, c - 55)),
                   ("Niederhalter", platziere(lade(os.path.join(STL, "niederhalter_slave.stl")), c, c, 90))])
+
+
+def fussplatten():
+    fp = lade(os.path.join(STL, "fussplatte_pfosten.stl"))
+    schreibe_3mf(os.path.join(AUS, "fussplatten_pfosten.3mf"), "Adventskranz – 4 Fußplatten für Zaunpfosten",
+                 [(f"Fußplatte Kerze {i+1}", platziere(fp, x, y)) for i, (x, y) in enumerate(raster(4, 100))])
 
 
 if __name__ == "__main__":

@@ -96,6 +96,18 @@ schl_y       = -12;    // Lage der Lochreihe (frei von Buchsen, Tasche und Stüt
 griffstab_d  = 16.3;   // Rundstab 16 mm (Baumarkt) als Verlängerung, + Spiel
 schl_stift   = 2.6;    // Kernloch für 2 Schrauben M3 x 12 als Stifte
 
+/* [Fußplatte für Zaunpfosten (optional)] */
+pfosten_x    = 60.5;   // Pfosten Außenmaß lange Seite (gemessen)
+pfosten_y    = 42.1;   // Pfosten Außenmaß kurze Seite (gemessen)
+pfosten_spiel= 0.8;    // Spiel gesamt je Richtung
+fuss_h       = 60;     // Höhe des Rahmens; der Pfosten stößt ca. 10 mm tiefer an die Anschlagnasen
+fuss_loch    = 77;     // große Öffnung für Pfosten + Leitungen
+fuss_wand    = 3;      // Wandstärke der Eckwinkel
+klemm        = true;   // Klemmschraube M6 (Gewindestift) mit eingelassener Mutter
+klemm_z      = 20;     // Höhe der Klemmschraube über Unterseite Fußplatte
+mutter6_sw   = 10.4;   // M6-Mutter SW 10 + Spiel
+mutter6_h    = 5.4;    // M6-Mutter 5 + Spiel
+
 /* [Deckel] */
 deckel_t     = 4;      // Dicke Deckelscheibe (liegt auf Rohrrand)
 // Flammen-Tasche (unten offen, wird mit Epoxid vergossen) – AN DER FLAMME NACHMESSEN!
@@ -508,6 +520,53 @@ module schluessel() {
     }
 }
 
+// Fußplatte: Rohr steht auf dem Flansch, Pfosten geht durch die große Öffnung nach oben,
+// 4 Eckwinkel führen ihn, Nasen oben sind der Höhenanschlag. Eine Hülse über die ganze Höhe verbindet alles. Leitungen laufen auf der +Y-Seite
+// zwischen Pfosten und Rohrwand (auch RJ45-Stecker passen durch). Auf der −Y-Seite drückt
+// ein Gewindestift M6 den Pfosten gegen die +Y-Winkel. Druck: Flansch auf dem Bett, ohne Stützen.
+module fussplatte() {
+    px = (pfosten_x + pfosten_spiel)/2;
+    py = (pfosten_y + pfosten_spiel)/2;
+    w  = fuss_wand;
+    fl = 3;                               // Flanschdicke
+    wy0 = -(py + 11); wy1 = -(py + 2.6);  // Klemmsteg in Y
+    ktop = klemm_z + mutter6_sw/2/cos(30) + 4;
+    difference() {
+        union() {
+            tube(h=fl, od=rohr_da, id=fuss_loch, anchor=BOT, chamfer1=0.5);
+            // Hülse über die ganze Höhe: verbindet Winkel und Klemmsteg, führt die Kerze im Rohr
+            up(fl-eps) tube(h=fuss_h-fl, od=box_da, id=box_da-3.2, anchor=BOT, chamfer2=0.5);
+            intersection() {
+                cyl(h=fuss_h+10, d=box_da, anchor=BOT);
+                union() {
+                    for (mx=[0,1], my=[0,1]) mirror([mx,0,0]) mirror([0,my,0]) {
+                        // Eckwinkel
+                        translate([px-10, py, 0]) cube([10+w, w, fuss_h]);
+                        translate([px, py-9, 0]) cube([w, 9+w, fuss_h]);
+                        // Anschlagnase oben mit schräger Unterseite (druckbar)
+                        hull() {
+                            translate([px-6, py-6, fuss_h-2]) cube([6+w, 6+w, 2]);
+                            translate([px, py, fuss_h-11]) cube([w, w, 11]);
+                        }
+                    }
+                    if (klemm) translate([-26, wy0, 0]) cube([52, wy1-wy0, ktop]);
+                }
+            }
+        }
+        if (klemm) {
+            // Gewindestift-Bohrung in Y und Mutterschlitz von oben
+            translate([0, wy0-10, klemm_z]) xrot(-90) cyl(h=30, d=6.5, anchor=BOT, $fn=32);
+            translate([0, -rohr_da/2-2, klemm_z]) xrot(-90) cyl(h=rohr_da/2+2+wy0-0.5, d=8, anchor=BOT, $fn=32); // Zugang Inbus durch die Hülse
+            translate([-mutter6_sw/2, (wy0+wy1)/2 - mutter6_h/2, klemm_z - mutter6_sw/2/cos(30)])
+                cube([mutter6_sw, mutter6_h, 40]);
+            // Markierung am Flansch: hier das Loch ins Rohr bohren
+            translate([0, -rohr_da/2, -1]) zrot(45) cuboid([3, 3, 10], anchor=BOT);
+        }
+    }
+    echo(str("Fußplatte: Zugangsloch fürs Rohr bei −Y (Kerbe am Flansch), ",
+             klemm_z - fl, " mm über der Rohrunterkante, Ø 7–8 mm"));
+}
+
 module niederhalter() {
     py = rjv_pcb_b/2 + 4.5;
     difference() {
@@ -529,6 +588,7 @@ if (teil=="box_master")  box_master();
 if (teil=="box_slave")   box_slave();
 if (teil=="niederhalter") niederhalter();
 if (teil=="schluessel")   schluessel();
+if (teil=="fussplatte")   fussplatte();
 if (teil=="baugruppe" || teil=="schnitt") {
     difference() {
         union() {

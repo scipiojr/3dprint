@@ -60,6 +60,19 @@ Material: weißes PETG (Entscheidung des Nutzers), kein PLA (Außeneinsatz, UV, 
 
 Das Modell braucht OpenSCAD (≥ 2021.01) und die Bibliothek [BOSL2](https://github.com/BelfrySCAD/BOSL2) im Library-Ordner. Ein einzelnes Teil gibt es mit `openscad -o x.stl -D 'teil="box_master"' adventskerze.scad`.
 
+## Fußplatte für Zaunpfosten (optional)
+
+![Fußplatte](bilder/fussplatte.png)
+
+Für Zaunpfosten **60,5 × 42,1 mm** (gemessen). Die Fußplatte wird unten ins Rohr gesteckt, das Rohr steht auf ihrem Flansch (Ø 90). Die Kerze wird dann von oben auf den Pfosten gesteckt.
+
+- **Rahmen:** 4 Eckwinkel führen den Pfosten (0,4 mm Spiel je Seite). Eine Hülse über die ganze Höhe (60 mm) verbindet Winkel und Klemmsteg und führt die Kerze im Rohr.
+- **Höhenanschlag:** Nasen oben an den Winkeln. Der Pfosten geht ca. **50 mm** ins Rohr (im CAD geprüft).
+- **Leitungen:** eine große Öffnung (Ø 77). Auf der Längsseite ohne Klemmsteg bleibt zwischen Pfosten und Hülse genug Platz, dass auch RJ45-Stecker durchpassen (16 × 15 mm im CAD geprüft).
+- **Klemmung:** Auf der anderen Längsseite sitzt eine M6-Mutter im Steg (von oben eingelegt). Ein Gewindestift M6 × 16 mit Innensechskant drückt den Pfosten gegen die Gegenseite. Gedreht wird mit einem 3-mm-Inbusschlüssel von außen: **Loch Ø 8 ins Rohr, 17 mm über der Rohrunterkante**, auf der Seite der Kerbe im Flansch.
+- **Rohrlänge:** Unter dem Deckel brauchen Box (bis ca. 70 mm unter der Oberkante), Steckerbögen (ca. 50 mm) und Pfosten (50 mm) Platz. Das Rohr sollte also mindestens ca. **190 mm** lang sein (Schätzung).
+- Parameter: `pfosten_x`, `pfosten_y`, `pfosten_spiel`, `fuss_h`, `klemm`, `klemm_z`. Druck: Flansch aufs Bett, ohne Stützen. Datei: `stl/fussplatte_pfosten.stl`, 4 Stück auf `3mf/fussplatten_pfosten.3mf`.
+
 ## Drucken (3MF für Anycubic Slicer Next, weißes PETG)
 
 Im Ordner `3mf/` liegt **ein 3MF pro Druckplatte** für einen ganzen Kranz (1 Master + 3 Slaves). Die Teile sind gedreht und für das 250 × 250-mm-Bett des **Anycubic Kobra S1** platziert:
@@ -71,6 +84,7 @@ Im Ordner `3mf/` liegt **ein 3MF pro Druckplatte** für einen ganzen Kranz (1 Ma
 | `3mf/platte_3_boxen.3mf` | 1 Master-Box (60 mm) + 3 Slave-Boxen (30 mm) |
 | `3mf/platte_4_laeufer_niederhalter.3mf` | 12 Wachsläufer (2 Sätze), 3 Niederhalter, 1 Schlüssel |
 | `3mf/kerze_master.3mf` | **alle Teile für eine Master-Kerze** auf einer Platte: Deckel, Wachskappe, Master-Box, 6 Wachsläufer, Schlüssel |
+| `3mf/fussplatten_pfosten.3mf` | 4 Fußplatten für Zaunpfosten (optional) |
 | `3mf/kerze_slave.3mf` | **alle Teile für eine Slave-Kerze** auf einer Platte: Deckel, Wachskappe, Slave-Box, 6 Wachsläufer, Niederhalter |
 
 ![Druckplatten](bilder/druckplatten.png)
@@ -156,6 +170,7 @@ GND ────────┴── Emitter
 - Wachskappe mit Schlitz statt Loch für die Flamme.
 - Schraubaufnahmen im Deckel-Stopfen ohne Verbindung nach innen (Sacklöcher von außen mit Einschmelzmuttern), damit kein Wasser zur Elektronik gezogen wird.
 - Drucker: Anycubic Kobra S1 (Bett 250 × 250 mm).
+- Optionale Fußplatte zum Aufstecken auf Zaunpfosten 60,5 × 42,1 mm: Rahmen, Höhenanschlag, eine große Öffnung auch für die Leitungen, Klemmung mit M6-Gewindestift und eingelassener Mutter, von außen durchs Rohr bedienbar.
 - Box wird über zwei Löcher im Boden mit Spitzzange oder eigenem Schlüssel (mit Rundstab-Verlängerung für tiefe Rohre) gedreht, keine seitlichen Griffkerben.
 - Druck in weißem PETG, 3MF je Druckplatte für Anycubic Slicer Next, Teile fertig gedreht und platziert.
 - Kondenswasser-Abläufe im Boxboden bleiben, aber nur Ø 2 mm.
@@ -170,4 +185,4 @@ GND ────────┴── Emitter
    - Flammenplatine: `pcb_b`, `pcb_d`, `pcb_tiefe`, `flamme_b`, `flamme_d`
 2. Probedruck: einen Gewindering (Deckel + kurzer Boxhals) zur Passungsprüfung, `gew_slop` bei Bedarf anpassen. Die Boxen nach 3–5 mm abbrechen, um die Ausschnitte im Boden zu testen.
 3. Helligkeit einer Flamme abends draußen testen (ca. 60 mW pro Flamme).
-4. Befestigung am Zaunpfosten oder Stabmattenzaun ist noch nicht konstruiert. Idee: einheitliche Sockelplatte mit Adaptern (V-Klemme mit Schlauchschellen, Klemmplatte für Doppeldraht 6/5/6 bzw. 8/6/8).
+4. Fußplatte für Zaunpfosten 60,5 × 42,1 ist konstruiert (siehe oben). Befestigung an Stabmattenzaun (Doppeldraht 6/5/6 bzw. 8/6/8) ist noch offen.

@@ -343,7 +343,7 @@ module deckel2() {
             lt = befestigung=="einsatz" ? einsatz_t : blech_t;
             ld = befestigung=="einsatz" ? einsatz_d : blech_d;
             translate([box_da/2+1, 0, zs]) yrot(-90) cyl(h=lt+1, d=ld, anchor=BOT, $fn=32);
-            translate([box_da/2+1, 0, zs]) yrot(-90) cyl(h=1.6, d1=ld+2, d2=ld, anchor=BOT, $fn=32);  // Einführfase
+            translate([box_da/2+1, 0, zs]) yrot(-90) cyl(h=1.5, d1=ld+1, d2=ld, anchor=BOT, $fn=32);  // kleine Einführfase (Oberfläche Ø ld+1 = 5 mm)
         }
         // Flammentasche + Schlitz
         up(haut_t) cuboid([pcb_b, pcb_d, pcb_tiefe+10], anchor=BOT);

@@ -70,8 +70,14 @@ Im Ordner `3mf/` liegt **ein 3MF pro Druckplatte** für einen ganzen Kranz (1 Ma
 | `3mf/platte_2_wachskappen.3mf` | 4 Wachskappen, jede mit eigener Form |
 | `3mf/platte_3_boxen.3mf` | 1 Master-Box (60 mm) + 3 Slave-Boxen (30 mm) |
 | `3mf/platte_4_laeufer_niederhalter.3mf` | 12 Wachsläufer (2 Sätze), 3 Niederhalter, 1 Schlüssel |
+| `3mf/kerze_master.3mf` | **alle Teile für eine Master-Kerze** auf einer Platte: Deckel, Wachskappe, Master-Box, 6 Wachsläufer, Schlüssel |
+| `3mf/kerze_slave.3mf` | **alle Teile für eine Slave-Kerze** auf einer Platte: Deckel, Wachskappe, Slave-Box, 6 Wachsläufer, Niederhalter |
 
 ![Druckplatten](bilder/druckplatten.png)
+
+Einzelne Kerze (links Master, rechts Slave), z. B. als Probedruck:
+
+![Einzelne Kerze](bilder/einzelkerze.png)
 
 Die 3MFs enthalten **bewusst kein Slicer-Profil**. Der Anycubic Slicer Next (OrcaSlicer-Basis) füllt fehlende Profilwerte mit Standardwerten auf und würde dabei dein Druckerprofil, etwa die Bettgröße, überschreiben. Geprüft im OrcaSlicer-Quelltext (`Plater.cpp`, `config.apply(FullPrintConfig::defaults())`). So übernimmt der Slicer nur Geometrie und Lage, und du wählst im Slicer:
 

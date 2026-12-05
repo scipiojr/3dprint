@@ -48,6 +48,7 @@ def platziere(mesh, cx, cy, drehung_z=0.0):
 
 def schreibe_3mf(pfad, titel, teile):
     """teile: Liste (name, mesh) – bereits platziert (Bettkoordinaten 0..BETT)."""
+    pruefe_abstaende(teile)
     obj_xml, build_xml = [], []
     for i, (name, m) in enumerate(teile, start=1):
         assert m.is_watertight, f"{name} ist nicht dicht"
@@ -80,6 +81,16 @@ def schreibe_3mf(pfad, titel, teile):
     print(f"{os.path.basename(pfad)}: {len(teile)} Teile")
 
 
+def pruefe_abstaende(teile, min_abstand=3.0):
+    """Grundrisse (konvexe Hülle in XY) dürfen sich nicht näher als min_abstand kommen."""
+    from shapely.geometry import MultiPoint
+    umrisse = [(n, MultiPoint(m.vertices[:, :2]).convex_hull) for n, m in teile]
+    for i in range(len(umrisse)):
+        for j in range(i + 1, len(umrisse)):
+            d = umrisse[i][1].distance(umrisse[j][1])
+            assert d >= min_abstand, f"{umrisse[i][0]} und {umrisse[j][0]} nur {d:.1f} mm auseinander"
+
+
 def raster(n, abstand):
     """Mittelpunkte für n Teile im 2x2-Raster um die Bettmitte."""
     c = BETT / 2
@@ -101,6 +112,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         wachs = wachs_varianten(tmp)
+    einzelkerzen(wachs[0][1], wachs[1][1])
     schreibe_3mf(os.path.join(AUS, "platte_2_wachskappen.3mf"), "Adventskranz – 4 Wachskappen",
                  [(n, platziere(m, x, y)) for (n, m), (x, y) in zip(wachs, raster(4, 100))])
 
@@ -115,6 +127,24 @@ def main():
     klein += [(f"Niederhalter Slave {i+1}", platziere(nh, c - 20, c - 45 - i * 16)) for i in range(3)]
     klein += [("Schlüssel für die Box", platziere(sk, c + 62, c - 62))]
     schreibe_3mf(os.path.join(AUS, "platte_4_laeufer_niederhalter.3mf"), "Adventskranz – Wachsläufer, Niederhalter, Schlüssel", klein)
+
+
+def einzelkerzen(wachs_master, wachs_slave):
+    """Je ein 3MF mit allen Teilen für genau eine Kerze."""
+    c = BETT / 2
+    deckel = lade(os.path.join(STL, "deckel_stopfen.stl"))
+    lf = lade(os.path.join(STL, "wachslaeufer.stl"))
+    gemeinsam = lambda wachs: [("Deckel", platziere(deckel, c - 55, c + 55)),
+                               ("Wachskappe", platziere(wachs, c + 55, c + 55)),
+                               ("Wachsläufer", platziere(lf, c + 55, c - 55))]
+    schreibe_3mf(os.path.join(AUS, "kerze_master.3mf"), "Adventskranz – eine Master-Kerze",
+                 gemeinsam(wachs_master) +
+                 [("Box Master", platziere(lade(os.path.join(STL, "box_master.stl")), c - 55, c - 55)),
+                  ("Schlüssel für die Box", platziere(lade(os.path.join(STL, "schluessel.stl")), c, c, 90))])
+    schreibe_3mf(os.path.join(AUS, "kerze_slave.3mf"), "Adventskranz – eine Slave-Kerze",
+                 gemeinsam(wachs_slave) +
+                 [("Box Slave", platziere(lade(os.path.join(STL, "box_slave.stl")), c - 55, c - 55)),
+                  ("Niederhalter", platziere(lade(os.path.join(STL, "niederhalter_slave.stl")), c, c, 90))])
 
 
 if __name__ == "__main__":

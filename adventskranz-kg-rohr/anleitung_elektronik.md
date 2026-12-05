@@ -30,7 +30,8 @@ Für 1 Master-Kerze und 3 Slave-Kerzen. Stand 05.12.2026, **noch nicht nachgebau
 
 | Anzahl | Teil | Wofür |
 |---|---|---|
-| 16 | Blechschraube 3 × 10 (oder M3 × 8 + M3-Mutter) | Deckel durchs Rohr, 4 pro Kerze |
+| 16 | Gewinde-Einschmelzmutter M3 (ca. Ø 4,6 × 5,7 mm, Bohrung laut Hersteller meist Ø 4,0) | im Deckel-Stopfen, 4 pro Kerze |
+| 16 | Schraube M3 × 8, Edelstahl, Linsen- oder Flachkopf (alternativ ohne Einschmelzmutter: Blechschraube 3 × 10, dann `befestigung = "blech"`) | Deckel durchs Rohr |
 | 4 | Blechschraube 2,2 × 6 oder M2,5 × 6 | Hauptplatine auf die Stützen (Kernloch 2,2) |
 | 6 | Blechschraube 3 × 12 | Niederhalter in den Slave-Boxen (Kernloch 2,6) |
 | – | Epoxid-Gießharz (kein 5-Minuten-Kleber) | Flammentasche im Deckel vergießen |
@@ -39,7 +40,7 @@ Für 1 Master-Kerze und 3 Slave-Kerzen. Stand 05.12.2026, **noch nicht nachgebau
 | – | Schrumpfschlauch | Lötstellen an den Flammen |
 | – | optional Silicagel-Beutel | Feuchte in der Box |
 
-**Werkzeug:** Lötkolben mit feiner Spitze (die Pads am PD-Trigger sind klein), Multimeter, Bohrer 3,2 mm, Seitenschneider, Abisolierzange.
+**Werkzeug:** Lötkolben mit feiner Spitze (die Pads am PD-Trigger sind klein), Multimeter, Bohrer 3,4 mm, Lötkolben-Spitze für Einschmelzmuttern (oder alte Spitze), Seitenschneider, Abisolierzange.
 
 ## Schaltplan
 
@@ -123,9 +124,10 @@ Die Platine liegt in der Box **quer**: 40 mm in X, 60 mm in Y (Lochabstand 36 ×
 2. **Master-Box:** PD-Trigger mit der Buchse nach unten in die Tasche stecken und mit Heißkleber fixieren, Kabel durch den Schlitz. RJ45-Platine senkrecht in die Führungen schieben, bis die Buchse bündig im Boden sitzt. Hauptplatine auf die Stützen schrauben. Sie hält die RJ45-Platine von oben.
 3. **Slave-Boxen:** Adapterplatine mit der Buchse nach unten in den Schacht setzen, Niederhalter auflegen und mit 2 Schrauben festziehen.
 4. Optional einen Silicagel-Beutel in jede Box legen.
-5. **Rohre:** 4 Löcher Ø 3,2 mm bei 45/135/225/315°, **4,5 mm unter der Oberkante** bohren. Das ist nah am Rand, also vorsichtig bohren. Deckel einsetzen und von außen verschrauben.
-6. JST-Stecker der Flamme in die Box stecken, Box von unten in den Deckel schrauben (ca. 3 Umdrehungen, das Kabel dreht sich mit, deshalb Spiel lassen).
-7. Patchkabel von unten einstecken, Netzteil anschließen. Das Netzteil muss geschützt stehen (Innenraum oder Außensteckdose mit Deckel).
+5. **Einschmelzmuttern:** vor dem Einsetzen des Deckels die 4 M3-Einschmelzmuttern mit dem Lötkolben (ca. 220 °C) von außen in die Sacklöcher am Stopfen drücken, bündig mit der Oberfläche. Die Sacklöcher haben keine Verbindung nach innen; bitte nicht durchbohren.
+6. **Rohre:** 4 Löcher Ø 3,4 mm bei 45/135/225/315°, **4,5 mm unter der Oberkante** bohren. Das ist nah am Rand, also vorsichtig bohren. Die 4 Stellen mit 90° Abstand anzeichnen (Umfang 283 mm, also alle 70,7 mm, z. B. mit einem Papierstreifen). Deckel einsetzen, so drehen, dass die Einschmelzmuttern hinter den Löchern liegen, und mit 4 × M3 × 8 verschrauben.
+7. JST-Stecker der Flamme in die Box stecken, Box von unten in den Deckel schrauben (ca. 3 Umdrehungen, das Kabel dreht sich mit, deshalb Spiel lassen).
+8. Patchkabel von unten einstecken, Netzteil anschließen. Das Netzteil muss geschützt stehen (Innenraum oder Außensteckdose mit Deckel).
 
 ## Fehlersuche
 

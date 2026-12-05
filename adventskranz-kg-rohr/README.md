@@ -58,7 +58,7 @@ Das Modell braucht OpenSCAD (≥ 2021.01) und die Bibliothek [BOSL2](https://git
 
 ## Drucken (3MF für Anycubic Slicer Next, weißes PETG)
 
-Im Ordner `3mf/` liegt **ein 3MF pro Druckplatte** für einen ganzen Kranz (1 Master + 3 Slaves). Die Teile sind gedreht und für ein 250 × 250-mm-Bett (Kobra 3 / S1) platziert:
+Im Ordner `3mf/` liegt **ein 3MF pro Druckplatte** für einen ganzen Kranz (1 Master + 3 Slaves). Die Teile sind gedreht und für das 250 × 250-mm-Bett des **Anycubic Kobra S1** platziert:
 
 | Datei | Inhalt |
 |---|---|
@@ -84,8 +84,8 @@ Die 3MFs enthalten **bewusst kein Slicer-Profil**. Der Anycubic Slicer Next (Orc
 | Gewinde | Ø 80, Steigung 3, 8 mm lang | `gew_d`, `gew_p`, `gew_l`, `gew_slop` (0,2 = 0,8 mm Durchmesser-Spiel) |
 | Deckelscheibe | Ø 90, 4 mm | `deckel_t` |
 | Stopfen | 17 mm (9 Schraubzone + 8 Gewinde) | `stopf_boss` |
-| Schraubenlöcher im Rohr | 4× Ø 3,2 bei 45/135/225/315°, **4,5 mm unter Rohroberkante** (nah am Rand, vorsichtig bohren) | |
-| Schrauben | 3er-Blechschraube oder M3 mit Mutter (Sechskanttasche innen) | `schraub_loch`, `mit_mutter` |
+| Schraubenlöcher im Rohr | 4× Ø 3,4 bei 45/135/225/315°, **4,5 mm unter Rohroberkante** (nah am Rand, vorsichtig bohren) | |
+| Schrauben (Variante 2) | **Sacklöcher von außen, ohne Verbindung nach innen**, damit kein Wasser am Gewinde entlang zur Elektronik kriecht. Standard: M3-Einschmelzmutter (Bohrung Ø 4,0 × 6,7 tief) + M3 × 8 Edelstahl. Alternativ 3er-Blechschraube direkt (Ø 2,6 × 9). | `befestigung`, `einsatz_d`, `einsatz_t` |
 | Kondenswasser-Abläufe | Ø 2 (0 = keine) | `ablauf_d` |
 
 **Gewinde-Prüfung (CAD):** Bei 12 mm Gewindelänge in beiden Varianten gerechnet, in der passenden Drehlage keine Überschneidung. Für die aktuelle Länge von 8 mm (Variante 2) mit `werkzeuge/pruefe_gewinde.py` nachgeprüft: in der Drehlage 300° keine Überschneidung, in den anderen 60°-Schritten Überschneidung. Das ist erwartet, weil das Gewinde nur in einer Lage ineinandergreift. Ein Probedruck steht noch aus.
@@ -144,6 +144,8 @@ GND ────────┴── Emitter
 - Die Box nur so hoch wie nötig (Master 60 mm wegen der RJ45-Buchse, Slave 30 mm).
 - Strom über USB-C-PD-Trigger (5 V), Verbindungen über RJ45.
 - Wachskappe mit Schlitz statt Loch für die Flamme.
+- Schraubaufnahmen im Deckel-Stopfen ohne Verbindung nach innen (Sacklöcher von außen mit Einschmelzmuttern), damit kein Wasser zur Elektronik gezogen wird.
+- Drucker: Anycubic Kobra S1 (Bett 250 × 250 mm).
 - Druck in weißem PETG, 3MF je Druckplatte für Anycubic Slicer Next, Teile fertig gedreht und platziert.
 - Kondenswasser-Abläufe im Boxboden bleiben, aber nur Ø 2 mm.
 - Regenwasser-Ablauf an der Wachskappe: Der Wachswulst fällt organisch auf zwei Öffnungen ab, das Wasser läuft seitlich über die Kerzenaußenwand ab. Daneben werden mit Abstand die senkrechten Wachsläufer aufgeklebt.

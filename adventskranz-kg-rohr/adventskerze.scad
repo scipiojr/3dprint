@@ -39,7 +39,13 @@ schraub_abst = 27;     // Lochmitte unter Oberkante Rohr / Box
 schraub_loch = 2.6;    // 2.6 = Kernloch für 3er Blechschraube bzw. Durchgang M3-Mutter-Variante
 mutter_sw    = 5.8;    // M3-Mutter SW 5.5 + Spiel
 mutter_h     = 2.8;    // M3-Mutter 2.4 + Spiel
-mit_mutter   = true;   // Mutternschlitz von oben einschieben
+mit_mutter   = true;   // nur Variante 1: Mutternschlitz von oben einschieben
+// Variante 2 (Deckel-Stopfen): Sacklöcher von außen, OHNE Verbindung nach innen (kein Wasserweg zur Elektronik)
+befestigung  = "einsatz"; // "einsatz" = Gewinde-Einschmelzmutter M3, "blech" = Blechschraube direkt ins Sackloch
+einsatz_d    = 4.0;    // Bohrung für M3-Einschmelzmutter (Herstellerangabe prüfen, oft 4,0–4,2)
+einsatz_t    = 6.7;    // Tiefe (Einsatz 5,7 + 1)
+blech_d      = 2.6;    // Kernloch 3er Blechschraube
+blech_t      = 9;      // Tiefe Sackloch
 
 // Kabeldurchführungen im Boden
 kabel_anz    = 2;      // Master-Kerze z. B. 4 (Netzteil + 3 Abgänge)
@@ -118,7 +124,7 @@ box_da = rohr_di - spiel_rohr;
 box_di = box_da - 2*box_wand;
 
 echo(str("Box-Außen-Ø: ", box_da, " mm"));
-echo(str("Bohrungen im Rohr: 4x Ø3.2 auf 45/135/225/315°, ",
+echo(str("Bohrungen im Rohr: 4x Ø3.4 auf 45/135/225/315°, ",
           variante==1 ? schraub_abst : stopf_boss/2, " mm unter Rohroberkante"));
 
 // ---------------------------------------------------------------------
@@ -332,12 +338,12 @@ module deckel2() {
         up(deckel_t+stopf_boss)
             threaded_rod(d=gew_d, l=gew_l+1, pitch=gew_p, internal=true,
                          bevel2=true, $slop=gew_slop, anchor=BOT, $fn=96);
-        // radiale Bohrungen + Mutterntaschen (von innen eingelegt)
+        // Sacklöcher von außen (enden in der Wand bzw. im Schraubblock, keine Verbindung nach innen)
         for (a=[45:90:315]) zrot(a) {
-            translate([ri-7, 0, zs]) yrot(90) cyl(h=20, d=schraub_loch, anchor=BOT, $fn=24);
-            if (mit_mutter)
-                translate([ri-6-eps, 0, zs]) yrot(90) zrot(30)
-                    cyl(h=mutter_h, d=mutter_sw/cos(30), anchor=BOT, $fn=6);
+            lt = befestigung=="einsatz" ? einsatz_t : blech_t;
+            ld = befestigung=="einsatz" ? einsatz_d : blech_d;
+            translate([box_da/2+1, 0, zs]) yrot(-90) cyl(h=lt+1, d=ld, anchor=BOT, $fn=32);
+            translate([box_da/2+1, 0, zs]) yrot(-90) cyl(h=1.6, d1=ld+2, d2=ld, anchor=BOT, $fn=32);  // Einführfase
         }
         // Flammentasche + Schlitz
         up(haut_t) cuboid([pcb_b, pcb_d, pcb_tiefe+10], anchor=BOT);

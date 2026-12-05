@@ -32,8 +32,9 @@ Arbeitsanweisung und Projektstand für KI-Agenten. Sprache mit dem Nutzer: **Deu
 - Der Deckel wird mit der Oberseite auf dem Bett gedruckt. Wachsrand und Wachsläufer sind deshalb eigene Teile.
 - Wachsrand 1–2 cm hoch, damit die Flamme nicht verdeckt wird. Regenwasser läuft über zwei organische Abfälle im Rand seitlich ab.
 - Boxen nur so hoch wie nötig.
+- Schraubaufnahmen dürfen keine Verbindung zum Innenraum mit der Elektronik haben (kein Wasserweg). Deshalb Sacklöcher von außen im Deckel-Stopfen.
 - Flammen-COB mit eingebautem Flacker-IC: nur schalten, nicht dimmen.
-- Material: weißes PETG. Drucker: Anycubic mit ACE, Anycubic Slicer Next, Bett 250 × 250.
+- Material: weißes PETG. Drucker: Anycubic Kobra S1 mit ACE, Anycubic Slicer Next, Bett 250 × 250.
 - Strom: USB-C-PD-Trigger 5 V. Verbindungen: RJ45 (Master 1×4 abgewinkelt, Slave vertikal auf Adapterplatine).
 - Steuerung: ESP32-WROOM-Devboard mit ESPHome, Home Assistant.
 

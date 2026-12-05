@@ -1,0 +1,119 @@
+"""Erzeugt druckfertige 3MF-Dateien (eine pro Druckplatte) für einen ganzen Kranz:
+4 Kerzen = 1 Master + 3 Slaves. Teile liegen gedreht und platziert auf einem
+250 x 250 mm Bett (Anycubic Kobra 3 / S1), Material weißes PETG.
+
+Bewusst OHNE eingebettetes Slicer-Profil: Der Anycubic Slicer Next (OrcaSlicer-Basis)
+füllt fehlende Profilwerte mit Standardwerten auf und würde damit das Druckerprofil
+(Bettgröße usw.) überschreiben. Ohne Profil übernimmt er nur die Geometrie und
+nutzt die im Slicer gewählten Profile.
+
+Braucht OpenSCAD + BOSL2 (für die Wachskappen-Varianten) und Python mit trimesh.
+Aufruf: python3 werkzeuge/erzeuge_3mf.py
+"""
+import os, subprocess, tempfile, zipfile
+import numpy as np
+import trimesh
+
+ORDNER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STL = os.path.join(ORDNER, "stl")
+AUS = os.path.join(ORDNER, "3mf")
+BETT = 250.0
+WACHS_SEEDS = [7, 11, 23, 42]          # jede Kerze ein Unikat
+
+
+def lade(pfad):
+    m = trimesh.load(pfad, force="mesh")
+    m.merge_vertices()
+    return m
+
+
+def wachs_varianten(tmp):
+    teile = []
+    for s in WACHS_SEEDS:
+        p = os.path.join(tmp, f"wachs_{s}.stl")
+        subprocess.run(["openscad", "-o", p, "-D", 'teil="wachs"', "-D", f"wachs_seed={s}",
+                        os.path.join(ORDNER, "adventskerze.scad")], check=True, capture_output=True)
+        teile.append((f"Wachskappe Kerze {len(teile)+1} (Form {s})", lade(p)))
+    return teile
+
+
+def platziere(mesh, cx, cy, drehung_z=0.0):
+    m = mesh.copy()
+    if drehung_z:
+        m.apply_transform(trimesh.transformations.rotation_matrix(np.radians(drehung_z), [0, 0, 1]))
+    lo, hi = m.bounds
+    m.apply_translation([cx - (lo[0] + hi[0]) / 2, cy - (lo[1] + hi[1]) / 2, -lo[2]])
+    return m
+
+
+def schreibe_3mf(pfad, titel, teile):
+    """teile: Liste (name, mesh) – bereits platziert (Bettkoordinaten 0..BETT)."""
+    obj_xml, build_xml = [], []
+    for i, (name, m) in enumerate(teile, start=1):
+        assert m.is_watertight, f"{name} ist nicht dicht"
+        lo, hi = m.bounds
+        assert lo[0] >= 2 and lo[1] >= 2 and hi[0] <= BETT - 2 and hi[1] <= BETT - 2, f"{name} ragt über das Bett"
+        v = "\n".join(f'<vertex x="{x:.4f}" y="{y:.4f}" z="{z:.4f}"/>' for x, y, z in m.vertices)
+        t = "\n".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in m.faces)
+        obj_xml.append(f'<object id="{i}" name="{name}" type="model" pid="1" pindex="0">\n'
+                       f'<mesh><vertices>\n{v}\n</vertices><triangles>\n{t}\n</triangles></mesh></object>')
+        build_xml.append(f'<item objectid="{i}" printable="1"/>')
+    model = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+             '<model unit="millimeter" xml:lang="de-DE" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n'
+             f'<metadata name="Title">{titel}</metadata>\n'
+             '<metadata name="Designer">scipiojr/3dprint – adventskranz-kg-rohr</metadata>\n'
+             '<metadata name="Description">Material: PETG weiß. Teile liegen in Druckorientierung, ohne Stützen.</metadata>\n'
+             '<resources>\n<basematerials id="1"><base name="PETG weiß" displaycolor="#FFFFFFFF"/></basematerials>\n'
+             + "\n".join(obj_xml) + '\n</resources>\n<build>\n' + "\n".join(build_xml) + '\n</build>\n</model>\n')
+    ct = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+          '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+          '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+          '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>')
+    rels = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Target="/3D/3dmodel.model" Id="rel0" '
+            'Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')
+    with zipfile.ZipFile(pfad, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml", ct)
+        z.writestr("_rels/.rels", rels)
+        z.writestr("3D/3dmodel.model", model)
+    print(f"{os.path.basename(pfad)}: {len(teile)} Teile")
+
+
+def raster(n, abstand):
+    """Mittelpunkte für n Teile im 2x2-Raster um die Bettmitte."""
+    c = BETT / 2
+    pos = [(-1, 1), (1, 1), (-1, -1), (1, -1)]
+    return [(c + dx * abstand / 2, c + dy * abstand / 2) for dx, dy in pos[:n]]
+
+
+def main():
+    os.makedirs(AUS, exist_ok=True)
+    deckel = lade(os.path.join(STL, "deckel_stopfen.stl"))
+    master = lade(os.path.join(STL, "box_master.stl"))
+    slave = lade(os.path.join(STL, "box_slave.stl"))
+    nh = lade(os.path.join(STL, "niederhalter_slave.stl"))
+    lf = lade(os.path.join(STL, "wachslaeufer.stl"))
+
+    schreibe_3mf(os.path.join(AUS, "platte_1_deckel.3mf"), "Adventskranz – 4 Deckel",
+                 [(f"Deckel Kerze {i+1}", platziere(deckel, x, y)) for i, (x, y) in enumerate(raster(4, 100))])
+
+    with tempfile.TemporaryDirectory() as tmp:
+        wachs = wachs_varianten(tmp)
+    schreibe_3mf(os.path.join(AUS, "platte_2_wachskappen.3mf"), "Adventskranz – 4 Wachskappen",
+                 [(n, platziere(m, x, y)) for (n, m), (x, y) in zip(wachs, raster(4, 100))])
+
+    p = raster(4, 98)
+    schreibe_3mf(os.path.join(AUS, "platte_3_boxen.3mf"), "Adventskranz – Master- und Slave-Boxen",
+                 [("Box Master", platziere(master, *p[0]))] +
+                 [(f"Box Slave {i}", platziere(slave, *p[i])) for i in (1, 2, 3)])
+
+    c = BETT / 2
+    klein = [("Wachsläufer Satz 1", platziere(lf, c - 42, c + 25)),
+             ("Wachsläufer Satz 2", platziere(lf, c + 42, c + 25))]
+    klein += [(f"Niederhalter Slave {i+1}", platziere(nh, c, c - 45 - i * 16)) for i in range(3)]
+    schreibe_3mf(os.path.join(AUS, "platte_4_laeufer_niederhalter.3mf"), "Adventskranz – Wachsläufer und Niederhalter", klein)
+
+
+if __name__ == "__main__":
+    main()

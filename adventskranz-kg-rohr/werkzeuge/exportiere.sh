@@ -32,4 +32,16 @@ png box_master_unten -D 'teil="box_master"' --camera=0,0,20,210,0,20,240
 png box_slave       -D 'teil="box_slave"' --camera=0,0,10,45,0,30,190
 png wachskappe      -D 'teil="wachs"' --camera=0,0,0,55,0,25,220
 png wachslaeufer    -D 'teil="laeufer"' --camera=40,45,0,40,0,20,200
+# Explosionszeichnung und Draufsicht (beschnitten mit Python/PIL)
+$XV $OS -o bilder/explosion.png --imgsize=1300,2000 --colorscheme=Tomorrow --projection=ortho -D 'ansicht="explosion"' --camera=40,0,-130,70,0,12,0 --viewall --autocenter explosion.scad >/dev/null 2>&1
+$XV $OS -o bilder/platzierung_master.png --imgsize=1800,900 --colorscheme=Tomorrow --projection=ortho -D 'ansicht="draufsicht"' --camera=52,0,0,0,0,0,240 explosion.scad >/dev/null 2>&1
+python3 - <<'PY'
+from PIL import Image, ImageChops, ImageOps
+for f in ['bilder/explosion.png', 'bilder/platzierung_master.png']:
+    im = Image.open(f).convert('RGB'); bg = Image.new('RGB', im.size, im.getpixel((0, 0)))
+    im = im.crop(ImageChops.difference(im, bg).getbbox())
+    ImageOps.expand(im, border=40, fill=bg.getpixel((0, 0))).save(f)
+PY
+python3 werkzeuge/schaltplan.py
+python3 werkzeuge/erzeuge_3mf.py
 echo fertig

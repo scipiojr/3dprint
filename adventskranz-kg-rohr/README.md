@@ -6,6 +6,16 @@ Vier Kerzen aus KG-Rohr DN 90 für einen großen Adventskranz im Freien. Jede Ke
 
 ![Baugruppe](bilder/baugruppe.png)
 
+## Explosionszeichnung und Platzierung (Master-Kerze)
+
+![Explosionszeichnung](bilder/explosion.png)
+
+Blick von oben in die Master-Box (ESP-Platine und Devboard nur als Umriss):
+
+![Platzierung in der Master-Box](bilder/platzierung_master.png)
+
+Erzeugt mit `explosion.scad` (vereinfachte Platzhalter für die Bauteile, ungefähre Maße).
+
 ## Aufbau (Variante 2, empfohlen)
 
 - **Rohr:** KG DN 90, gemessen Ø 85,4 innen / Ø 90 außen, unten offen.
@@ -38,10 +48,33 @@ Vier Kerzen aus KG-Rohr DN 90 für einen großen Adventskranz im Freien. Jede Ke
 | `werkzeuge/pruefe_gewinde.py` | Kollisionsprüfung Gewinde Deckel/Box | |
 | `werkzeuge/pruefe_advent.py` | Prüft die Advents-Formel der Firmware | |
 | `werkzeuge/schaltplan.py` | Zeichnet `bilder/schaltplan.svg/.png` (schemdraw) | |
+| `werkzeuge/erzeuge_3mf.py` | Erzeugt die 3MF-Druckplatten unter `3mf/` | |
+| `explosion.scad` | Explosionszeichnung und Draufsicht Master-Box | |
+| `3mf/` | Druckplatten für Anycubic Slicer Next, weißes PETG | siehe „Drucken“ |
 
-Material: ASA oder PETG, kein PLA (Außeneinsatz, UV, Kriechen). Die Teile werden lackiert.
+Material: weißes PETG (Entscheidung des Nutzers), kein PLA (Außeneinsatz, UV, Kriechen). Die Teile werden lackiert.
 
 Das Modell braucht OpenSCAD (≥ 2021.01) und die Bibliothek [BOSL2](https://github.com/BelfrySCAD/BOSL2) im Library-Ordner. Ein einzelnes Teil gibt es mit `openscad -o x.stl -D 'teil="box_master"' adventskerze.scad`.
+
+## Drucken (3MF für Anycubic Slicer Next, weißes PETG)
+
+Im Ordner `3mf/` liegt **ein 3MF pro Druckplatte** für einen ganzen Kranz (1 Master + 3 Slaves). Die Teile sind gedreht und für ein 250 × 250-mm-Bett (Kobra 3 / S1) platziert:
+
+| Datei | Inhalt |
+|---|---|
+| `3mf/platte_1_deckel.3mf` | 4 Deckel mit Stopfen (Oberseite auf dem Bett) |
+| `3mf/platte_2_wachskappen.3mf` | 4 Wachskappen, jede mit eigener Form |
+| `3mf/platte_3_boxen.3mf` | 1 Master-Box (60 mm) + 3 Slave-Boxen (30 mm) |
+| `3mf/platte_4_laeufer_niederhalter.3mf` | 12 Wachsläufer (2 Sätze) + 3 Niederhalter |
+
+![Druckplatten](bilder/druckplatten.png)
+
+Die 3MFs enthalten **bewusst kein Slicer-Profil**. Der Anycubic Slicer Next (OrcaSlicer-Basis) füllt fehlende Profilwerte mit Standardwerten auf und würde dabei dein Druckerprofil, etwa die Bettgröße, überschreiben. Geprüft im OrcaSlicer-Quelltext (`Plater.cpp`, `config.apply(FullPrintConfig::defaults())`). So übernimmt der Slicer nur Geometrie und Lage, und du wählst im Slicer:
+
+- **Drucker:** dein Anycubic-Profil (0,4-mm-Düse). Bei Nachfrage, ob angeordnet werden soll: nicht nötig.
+- **Filament:** Anycubic PETG bzw. Generic PETG, **weiß**. Richtwerte: Düse 235–245 °C, Bett 70–80 °C, Lüfter 30–50 %, Glattes PEI mit Trennmittel oder Kleber (PETG haftet sonst zu stark).
+- **Prozess:** 0,2 mm Schicht, **4 Wände** (die Schrauben schneiden ins Material), 25 % Gyroid, keine Stützen, kein Brim nötig. Für die Gewinde die Option „präzise Wand“ aktivieren und die Maßhaltigkeit am Probering prüfen.
+- Die 3MFs neu erzeugen: `python3 werkzeuge/erzeuge_3mf.py`.
 
 ## Wichtige Maße
 
@@ -111,6 +144,7 @@ GND ────────┴── Emitter
 - Die Box nur so hoch wie nötig (Master 60 mm wegen der RJ45-Buchse, Slave 30 mm).
 - Strom über USB-C-PD-Trigger (5 V), Verbindungen über RJ45.
 - Wachskappe mit Schlitz statt Loch für die Flamme.
+- Druck in weißem PETG, 3MF je Druckplatte für Anycubic Slicer Next, Teile fertig gedreht und platziert.
 - Kondenswasser-Abläufe im Boxboden bleiben, aber nur Ø 2 mm.
 - Regenwasser-Ablauf an der Wachskappe: Der Wachswulst fällt organisch auf zwei Öffnungen ab, das Wasser läuft seitlich über die Kerzenaußenwand ab. Daneben werden mit Abstand die senkrechten Wachsläufer aufgeklebt.
 

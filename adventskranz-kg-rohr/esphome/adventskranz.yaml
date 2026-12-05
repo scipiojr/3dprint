@@ -1,0 +1,158 @@
+# Adventskranz – 4 flackernde COB-Kerzen (Flacker-IC eingebaut)
+# Controller: klassisches ESP32-DevKit (WROOM), Low-Side-Schalter 2N2222
+# Die Advents-Automatik läuft auf dem ESP selbst (auch ohne Home Assistant / WLAN-Ausfall)
+
+substitutions:
+  name: adventskranz
+  # Standort für Sonnenuntergang – bitte anpassen
+  breite: "51.0°"
+  laenge: "10.0°"
+  # Ab wann wird abends wieder ausgeschaltet (volle Stunde, 24h)
+  aus_stunde: "23"
+  # Sonnenstand, ab dem es "dunkel" ist (Grad, negativ = unter Horizont)
+  dunkel_elevation: "-2.0"
+
+esphome:
+  name: ${name}
+  friendly_name: Adventskranz
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "Adventskranz Fallback"
+    password: !secret ap_password
+
+captive_portal:
+
+time:
+  - platform: sntp
+    id: zeit
+    timezone: Europe/Berlin
+
+sun:
+  id: sonne
+  time_id: zeit
+  latitude: ${breite}
+  longitude: ${laenge}
+
+globals:
+  # letzter von der Automatik gesetzter Zustand je Kerze (-1 = noch nie gesetzt)
+  - id: letzter_soll
+    type: int[4]
+    restore_value: no
+    initial_value: "{-1, -1, -1, -1}"
+
+# GPIO high -> Transistor leitet -> Kerze an
+output:
+  - platform: gpio
+    id: out_k1
+    pin: GPIO16
+  - platform: gpio
+    id: out_k2
+    pin: GPIO17
+  - platform: gpio
+    id: out_k3
+    pin: GPIO18
+  - platform: gpio
+    id: out_k4
+    pin: GPIO19
+
+light:
+  - platform: binary
+    id: k1
+    name: "Kerze 1"
+    output: out_k1
+    restore_mode: ALWAYS_OFF
+  - platform: binary
+    id: k2
+    name: "Kerze 2"
+    output: out_k2
+    restore_mode: ALWAYS_OFF
+  - platform: binary
+    id: k3
+    name: "Kerze 3"
+    output: out_k3
+    restore_mode: ALWAYS_OFF
+  - platform: binary
+    id: k4
+    name: "Kerze 4"
+    output: out_k4
+    restore_mode: ALWAYS_OFF
+
+switch:
+  - platform: template
+    id: automatik
+    name: "Advents-Automatik"
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    on_turn_on:
+      # beim Einschalten sofort neu bewerten
+      - lambda: |-
+          for (int i = 0; i < 4; i++) id(letzter_soll)[i] = -1;
+
+sensor:
+  - platform: template
+    id: advent_nr
+    name: "Advent"
+    icon: mdi:candle
+    accuracy_decimals: 0
+    update_interval: 60s
+    lambda: |-
+      auto t = id(zeit).now();
+      if (!t.is_valid()) return {};
+      // bis 6. Januar bleiben alle vier an der Reihe
+      if (t.month == 1 && t.day_of_month <= 6) return 4;
+      int y = t.year;
+      bool schalt = (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0);
+      int doy = t.day_of_year;                 // 1..366
+      int doy24 = 358 + (schalt ? 1 : 0);      // 24. Dezember
+      // Wochentag des 24.12. (0 = Sonntag); ESPHome: day_of_week 1 = Sonntag
+      int dow24 = (((t.day_of_week - 1) + (doy24 - doy)) % 7 + 7) % 7;
+      int a4 = doy24 - dow24;                  // 4. Advent = Sonntag am/vor dem 24.12.
+      int diff = doy - a4;
+      if (diff < -21) return 0;                // vor dem 1. Advent
+      int wochen = diff >= 0 ? diff / 7 : -((-diff + 6) / 7);
+      int n = 4 + wochen;
+      if (n > 4) n = 4;
+      return n;
+
+interval:
+  - interval: 60s
+    then:
+      - lambda: |-
+          if (!id(automatik).state) return;
+          auto t = id(zeit).now();
+          if (!t.is_valid() || isnan(id(advent_nr).state)) return;
+          int n = (int) id(advent_nr).state;
+          bool dunkel = id(sonne).elevation() < ${dunkel_elevation};
+          bool zeitfenster = t.hour >= 12 && t.hour < ${aus_stunde};
+          bool an = dunkel && zeitfenster;
+          light::LightState *k[4] = {id(k1), id(k2), id(k3), id(k4)};
+          for (int i = 0; i < 4; i++) {
+            int soll = (an && i < n) ? 1 : 0;
+            // nur bei Änderung schalten -> manuelles Schalten bleibt bis zum nächsten Wechsel bestehen
+            if (soll == id(letzter_soll)[i]) continue;
+            id(letzter_soll)[i] = soll;
+            auto call = soll ? k[i]->turn_on() : k[i]->turn_off();
+            call.perform();
+          }
+
+button:
+  - platform: restart
+    name: "Neustart"

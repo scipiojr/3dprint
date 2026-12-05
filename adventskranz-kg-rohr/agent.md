@@ -1,0 +1,39 @@
+# agent.md – Adventskranz aus KG-Rohren mit LED-Kerzen
+
+Arbeitsanweisung und Projektstand für KI-Agenten. Sprache mit dem Nutzer: **Deutsch**.
+
+## Zuerst lesen
+
+1. `README.md` in diesem Ordner: Aufbau, Maße, Elektronik, Entscheidungen des Nutzers, offene Punkte.
+2. `adventskerze.scad`: alle Teile in einer Datei, Auswahl über `teil` (und `variante` für Deckel/Box).
+3. `esphome/adventskranz.yaml`: Firmware mit Advents-Automatik.
+
+## Arbeitsweise
+
+- Projektordner: `adventskranz-kg-rohr/` im Repository `scipiojr/3dprint` (Branch `main`). Andere Ordner nicht ändern.
+- Commit-Messages auf Deutsch, Betreff im Imperativ (höchstens 72 Zeichen), darunter kurz was und warum. Vor dem Push `git pull --rebase origin main`.
+- Versionierung nur über Git, Dateinamen ohne Versionskennung.
+- Werkzeuge:
+  - OpenSCAD (≥ 2021.01) mit BOSL2 im Library-Pfad. Für Bilder ohne Bildschirm `xvfb-run`.
+  - Python mit `trimesh` für Prüfungen.
+- Nach jeder Änderung am Modell `werkzeuge/exportiere.sh` laufen lassen, damit STLs und Bilder zum SCAD passen. Danach die STLs auf Dichtheit prüfen (trimesh `is_watertight` nach `merge_vertices`).
+- Nach Änderungen an Gewinde, Deckel oder Box `werkzeuge/pruefe_gewinde.py` laufen lassen. In mindestens einer Drehlage darf es keine Überschneidung geben.
+- Nach Änderungen an der Advents-Logik `werkzeuge/pruefe_advent.py` laufen lassen.
+- Zahlen, die nicht gemessen sind, als **Schätzung** kennzeichnen. Die Buchsenmaße im SCAD sind bisher aus Produktfotos geschätzt.
+- Schnitte (`difference`) nur so hoch wie nötig machen. Ein Ausschnitt mit Höhe 60 hat einmal den Gewindehals der Master-Box angeschnitten.
+
+## Vorgaben des Nutzers (verbindlich)
+
+- Rohr KG DN 90, gemessen Ø 85,4 innen / Ø 90 außen, ohne Muffe, unten offen.
+- Variante 2: Der Deckel steckt im Rohr (Innengewinde), die Box wird von unten eingeschraubt (Außengewinde). Deckelscheibe = Rohraußendurchmesser.
+- Der Deckel wird mit der Oberseite auf dem Bett gedruckt. Wachsrand und Wachsläufer sind deshalb eigene Teile.
+- Wachsrand 1–2 cm hoch, damit die Flamme nicht verdeckt wird. Regenwasser läuft über zwei organische Abfälle im Rand seitlich ab.
+- Boxen nur so hoch wie nötig.
+- Flammen-COB mit eingebautem Flacker-IC: nur schalten, nicht dimmen.
+- Strom: USB-C-PD-Trigger 5 V. Verbindungen: RJ45 (Master 1×4 abgewinkelt, Slave vertikal auf Adapterplatine).
+- Steuerung: ESP32-WROOM-Devboard mit ESPHome, Home Assistant.
+
+## Stand (05.12.2026)
+
+- Alle Teile konstruiert und als STL exportiert. Nichts gedruckt, nichts gebaut.
+- Offen: Buchsen und Flammenplatine nachmessen, Probedruck Gewinde, Helligkeitstest, Befestigung am Zaun (siehe README).

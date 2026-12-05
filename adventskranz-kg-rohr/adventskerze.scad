@@ -1,0 +1,501 @@
+// =====================================================================
+//  LED-Adventskerze aus KG-Rohr DN 90  –  parametrisches Modell
+//  Teile: Rohreinsatz-Box, Deckel, Wachskappe (Ring), Wachsläufer
+//  Benötigt BOSL2 (https://github.com/BelfrySCAD/BOSL2) im Library-Ordner
+//
+//  Variante 1: Box steckt im Rohr (Innengewinde), Deckel mit Außengewinde wird eingeschraubt
+//  Variante 2: Deckel steckt im Rohr (Innengewinde), Box mit Außengewinde wird von unten
+//              eingeschraubt – Elektronik kommt nach unten raus, Deko bleibt oben fest
+//
+//  Teil wählen:  teil = "box_master" | "box_slave" | "niederhalter" | "deckel" | "wachs" | "laeufer"
+//                 | "box" (einfache Box) | "baugruppe" | "schnitt"
+//  Alle Teile sind bereits in Druckorientierung ausgerichtet
+//  (Deckel liegt mit der Oberseite auf dem Bett).
+// =====================================================================
+include <BOSL2/std.scad>
+include <BOSL2/threading.scad>
+
+teil = "baugruppe";      // per -D teil=... überschreibbar
+variante = 2;          // 1 oder 2 (siehe oben)
+
+/* [Rohr] */
+rohr_di      = 85.4;   // Innendurchmesser gemessen
+rohr_da      = 90.0;   // Außendurchmesser gemessen
+spiel_rohr   = 0.6;    // Durchmesser-Spiel Box im Rohr (0.4 = stramm, 0.8 = locker)
+
+/* [Box / Rohreinsatz] */
+box_h        = 50;     // Höhe der einfachen Boxen (teil="box")
+master_h     = 60;     // Höhe Master-Box (RJ45 4-fach + ESP32)
+slave_h      = 30;     // Höhe Slave-Box (RJ45 vertikal)
+box_wand     = 2.4;
+boden_t      = 2.4;
+gew_d        = 80;     // Nenndurchmesser Gewinde
+gew_p        = 3;      // Steigung
+gew_l        = 8;      // Gewindelänge (8 mm = 2,7 Gänge, reicht für die leichte Box)
+gew_slop     = 0.2;    // BOSL2-Spiel: Innengewinde wird um 4*slop größer (0.15 stramm … 0.25 locker)
+
+// Schraubblöcke (4 Stück, von außen durch die Rohrwand)
+schraub_abst = 27;     // Lochmitte unter Oberkante Rohr / Box
+schraub_loch = 2.6;    // 2.6 = Kernloch für 3er Blechschraube bzw. Durchgang M3-Mutter-Variante
+mutter_sw    = 5.8;    // M3-Mutter SW 5.5 + Spiel
+mutter_h     = 2.8;    // M3-Mutter 2.4 + Spiel
+mit_mutter   = true;   // Mutternschlitz von oben einschieben
+
+// Kabeldurchführungen im Boden
+kabel_anz    = 2;      // Master-Kerze z. B. 4 (Netzteil + 3 Abgänge)
+kabel_d      = 7;      // Loch-Ø (für PG7-Verschraubung: 12.5)
+kamin_h      = 6;      // Kragen um das Loch (Tropfschutz innen)
+ablauf_d     = 2;      // Kondenswasser-Ablauf (0 = keine Abläufe)
+
+// Lochrasterplatine
+platine_lage = "liegend"; // "liegend" = auf 4 Abstandshaltern, "stehend" = Führungsschienen, "keine"
+platine_b    = 60;     // liegend: 60x40 (Standard 4x6 cm), stehend: Breite bis 70
+platine_l    = 40;
+platine_lx   = 56;     // Lochabstand der Befestigungslöcher (4x6-Platine: 56 x 36)
+platine_ly   = 36;
+platine_t    = 1.6;
+stuetz_h     = 10;     // Höhe der Abstandshalter über dem Boden
+stuetz_loch  = 2.2;    // Kernloch für M2.5- oder 2,2er Blechschraube
+
+/* [Buchsen – Master (bitte nachmessen!)] */
+// RJ45 1x4, abgewinkelt (21 mm). Steckgesicht liegt bündig im Boden, Platine steht senkrecht
+rj4_b        = 64.0;   // Breite über 4 Ports
+rj4_h        = 13.5;   // Höhe des Steckgesichts (senkrecht zur Platine)
+rj4_t        = 21.0;   // Tiefe (Steckrichtung) = ragt so weit in die Box
+rj4_pcb_b    = 70;     // Breite der senkrechten Lochrasterplatine für die Buchse
+rj4_pcb_h    = 24;     // Höhe dieser Platine (Oberkante wird von der ESP-Platine gehalten)
+// USB-C PD-Trigger (ca. 13,5 x 10 mm), steht senkrecht, Buchse nach unten
+usbc_pl_b    = 10.4;   // Platinenbreite + Spiel
+usbc_pl_d    = 4.4;    // Dicke inkl. Buchse + Spiel
+usbc_mund_b  = 9.4;    // Öffnung im Boden (Steckerkragen 8,9 x 3,3)
+usbc_mund_d  = 3.8;
+usbc_tasche_h= 12;
+// ESP-Platine (4x6 cm) liegt quer: Löcher 36 (X) x 56 (Y)
+master_stuetz_h = 23;  // Platinenunterseite bei boden_t + 23
+
+/* [Buchse – Slave (bitte nachmessen!)] */
+// RJ45 vertikal auf Adapterplatine, Steckgesicht bündig im Boden, Platine liegt oben auf dem Schacht
+rjv_b        = 16.2;   // Buchsenkörper X
+rjv_l        = 16.4;   // Buchsenkörper Y
+rjv_h        = 14.0;   // Höhe Buchsenkörper unter der Adapterplatine
+rjv_pcb_b    = 30;     // Adapterplatine X
+rjv_pcb_l    = 26;     // Adapterplatine Y
+rjv_pcb_t    = 1.6;
+
+/* [Deckel] */
+deckel_t     = 4;      // Dicke Deckelscheibe (liegt auf Rohrrand)
+// Flammen-Tasche (unten offen, wird mit Epoxid vergossen) – AN DER FLAMME NACHMESSEN!
+pcb_b        = 9;      // Breite Flammenplatine + Spiel
+pcb_d        = 4.5;    // Dicke inkl. IC + Spiel
+pcb_tiefe    = 12;     // Taschentiefe (Platinenhöhe + Raum für Verguss)
+flamme_b     = 7;      // Schlitz oben für den Flammenkörper
+flamme_d     = 3.2;
+haut_t       = 1.2;    // Material über der Platine (Anschlag)
+
+/* [Variante 2] */
+stopf_boss   = 9;      // Zone mit Schraubblöcken direkt unter der Deckelscheibe (min. ~8.5 mit Mutter)
+// Lochmitte unter Rohroberkante bei Variante 2 = stopf_boss/2
+
+/* [Wachskappe] */
+wachs_seed   = 7;      // anderer Wert = andere Form, jede Kerze ein Unikat
+wachs_hmin   = 10;     // Randhöhe min (über Deckel)
+wachs_hmax   = 18;     // Randhöhe max
+wachs_wand   = 3;      // Wand unten
+spiegel_rand = 1.6;    // Wachsspiegel-Dicke am Rand bei den Abläufen (tiefste Stelle)
+spiegel_hub  = 1.4;    // so viel höher liegt der Spiegel am Rand zwischen den Abläufen (Gefälle zu den Abläufen)
+spiegel_mitte= 4.6;    // Wachsspiegel-Dicke an der Flamme (Gefälle nach außen)
+schlitz_spiel= 0.4;    // Schlitz für die Flamme = Deckelschlitz (flamme_b x flamme_d) + Spiel
+ablauf_winkel= 0;      // Lage der beiden Abläufe (0° und 180° + dieser Wert)
+ablauf_breite= 11;     // Breite des Abfalls im Rand (Grad, Gauß-Sigma)
+
+/* [Wachsläufer] */
+laeufer_seed = 3;
+
+$fn = 120;
+eps = 0.01;
+
+box_da = rohr_di - spiel_rohr;
+box_di = box_da - 2*box_wand;
+
+echo(str("Box-Außen-Ø: ", box_da, " mm"));
+echo(str("Bohrungen im Rohr: 4x Ø3.2 auf 45/135/225/315°, ",
+          variante==1 ? schraub_abst : stopf_boss/2, " mm unter Rohroberkante"));
+
+// ---------------------------------------------------------------------
+//  BOX
+// ---------------------------------------------------------------------
+module box() {
+    difference() {
+        union() {
+            // Rohrkörper unterhalb Gewindezone
+            tube(h=box_h-gew_l, od=box_da, id=box_di, anchor=BOT);
+            // Boden
+            cyl(h=boden_t, d=box_da, anchor=BOT);
+            // massiver Gewindering oben
+            up(box_h-gew_l) tube(h=gew_l, od=box_da, id=gew_d-6, anchor=BOT);
+            // Übergang unter dem Gewindering (45°, druckbar)
+            up(box_h-gew_l-3) tube(h=3, od=box_da, id1=box_di, id2=gew_d-6, anchor=BOT);
+            // Schraubblöcke
+            for (a=[45:90:315]) zrot(a) schraubblock();
+            // Kamine um Kabellöcher
+            for (p=kabel_pos()) translate([p.x,p.y,0])
+                tube(h=boden_t+kamin_h, od=kabel_d+3.2, id=kabel_d, anchor=BOT);
+            // Platinenschienen
+            platinenhalter(box_h - schraub_abst - 12);
+        }
+        // Innengewinde
+        up(box_h-gew_l-eps)
+            threaded_rod(d=gew_d, l=gew_l+1, pitch=gew_p, internal=true,
+                         bevel2=true, $slop=gew_slop, anchor=BOT, $fn=96);
+        // Kabellöcher
+        for (p=kabel_pos()) translate([p.x,p.y,-1]) cyl(h=50, d=kabel_d, anchor=BOT);
+        // Kondenswasser-Ablauf (zwischen den Kabellöchern, am Rand)
+        if (ablauf_d>0) for (a=[90,270]) zrot(a) translate([box_di/2-ablauf_d,0,-1]) cyl(h=10, d=ablauf_d, anchor=BOT);
+    }
+}
+
+// Kabellöcher alle auf der Klemmenseite (+Y) neben der liegenden Platine (max. 4)
+function kabel_pos() =
+    let(n=min(kabel_anz,4), sp=12)
+    [for (i=[0:n-1]) [ (i-(n-1)/2)*sp, 29 ]];
+
+module platinenhalter(hh) {
+    if (platine_lage=="liegend")
+        for (x=[-1,1], y=[-1,1]) translate([x*platine_lx/2, y*platine_ly/2, 0])
+            difference() {
+                cyl(h=boden_t+stuetz_h, d=6, anchor=BOT, chamfer2=0.5);
+                up(boden_t) cyl(h=stuetz_h+1, d=stuetz_loch, anchor=BOT, $fn=20);
+            }
+    if (platine_lage=="stehend")
+        for (s=[-1,1]) schiene2(s, hh);
+}
+
+module schraubblock() {
+    bw = 12; bt = 9; bh = 14;
+    zc = box_h - schraub_abst;
+    difference() {
+        union() {
+            // Block
+            translate([box_di/2 - bt, -bw/2, zc-bh/2]) cube([bt+1, bw, bh]);
+            // 45°-Fase darunter (druckbar ohne Stützen)
+            translate([box_di/2+1, 0, zc-bh/2])
+                rotate([90,0,0]) linear_extrude(height=bw, center=true)
+                    polygon([[0,0],[-bt-1,0],[0,-bt-1]]);
+        }
+        // radiale Bohrung durch Block + Wand
+        translate([box_di/2 - bt - 1, 0, zc]) rotate([0,90,0]) cyl(h=bt+box_wand+5, d=schraub_loch, anchor=BOT);
+        // Mutternschlitz von oben
+        if (mit_mutter)
+            translate([box_di/2 - bt/2 - mutter_h/2 + 0.5, -mutter_sw/2, zc - mutter_sw/2/cos(30)])
+                cube([mutter_h, mutter_sw, bh]);
+    }
+}
+
+// ---------------------------------------------------------------------
+//  DECKEL  (Druckorientierung: Oberseite unten auf dem Bett)
+// ---------------------------------------------------------------------
+module deckel() {
+    zap = gew_l - 1;              // Zapfenlänge (setzt nicht auf)
+    boss_d = max(pcb_b, pcb_d) + 8;
+    boss_h = pcb_tiefe + haut_t - deckel_t;
+    difference() {
+        union() {
+            cyl(h=deckel_t, d=rohr_da, anchor=BOT, chamfer1=0.6);
+            // Gewindezapfen (hohl)
+            up(deckel_t-eps) difference() {
+                threaded_rod(d=gew_d, l=zap, pitch=gew_p, bevel=true, anchor=BOT, $fn=96);
+                down(1) cyl(h=zap+2, d=gew_d-2*(1.7+2.2), anchor=BOT);
+            }
+            // Dom für die Flammentasche
+            if (boss_h>0) up(deckel_t-eps) cyl(h=boss_h, d=boss_d, anchor=BOT, chamfer2=1);
+        }
+        // Tasche (von "unten" = im Druck von oben offen)
+        up(haut_t) cuboid([pcb_b, pcb_d, pcb_tiefe+10], anchor=BOT);
+        // Schlitz für den Flammenkörper durch die Haut
+        down(1) cuboid([flamme_b, flamme_d, haut_t+2], anchor=BOT);
+        // Griffkerben am Zapfen fürs Werkzeug (2x)
+    }
+}
+
+// ---------------------------------------------------------------------
+//  WACHSKAPPE (separater Druck, wird auf den Deckel geklebt)
+// ---------------------------------------------------------------------
+R  = rohr_da/2;
+NA = 240;                      // Winkelschritte
+rw = rands(0, 360, 12, wachs_seed);
+function wel(t, o) =           // glatte, periodische Unregelmäßigkeit −1..1
+    ( sin(2*t+rw[o]) + 0.7*sin(3*t+rw[o+1]) + 0.45*sin(5*t+rw[o+2]) + 0.3*sin(9*t+rw[o+3]) ) / 2.45;
+function wdiff(a, b) = let(d = ((a-b) % 360 + 540) % 360 - 180) d;     // −180..180
+// 1 an den Abläufen, sonst 0 (zwei Gauß-Glocken gegenüber)
+function abfall(t) = max(exp(-pow(wdiff(t, ablauf_winkel)/ablauf_breite, 2)),
+                         exp(-pow(wdiff(t, ablauf_winkel+180)/ablauf_breite, 2)));
+// Spiegelhöhe am Rand: an den Abläufen am tiefsten
+function zrand(t) = spiegel_rand + spiegel_hub*(1 - pow(cos(wdiff(t, ablauf_winkel)), 2));
+
+KB = 16;                       // Punkte auf Wulst/Kante
+NF = 7;                        // Punkte auf dem Wachsspiegel
+rh = 0.6;                      // kleine Mittelbohrung, wird vom Schlitz geschluckt
+
+// Wachsspiegel von außen (r = R-8) zur Flamme
+function spiegel(t) = let(zf = zrand(t))
+    [for (i=[0:NF-1]) let(f = i/(NF-1),
+        r = (R-8) - f*((R-8) - (rh+2)),
+        z = zf + 0.25 + (spiegel_mitte - zf - 0.25)*pow(f, 0.8) + (i==NF-1 ? 0.6 : 0))
+     [r, z]];
+
+// Profil mit vollem Wachsrand
+function profil_rand(t) =
+    let(zf = zrand(t),
+        h  = zf + (wachs_hmin+wachs_hmax)/2 - spiegel_rand + (wachs_hmax-wachs_hmin)/2*wel(t,0),
+        rb = 2.4 + 1.3*(wel(t,4)+1)/2,
+        wd = wachs_wand + 0.8*(wel(t,8)+1)/2,
+        ri = R - wd,
+        cx = R - rb, cz = h - rb,
+        bogen = [for (k=[0:KB-1]) let(a = k*225/(KB-1)) [cx + rb*cos(a), cz + rb*sin(a)]],
+        p225 = bogen[KB-1],
+        dz   = max(0, ri - p225.x),
+        zc   = max(zf + 1, p225.y - dz))
+    concat([[rh, 0], [R, 0]], bogen, [[ri, zc], [ri, zf]]);
+
+// Profil am Ablauf: kein Rand, Spiegel läuft mit gerundeter Kante über den Rand
+function profil_ablauf(t) =
+    let(zf = zrand(t), rr = 1.2,
+        ecke = [for (k=[0:6]) let(a = k*15) [R - rr + rr*cos(a), zf - rr + rr*sin(a)]],
+        oben = [for (k=[1:KB-7]) [R - rr - k*(5.5-rr)/(KB-7), zf]])
+    concat([[rh, 0], [R, 0]], ecke, oben, [[R-6, zf], [R-7, zf]]);
+
+function profil(t) =
+    let(d = abfall(t), p = profil_rand(t), q = profil_ablauf(t))
+    concat([for (i=[0:len(p)-1]) p[i]*(1-d) + q[i]*d], spiegel(t));
+
+module wachs() {
+    np = len(profil(0));
+    pts = [for (i=[0:NA-1]) let(t=i*360/NA) for (p=profil(t)) [p.x*cos(t), p.x*sin(t), p.y]];
+    faces = [for (i=[0:NA-1]) let(j=(i+1)%NA) for (k=[0:np-1]) let(k2=(k+1)%np)
+                [i*np+k, i*np+k2, j*np+k2, j*np+k]];
+    difference() {
+        polyhedron(points=pts, faces=faces, convexity=8);
+        // Schlitz für den Flammenkörper, gleiche Lage wie im Deckel (lange Seite in X)
+        down(1) cuboid([flamme_b+schlitz_spiel, flamme_d+schlitz_spiel, 20], anchor=BOT);
+        // leichte Fase oben am Schlitz
+        up(spiegel_mitte+0.6) cuboid([flamme_b+schlitz_spiel+1.6, flamme_d+schlitz_spiel+1.6, 1.6],
+                                     anchor=CENTER, chamfer=0.8, edges=BOT);
+    }
+}
+
+// ---------------------------------------------------------------------
+//  WACHSLÄUFER (flach, 6 Stück auf einer Platte; Rückseite flach)
+//  Tipp: nach dem Druck mit Heißluft kurz erwärmen und ans Rohr andrücken
+// ---------------------------------------------------------------------
+module laeufer(L, w0, seed) {
+    r = rands(0, 1, 8, seed);
+    n = 10;
+    stat = [for (i=[0:n]) let(f=i/n,
+                x = f*L,
+                y = 1.6*sin(f*200 + r[0]*360)*f,
+                w = (i==n) ? 6.5 + 2*r[1] : w0*(1-0.62*pow(f,0.8)) + 1.2*sin(f*540+r[2]*360)*(1-f),
+                t = (i==n) ? 2.8 : (i==0 ? 0.9 : 2.2 - 0.6*f))
+            [x, y, max(w,3), t]];
+    intersection() {
+        union() for (i=[0:n-1]) hull() for (s=[stat[i], stat[i+1]])
+            translate([s[0], s[1], 0]) scale([s[0]==0 ? 0.6 : max(s[2]*0.35,1.5), s[2]/2, s[3]]) sphere(r=1, $fn=24);
+        translate([-20,-20,0]) cube([L+40, 40, 10]);
+    }
+}
+
+module laeufer_platte() {
+    lens = [28, 40, 55, 34, 68, 46];
+    for (i=[0:len(lens)-1])
+        translate([0, i*18, 0]) laeufer(lens[i], 11 + (i%3), laeufer_seed+i*11);
+}
+
+// ---------------------------------------------------------------------
+//  VARIANTE 2: DECKEL MIT STOPFEN + INNENGEWINDE  (Druck: Oberseite auf dem Bett)
+// ---------------------------------------------------------------------
+module deckel2() {
+    stopf_h = stopf_boss + gew_l;
+    ri      = (gew_d-6)/2;                 // Innenradius Stopfen in der Schraubzone
+    boss_d  = max(pcb_b, pcb_d) + 8;
+    boss_h  = pcb_tiefe + haut_t - deckel_t;
+    zs      = deckel_t + stopf_boss/2;     // Höhe Schraubenachse
+    difference() {
+        union() {
+            cyl(h=deckel_t, d=rohr_da, anchor=BOT, chamfer1=0.6);
+            up(deckel_t-eps) tube(h=stopf_h, od=box_da, id=gew_d-6, anchor=BOT, chamfer2=0.5);
+            // Schraubblöcke nach innen (nur in der Schraubzone, Box kommt nicht so weit)
+            for (a=[45:90:315]) zrot(a)
+                translate([ri-6, -6, deckel_t-eps]) cube([7, 12, stopf_boss]);
+            if (boss_h>0) up(deckel_t-eps) cyl(h=boss_h, d=boss_d, anchor=BOT, chamfer2=1);
+        }
+        // Innengewinde (freies Ende = Einführseite der Box)
+        up(deckel_t+stopf_boss)
+            threaded_rod(d=gew_d, l=gew_l+1, pitch=gew_p, internal=true,
+                         bevel2=true, $slop=gew_slop, anchor=BOT, $fn=96);
+        // radiale Bohrungen + Mutterntaschen (von innen eingelegt)
+        for (a=[45:90:315]) zrot(a) {
+            translate([ri-7, 0, zs]) yrot(90) cyl(h=20, d=schraub_loch, anchor=BOT, $fn=24);
+            if (mit_mutter)
+                translate([ri-6-eps, 0, zs]) yrot(90) zrot(30)
+                    cyl(h=mutter_h, d=mutter_sw/cos(30), anchor=BOT, $fn=6);
+        }
+        // Flammentasche + Schlitz
+        up(haut_t) cuboid([pcb_b, pcb_d, pcb_tiefe+10], anchor=BOT);
+        down(1) cuboid([flamme_b, flamme_d, haut_t+2], anchor=BOT);
+    }
+}
+
+// ---------------------------------------------------------------------
+//  VARIANTE 2: BOX MIT AUSSENGEWINDE-HALS (Druck: Boden auf dem Bett)
+// ---------------------------------------------------------------------
+module box2() {
+    hals_l  = gew_l - 1;                   // Schulter liegt am Stopfen an
+    hals_di = gew_d - 2*(1.9+2.2);
+    kh      = box_h - hals_l;              // Höhe Grundkörper
+    difference() {
+        union() {
+            tube(h=kh, od=box_da, id=box_di, anchor=BOT);
+            cyl(h=boden_t, d=box_da, anchor=BOT);
+            // 45°-Schulter innen zum Hals (druckbar)
+            up(kh-(box_di-hals_di)/2) tube(h=(box_di-hals_di)/2, od=box_da, id1=box_di, id2=hals_di, anchor=BOT);
+            // Gewindehals
+            up(kh-eps) difference() {
+                threaded_rod(d=gew_d, l=hals_l, pitch=gew_p, bevel=true, anchor=BOT, $fn=96);
+                down(1) cyl(h=hals_l+2, d=hals_di, anchor=BOT);
+            }
+            for (p=kabel_pos()) translate([p.x,p.y,0])
+                tube(h=boden_t+kamin_h, od=kabel_d+3.2, id=kabel_d, anchor=BOT);
+            platinenhalter(kh-(box_di-hals_di)/2-4);
+        }
+        for (p=kabel_pos()) translate([p.x,p.y,-1]) cyl(h=50, d=kabel_d, anchor=BOT);
+        if (ablauf_d>0) for (a=[90,270]) zrot(a) translate([box_di/2-ablauf_d,0,-1]) cyl(h=10, d=ablauf_d, anchor=BOT);
+        // Griffmulden außen unten zum Ein-/Ausdrehen
+        for (a=[0:60:300]) zrot(a) translate([box_da/2+2.2, 0, 3]) cyl(h=25, d=6, anchor=BOT, rounding=3);
+    }
+}
+
+module schiene2(s, hh) {
+    x0 = platine_b/2;
+    mirror([s<0?1:0,0,0]) difference() {
+        translate([x0-3, -4, 0]) cube([box_di/2 + 1 - (x0-3), 8, hh]);
+        translate([x0-4, -(platine_t+0.4)/2, boden_t]) cube([4.6, platine_t+0.4, hh]);
+    }
+}
+
+// ---------------------------------------------------------------------
+//  VARIANTE 2 – MASTER- UND SLAVE-BOX MIT BUCHSEN IM BODEN
+// ---------------------------------------------------------------------
+module box2_rumpf(h) {
+    hals_l  = gew_l - 1;
+    hals_di = gew_d - 2*(1.9+2.2);
+    kh      = h - hals_l;
+    difference() {
+        union() {
+            tube(h=kh, od=box_da, id=box_di, anchor=BOT);
+            cyl(h=boden_t, d=box_da, anchor=BOT);
+            up(kh-(box_di-hals_di)/2) tube(h=(box_di-hals_di)/2, od=box_da, id1=box_di, id2=hals_di, anchor=BOT);
+            up(kh-eps) difference() {
+                threaded_rod(d=gew_d, l=hals_l, pitch=gew_p, bevel=true, anchor=BOT, $fn=96);
+                down(1) cyl(h=hals_l+2, d=hals_di, anchor=BOT);
+            }
+        }
+        for (a=[0:60:300]) zrot(a) translate([box_da/2+2.2, 0, 3]) cyl(h=min(25, kh-10), d=6, anchor=BOT, rounding=3);
+    }
+}
+
+module innen() { cyl(h=200, d=box_di+1.5, anchor=BOT); }   // Einbauten dürfen in die Wand laufen
+
+module box_master() {
+    sp   = 0.4;
+    yj1  = sqrt(pow(box_di/2,2) - pow(rj4_b/2+sp+1.6,2)) - 1.6;   // äußere Kante (+Y), so weit an die Wand wie möglich
+    yj0  = yj1 - rj4_h - sp;                 // Buchse von yj0..yj1
+    yp1  = yj0;  yp0 = yp1 - 1.6 - 0.5;      // Platinenschlitz
+    zt   = rj4_t - 4;                        // Schachthöhe
+    difference() {
+        union() {
+            box2_rumpf(master_h);
+            intersection() {
+                innen();
+                union() {
+                    // Schacht um die Buchse (3 Seiten)
+                    translate([-(rj4_b/2+sp/2+1.6), yj0, 0]) cube([rj4_b+sp+3.2, yj1-yj0+1.6+5, zt]);
+                    // Führungen für die senkrechte Buchsenplatine
+                    for (s=[-1,1]) translate([s>0 ? rj4_pcb_b/2-3 : -rj4_pcb_b/2-3, yp0-2, 0]) cube([6, yj1-yp0+2, rj4_pcb_h]);
+                }
+            }
+            // USB-C-Tasche
+            translate([0, -26, 0]) cuboid([usbc_pl_b+3.2, usbc_pl_d+3.2, boden_t+usbc_tasche_h], anchor=BOT);
+            // Stützen für die ESP-Platine (quer)
+            for (x=[-1,1], y=[-1,1]) translate([x*platine_ly/2, y*platine_lx/2, 0])
+                difference() {
+                    cyl(h=boden_t+master_stuetz_h, d=6.5, anchor=BOT, chamfer2=0.5);
+                    up(boden_t) cyl(h=master_stuetz_h+1, d=stuetz_loch, anchor=BOT, $fn=20);
+                }
+        }
+        // Buchse (Steckgesicht durch den Boden)
+        translate([-(rj4_b+sp)/2, yj0, -1]) cube([rj4_b+sp, rj4_h+sp, zt+2]);
+        translate([-(rj4_b+sp)/2-0.8, yj0-0.8, -1]) cube([rj4_b+sp+1.6, rj4_h+sp+1.6, 1.6]); // Fase unten
+        // Platinenschlitz (Platine steht auf 0.8 mm Absatz)
+        translate([-(rj4_pcb_b+0.6)/2, yp0, 0.8]) cube([rj4_pcb_b+0.6, yp1-yp0+eps, rj4_pcb_h+1]);
+        // USB-C
+        translate([0, -26, boden_t]) cuboid([usbc_pl_b, usbc_pl_d, usbc_tasche_h+1], anchor=BOT);
+        translate([0, -26, -1]) cuboid([usbc_mund_b, usbc_mund_d, 10], anchor=BOT, rounding=1.2, edges="Z");
+        translate([0, -26-(usbc_pl_d+3.2)/2, boden_t+usbc_tasche_h-5]) cuboid([5, 4, 10], anchor=BOT); // Kabelschlitz
+        // Kondenswasser-Abläufe
+        if (ablauf_d>0) for (x=[-1,1]) translate([x*30, -20, -1]) cyl(h=10, d=ablauf_d, anchor=BOT);
+    }
+    echo(str("Master: Buchsenschacht Y ", yj0, " .. ", yj1, ", Platinenschlitz Y ", yp0, " .. ", yp1));
+}
+
+module box_slave() {
+    sp = 0.4;
+    zt = rjv_h;                              // Platine liegt auf dem Schacht
+    py = rjv_pcb_b/2 + 4.5;                  // Pfosten für Niederhalter
+    difference() {
+        union() {
+            box2_rumpf(slave_h);
+            cuboid([rjv_b+sp+3.2, rjv_l+sp+3.2, zt], anchor=BOT);
+            for (s=[-1,1]) translate([s*py, 0, 0]) cyl(h=zt+rjv_pcb_t-0.3, d=8, anchor=BOT);
+        }
+        down(1) cuboid([rjv_b+sp, rjv_l+sp, 60], anchor=BOT);
+        down(1) cuboid([rjv_b+sp+1.6, rjv_l+sp+1.6, 1.6], anchor=BOT);   // Fase unten
+        for (s=[-1,1]) translate([s*py, 0, boden_t]) cyl(h=40, d=2.6, anchor=BOT, $fn=20);
+        if (ablauf_d>0) for (s=[-1,1]) translate([0, s*30, -1]) cyl(h=10, d=ablauf_d, anchor=BOT);
+    }
+}
+
+module niederhalter() {
+    py = rjv_pcb_b/2 + 4.5;
+    difference() {
+        cuboid([2*py+10, 10, 3], anchor=BOT, rounding=2, edges="Z");
+        for (s=[-1,1]) translate([s*py, 0, -1]) cyl(h=10, d=3.3, anchor=BOT, $fn=20);
+    }
+}
+
+// ---------------------------------------------------------------------
+//  Ausgabe
+// ---------------------------------------------------------------------
+module rohr_stummel() { color("SaddleBrown", 0.35) down(160) tube(h=160, od=rohr_da, id=rohr_di, anchor=BOT); }
+
+if (teil=="box")      { if (variante==1) box(); else box2(); }
+if (teil=="deckel")   { if (variante==1) deckel(); else deckel2(); }
+if (teil=="wachs")    wachs();
+if (teil=="laeufer")  laeufer_platte();
+if (teil=="box_master")  box_master();
+if (teil=="box_slave")   box_slave();
+if (teil=="niederhalter") niederhalter();
+if (teil=="baugruppe" || teil=="schnitt") {
+    difference() {
+        union() {
+            if (variante==1) {
+                color("LightGray") down(box_h) box();
+                color("Peru") up(deckel_t) xrot(180) deckel();
+            } else {
+                color("LightGray") down(stopf_boss+gew_l+master_h-(gew_l-1)) box_master();
+                color("Peru") up(deckel_t) xrot(180) deckel2();
+            }
+            color("Ivory") up(deckel_t) wachs();
+            rohr_stummel();
+        }
+        if (teil=="schnitt") translate([0,-100,-300]) cube([200,200,400]);
+    }
+}

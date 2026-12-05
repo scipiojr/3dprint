@@ -1,0 +1,122 @@
+# Adventskranz aus KG-Rohren mit flackernden LED-Kerzen
+
+Vier Kerzen aus KG-Rohr DN 90 für einen großen Adventskranz im Freien. Jede Kerze hat eine flackernde COB-Flamme. Ein ESP32 in der Master-Kerze schaltet die Kerzen einzeln, gesteuert über Home Assistant (ESPHome) mit eingebauter Advents-Automatik. Die Deckel mit Wachsrand und die Elektronik-Boxen sind 3D-gedruckt.
+
+**Stand (05.12.2026): konstruiert, noch nichts gedruckt oder gebaut.** Die Buchsenmaße sind aus Produktfotos geschätzt und müssen vor dem Druck nachgemessen werden (siehe „Offene Punkte“).
+
+![Baugruppe](bilder/baugruppe.png)
+
+## Aufbau (Variante 2, empfohlen)
+
+- **Rohr:** KG DN 90, gemessen Ø 85,4 innen / Ø 90 außen, unten offen.
+- **Deckel mit Stopfen** steckt im Rohr, die Deckelscheibe (Ø 90, 4 mm) liegt auf dem Rohrrand. Er wird mit 4 Schrauben durch die Rohrwand gehalten und hat ein Innengewinde. In der Mitte sitzt eine Tasche für die Flammenplatine, die mit Epoxid vergossen wird.
+- **Wachskappe** (separat gedruckt, auf den Deckel geklebt): unregelmäßiger Wachsrand 10–18 mm mit Wulst. An zwei gegenüberliegenden Stellen fällt der Rand organisch bis auf den Wachsspiegel ab. Der Spiegel hat Gefälle nach außen und am Rand zusätzlich zu diesen beiden Stellen hin, sodass das Regenwasser dort über die Kante läuft und außen am Rohr hinunter. In der Mitte sitzt statt eines Lochs ein Schlitz in der Größe des Deckelschlitzes (Flammenmaß + 0,4 mm). Beim Aufkleben die Schlitze von Kappe und Deckel ausrichten, am einfachsten mit eingesteckter Flamme. Mit `wachs_seed` bekommt jede Kerze eine andere Form, `ablauf_winkel` dreht die Abläufe.
+- **Wachsläufer** (6 Stück, flach gedruckt): mit Heißluft anwärmen, an Deckel und Rohr andrücken und ankleben, mit etwas Abstand neben den beiden Abläufen, damit es echt aussieht. Weil der Deckel fest bleibt, dürfen sie über die Fuge zwischen Deckel und Rohr laufen.
+- **Elektronik-Box** wird von unten in den Deckel geschraubt (Außengewinde). Die Elektronik lässt sich nach unten herausnehmen, die Deko oben bleibt unberührt. Steckverbinder sitzen im Boden der Box und zeigen nach unten. Dort sind sie regengeschützt und brauchen keine IP-Schutzart.
+  - **Master-Box (60 mm):** RJ45 1×4 (abgewinkelt, 21 mm) in einem Schacht, die Buchsenplatine steht senkrecht in Führungen. USB-C-PD-Trigger in einer Tasche, Lochraster 4×6 cm quer auf 4 Stützen (23 mm) mit ESP32-Devboard.
+  - **Slave-Box (30 mm):** RJ45 vertikal auf Adapterplatine, liegt auf einem Schacht und wird mit einem Niederhalter (2 Schrauben) gehalten.
+
+![Wachskappe](bilder/wachskappe.png)
+
+![Schnitt](bilder/schnitt.png)
+
+## Dateien
+
+| Datei | Teil | Druck |
+|---|---|---|
+| `stl/deckel_stopfen.stl` | Deckel mit Stopfen und Innengewinde (4×) | Oberseite aufs Bett, ohne Stützen |
+| `stl/box_master.stl` | Master-Box 60 mm (1×) | Boden aufs Bett, ohne Stützen |
+| `stl/box_slave.stl` | Slave-Box 30 mm (3×) | Boden aufs Bett, ohne Stützen |
+| `stl/niederhalter_slave.stl` | Niederhalter für die Slave-Buchse (3×) | flach |
+| `stl/wachskappe.stl` | Wachsrand (4×, für Unikate `wachs_seed` ändern) | Unterseite aufs Bett |
+| `stl/wachslaeufer.stl` | 6 Wachsläufer auf einer Platte | flach |
+| `stl/variante1/` | Alternative: Box mit Innengewinde steckt im Rohr, Deckel mit Außengewinde | |
+| `adventskerze.scad` | Parametrisches Modell aller Teile | |
+| `esphome/adventskranz.yaml` | ESPHome-Firmware mit Advents-Automatik | |
+| `werkzeuge/exportiere.sh` | Erzeugt alle STLs und Bilder neu | |
+| `werkzeuge/pruefe_gewinde.py` | Kollisionsprüfung Gewinde Deckel/Box | |
+| `werkzeuge/pruefe_advent.py` | Prüft die Advents-Formel der Firmware | |
+
+Material: ASA oder PETG, kein PLA (Außeneinsatz, UV, Kriechen). Die Teile werden lackiert.
+
+Das Modell braucht OpenSCAD (≥ 2021.01) und die Bibliothek [BOSL2](https://github.com/BelfrySCAD/BOSL2) im Library-Ordner. Ein einzelnes Teil gibt es mit `openscad -o x.stl -D 'teil="box_master"' adventskerze.scad`.
+
+## Wichtige Maße
+
+| Was | Wert | Parameter |
+|---|---|---|
+| Box/Stopfen außen | Ø 84,8 (0,6 Spiel im Rohr) | `spiel_rohr` |
+| Gewinde | Ø 80, Steigung 3, 8 mm lang | `gew_d`, `gew_p`, `gew_l`, `gew_slop` (0,2 = 0,8 mm Durchmesser-Spiel) |
+| Deckelscheibe | Ø 90, 4 mm | `deckel_t` |
+| Stopfen | 17 mm (9 Schraubzone + 8 Gewinde) | `stopf_boss` |
+| Schraubenlöcher im Rohr | 4× Ø 3,2 bei 45/135/225/315°, **4,5 mm unter Rohroberkante** (nah am Rand, vorsichtig bohren) | |
+| Schrauben | 3er-Blechschraube oder M3 mit Mutter (Sechskanttasche innen) | `schraub_loch`, `mit_mutter` |
+| Kondenswasser-Abläufe | Ø 2 (0 = keine) | `ablauf_d` |
+
+**Gewinde-Prüfung (CAD):** Bei 12 mm Gewindelänge in beiden Varianten gerechnet, in der passenden Drehlage keine Überschneidung. Für die aktuelle Länge von 8 mm (Variante 2) mit `werkzeuge/pruefe_gewinde.py` nachgeprüft: in der Drehlage 300° keine Überschneidung, in den anderen 60°-Schritten Überschneidung. Das ist erwartet, weil das Gewinde nur in einer Lage ineinandergreift. Ein Probedruck steht noch aus.
+
+## Elektronik
+
+- **Flamme:** Flammen-COB 3 V, max. 20 mA, 1800 K, mit eingebautem Flacker-IC (AliExpress 1005010217684037). Sie flackert selbst und wird nur ein- und ausgeschaltet. Nicht per PWM dimmen. Vorwiderstand an 5 V ca. 100 Ω, am Muster nachmessen.
+- **Controller:** ESP32-WROOM-Devboard, in Buchsenleisten auf Lochraster 4×6 cm.
+- **Schalter:** 4× 2N2222 (Low-Side), GPIO → 1 kΩ → Basis, 10–47 kΩ Basis → GND. Pinbelegung prüfen: PN2222A im TO-92 meist E–B–C.
+- **GPIOs:** 16, 17, 18, 19 (Kerze 1–4). Nicht verwenden: 0, 2, 5, 12, 15 (Strapping), 6–11 (Flash), 34–39 (nur Eingang).
+- **Strom:** USB-C-PD-Trigger (AliExpress 1005011592024860, Variante „Low-voltage“). Laut Nutzer ab Werk 5 V, bis 5 A. Vor dem ersten Anschließen mit dem Multimeter nachmessen. Bedarf ca. 0,35 A (ESP32 mit WLAN bis 0,25 A, Flammen 4 × 20 mA). Ein 1–2-A-USB-Netzteil reicht.
+- **Verbindungen:** RJ45 und Patchkabel (Outdoor-Netzwerkkabel). Master: RJ45 1×4 abgewinkelt (AliExpress 1005008609600258), Slaves: RJ45-Adapterplatine vertikal (AliExpress 1005011564894097).
+
+**RJ45-Belegung (Vorschlag):**
+
+| Pin | Signal |
+|---|---|
+| 1 | +5 V |
+| 2 | SW (geschalteter Minuspol der Flamme) |
+| 3 | DATA (für ein späteres RGB-Upgrade) |
+| 6 | GND |
+| 4, 5 | +5 V zusätzlich |
+| 7, 8 | GND zusätzlich |
+
+**Achtung:** An diesen Buchsen liegen 5 V Gleichspannung. Buchsen und Kabel markieren, damit niemand Netzwerkgeräte ansteckt.
+
+**Schaltung pro Kerze:**
+
+```
++5V ──100Ω── Flamme(+)   Flamme(−) ── RJ45 Pin 2 ── Kollektor 2N2222
+GPIO ──1kΩ──┬── Basis
+          10kΩ
+GND ────────┴── Emitter
+```
+
+**Feuchte:** Die Box ist bewusst nicht dicht. Über die Buchsen tauscht sie ohnehin Luft aus, und Kondenswasser soll unten abtropfen statt sich zu sammeln. Platinen mit Schutzlack (z. B. Plastik 70) einsprühen, Steckkontakte dabei abkleben. Optional ein Silicagel-Beutel. Zwischen Flamme und Box einen JST-Stecker vorsehen, weil sich die Box beim Ein- und Ausschrauben etwa 3 Umdrehungen dreht.
+
+## Firmware (`esphome/adventskranz.yaml`)
+
+- 4 Lichter „Kerze 1–4“ in Home Assistant, einzeln schaltbar.
+- Die Advents-Automatik läuft auf dem ESP, nicht in Home Assistant. Ab Sonnenuntergang leuchtet die Anzahl Kerzen des aktuellen Advents, um 23 Uhr geht alles aus, bis 6. Januar bleiben alle vier an der Reihe. Die Zeit kommt per NTP.
+- Die Automatik schaltet nur bei einer Änderung des Sollzustands. Von Hand geschaltete Kerzen bleiben bis zum nächsten Wechsel so. Mit dem Schalter „Advents-Automatik“ lässt sie sich ganz abschalten.
+- Advents-Formel mit `werkzeuge/pruefe_advent.py` für 2024–2050 gegengeprüft: keine Abweichung.
+- Vor dem Aufspielen anpassen: `breite`/`laenge` (Standort) und `secrets.yaml` (WLAN, API-Schlüssel, OTA-Passwort). Das erste Aufspielen per USB außerhalb der Box, danach Updates per WLAN (OTA).
+- Mit ESPHome als gültig geprüft, aber noch nicht kompiliert und nicht auf Hardware getestet.
+
+## Entscheidungen des Nutzers (04./05.12.2026)
+
+- Flammen: die Flammen-COBs mit Flacker-IC aus dem Link oben. Halloween-Grün per RGB-LED ist ein späteres Upgrade (DATA-Ader ist vorgesehen).
+- Erst die einfache Version nur mit COB-Flammen.
+- Rohre ohne Muffe, unten offen. Der Deckel hat denselben Außendurchmesser wie das Rohr.
+- Wachsrand 1–2 cm hoch, separat gedruckt, damit der Deckel mit der Oberseite auf dem Bett gedruckt werden kann. Wachsläufer als eigene Druckteile zum Aufkleben.
+- Variante 2: Der Deckel steckt im Rohr und hat das Innengewinde, die Box hat das Außengewinde.
+- Die Box nur so hoch wie nötig (Master 60 mm wegen der RJ45-Buchse, Slave 30 mm).
+- Strom über USB-C-PD-Trigger (5 V), Verbindungen über RJ45.
+- Wachskappe mit Schlitz statt Loch für die Flamme.
+- Kondenswasser-Abläufe im Boxboden bleiben, aber nur Ø 2 mm.
+- Regenwasser-Ablauf an der Wachskappe: Der Wachswulst fällt organisch auf zwei Öffnungen ab, das Wasser läuft seitlich über die Kerzenaußenwand ab. Daneben werden mit Abstand die senkrechten Wachsläufer aufgeklebt.
+
+## Offene Punkte / nächste Schritte
+
+1. **Nachmessen** und in `adventskerze.scad` eintragen, alle aus Fotos geschätzt:
+   - RJ45 1×4: Breite über 4 Ports (`rj4_b` = 64), Höhe der Steckseite (`rj4_h` = 13,5), Tiefe (`rj4_t` = 21)
+   - RJ45 vertikal: Buchsenkörper (`rjv_b`/`rjv_l`/`rjv_h` = 16,2 × 16,4 × 14) und Adapterplatine (`rjv_pcb_b`/`rjv_pcb_l` = 30 × 26)
+   - PD-Trigger: Dicke inkl. Buchse (`usbc_pl_d` = 4,4). Länge × Breite am Raster im Foto ca. 13,5 × 10 mm.
+   - Flammenplatine: `pcb_b`, `pcb_d`, `pcb_tiefe`, `flamme_b`, `flamme_d`
+2. Probedruck: einen Gewindering (Deckel + kurzer Boxhals) zur Passungsprüfung, `gew_slop` bei Bedarf anpassen. Die Boxen nach 3–5 mm abbrechen, um die Ausschnitte im Boden zu testen.
+3. Helligkeit einer Flamme abends draußen testen (ca. 60 mW pro Flamme).
+4. Befestigung am Zaunpfosten oder Stabmattenzaun ist noch nicht konstruiert. Idee: einheitliche Sockelplatte mit Adaptern (V-Klemme mit Schlauchschellen, Klemmplatte für Doppeldraht 6/5/6 bzw. 8/6/8).

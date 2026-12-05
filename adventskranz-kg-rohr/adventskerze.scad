@@ -104,7 +104,8 @@ anschlag     = false;  // optionaler Höhenanschlag (Nasen oben an den Eckwinkel
 anschlag_tiefe = 40;   // mit Anschlag: so tief geht der Pfosten ins Rohr
 fuss_h_flach = 30;     // ohne Anschlag: Höhe der flachen Fußplatte (Führung + Klemmschraube)
 fuss_h       = anschlag ? anschlag_tiefe + 10.4 : fuss_h_flach;   // Höhe Rahmen/Hülse
-kabel_b      = 47;     // Kabelaussparung neben dem Pfosten (+Y-Seite): Breite
+fuss_boden   = false;  // false = nur Flanschring (Rohr unten offen, Hülse trägt); true = geschlossener Boden mit Abflusslöchern
+kabel_b      = 47;     // nur mit Boden: Kabelaussparung neben dem Pfosten (+Y-Seite): Breite
 kabel_t      = 16.5;   // ... Tiefe ab Pfostenfläche (RJ45-Stecker 16 x 15 + 3 LAN + 1 USB)
 fuss_wand    = 3;      // Wandstärke der Eckwinkel
 klemm        = true;   // Klemmschraube M6 (Gewindestift) mit eingelassener Mutter
@@ -524,7 +525,7 @@ module schluessel() {
     }
 }
 
-// Fußplatte: geschlossene Bodenplatte, auf der das Rohr steht. Pfosten geht durch eine Öffnung nach oben,
+// Fußplatte: Flanschring, auf dem das Rohr steht (optional geschlossener Boden). Pfosten geht nach oben durch,
 // daneben eine Aussparung für die Kabel. 4 Eckwinkel führen ihn, optional mit Höhenanschlag (sonst flach, die Klemmschraube hält). Eine Hülse über die ganze Höhe verbindet alles. Leitungen laufen auf der +Y-Seite
 // zwischen Pfosten und Rohrwand (auch RJ45-Stecker passen durch). Auf der −Y-Seite drückt
 // ein Gewindestift M6 den Pfosten gegen die +Y-Winkel. Druck: Flansch auf dem Bett, ohne Stützen.
@@ -545,11 +546,14 @@ module fussplatte() {
     ktop = klemm_z + mutter6_sw/2/cos(30) + 4;
     difference() {
         union() {
-            // geschlossene Bodenplatte, nur Öffnung für Pfosten + Kabelaussparung
-            difference() {
-                cyl(h=fl, d=rohr_da, anchor=BOT, chamfer1=0.5);
-                down(1) linear_extrude(fl+2) fuss_oeffnung(px, py);
-            }
+            if (fuss_boden)   // geschlossener Boden: nur Öffnung für Pfosten + Kabelaussparung, 2 Abflusslöcher
+                difference() {
+                    cyl(h=fl, d=rohr_da, anchor=BOT, chamfer1=0.5);
+                    down(1) linear_extrude(fl+2) fuss_oeffnung(px, py);
+                    for (x=[-1,1]) translate([x*36, -6, -1]) cyl(h=fl+2, d=4, anchor=BOT, $fn=24);
+                }
+            else              // nur Flanschring, das Rohr steht darauf; Stabilität kommt von der Hülse
+                tube(h=fl, od=rohr_da, id=box_da-3.2, anchor=BOT, chamfer1=0.5);
             // Hülse über die ganze Höhe: verbindet Winkel und Klemmsteg, führt die Kerze im Rohr
             up(fl-eps) tube(h=fuss_h-fl, od=box_da, id=box_da-3.2, anchor=BOT, chamfer2=0.5);
             intersection() {
@@ -559,6 +563,8 @@ module fussplatte() {
                         // Eckwinkel
                         translate([px-10, py, 0]) cube([10+w, w, fuss_h]);
                         translate([px, py-9, 0]) cube([w, 9+w, fuss_h]);
+                        // Ecke zwischen Winkel und Hülse massiv füllen: steife Verbindung über die volle Höhe
+                        translate([px, py, 0]) cube([20, 20, fuss_h]);
                         // optionaler Höhenanschlag: Nase mit schräger Unterseite (druckbar),
                         // die Pfostenecke stößt ca. 10,4 mm unter der Oberkante an
                         if (anschlag) hull() {

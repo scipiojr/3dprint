@@ -64,16 +64,16 @@ Das Modell braucht OpenSCAD (≥ 2021.01) und die Bibliothek [BOSL2](https://git
 
 ![Fußplatte](bilder/fussplatte.png)
 
-Für Zaunpfosten **60,5 × 42,1 mm** (gemessen). Die Fußplatte ist eine **geschlossene Bodenplatte** (Ø 90), die das Rohr unten abschließt. Sie wird unten ins Rohr gesteckt, das Rohr steht auf ihr. Die Kerze wird dann von oben auf den Pfosten gesteckt.
+Für Zaunpfosten **60,5 × 42,1 mm** (gemessen). Die Fußplatte wird unten ins Rohr gesteckt, das Rohr steht auf ihrem Flanschring (Ø 90). Nach unten ist sie offen: Für die Stabilität sorgt die Hülse, ein Boden ist nicht nötig. Optional gibt es einen geschlossenen Boden mit nur einer Öffnung (Pfosten + Kabelaussparung 47 × 16,5 mm) und 2 Abflusslöchern Ø 4 (`fuss_boden = true`), z. B. gegen Tiere. Die Kerze wird dann von oben auf den Pfosten gesteckt.
 
 - **Zwei Varianten** (Schalter `anschlag`):
   - **flach, ohne Höhenanschlag** (Standard, 30 mm hoch): Der Pfosten kann durchgehen, die Höhe hält allein die Klemmschraube. Darauf achten, dass der Pfosten nicht an Box oder Stecker stößt.
   - **mit Höhenanschlag** (50 mm hoch): Nasen oben an den Eckwinkeln, der Pfosten geht genau **40 mm** ins Rohr (`anschlag_tiefe`, im CAD geprüft: 40,1 mm).
-- **Rahmen:** 4 Eckwinkel führen den Pfosten (0,4 mm Spiel je Seite). Eine Hülse über die ganze Höhe verbindet Winkel und Klemmsteg und führt die Kerze im Rohr.
-- **Öffnung:** nur eine, nämlich der Pfostenquerschnitt plus eine Kabelaussparung (47 × 16,5 mm, `kabel_b`, `kabel_t`) an der Längsseite ohne Klemmsteg. Dort passen **1 × USB (Ø 4,5) und 3 × Netzwerkkabel (Ø 6) und gleichzeitig ein RJ45-Stecker (16 × 15 mm)** durch, in beiden Varianten im CAD geprüft.
+- **Rahmen:** 4 Eckwinkel führen den Pfosten (0,4 mm Spiel je Seite). Eine Hülse über die ganze Höhe verbindet Winkel und Klemmsteg und führt die Kerze im Rohr. Die Ecken zwischen Winkeln und Hülse sind über die volle Höhe massiv gefüllt, damit die Klemmkraft sicher in die Hülse geht.
+- **Leitungen:** Auf der Längsseite ohne Klemmsteg passen **1 × USB (Ø 4,5) und 3 × Netzwerkkabel (Ø 6) und gleichzeitig ein RJ45-Stecker (16 × 15 mm)** durch, in beiden Varianten im CAD geprüft.
 - **Klemmung:** Auf der anderen Längsseite sitzt eine M6-Mutter im Steg (von oben eingelegt). Ein Gewindestift M6 × 16 mit Innensechskant drückt den Pfosten gegen die Gegenseite. Gedreht wird mit einem 3-mm-Inbusschlüssel von außen: **Loch Ø 8 ins Rohr, 17 mm über der Rohrunterkante**, auf der Seite der Kerbe im Flansch.
 - **Rohrlänge:** Unter dem Deckel brauchen Box (bis ca. 70 mm unter der Oberkante), Steckerbögen (ca. 50 mm) und der Pfosten Platz. Mit Anschlag (40 mm) also mindestens ca. **160 mm** Rohr, flach entsprechend mehr Pfosten möglich, die Klemmhöhe bestimmst du selbst (Schätzung).
-- Parameter: `pfosten_x`, `pfosten_y`, `pfosten_spiel`, `kabel_b`, `kabel_t`, `anschlag`, `anschlag_tiefe`, `fuss_h_flach`, `klemm`, `klemm_z`. Druck: Flansch aufs Bett, ohne Stützen. Dateien: `stl/fussplatte_pfosten.stl` (flach) und `stl/fussplatte_pfosten_anschlag.stl`, je 4 Stück auf `3mf/fussplatten_pfosten.3mf` bzw. `3mf/fussplatten_pfosten_anschlag.3mf`.
+- Parameter: `pfosten_x`, `pfosten_y`, `pfosten_spiel`, `fuss_boden`, `kabel_b`, `kabel_t`, `anschlag`, `anschlag_tiefe`, `fuss_h_flach`, `klemm`, `klemm_z`. Druck: Flansch aufs Bett, ohne Stützen. Dateien: `stl/fussplatte_pfosten.stl` (flach) und `stl/fussplatte_pfosten_anschlag.stl`, je 4 Stück auf `3mf/fussplatten_pfosten.3mf` bzw. `3mf/fussplatten_pfosten_anschlag.3mf`.
 
 ## Drucken (3MF für Anycubic Slicer Next, weißes PETG)
 
@@ -173,7 +173,7 @@ GND ────────┴── Emitter
 - Wachskappe mit Schlitz statt Loch für die Flamme.
 - Schraubaufnahmen im Deckel-Stopfen ohne Verbindung nach innen (Sacklöcher von außen mit Einschmelzmuttern), damit kein Wasser zur Elektronik gezogen wird.
 - Drucker: Anycubic Kobra S1 (Bett 250 × 250 mm).
-- Optionale Fußplatte zum Aufstecken auf Zaunpfosten 60,5 × 42,1 mm: geschlossene Bodenplatte mit nur einer Öffnung (Pfosten + Kabelaussparung), Rahmen, optionaler Höhenanschlag 40 mm (ohne Anschlag flacher: 30 statt 50 mm), Platz für 1 × USB, 3 × Netzwerkkabel und jeweils einen Stecker, Klemmung mit M6-Gewindestift und eingelassener Mutter, von außen durchs Rohr bedienbar.
+- Optionale Fußplatte zum Aufstecken auf Zaunpfosten 60,5 × 42,1 mm: unten offen (Boden optional mit Abflusslöchern), Rahmen, optionaler Höhenanschlag 40 mm (ohne Anschlag flacher: 30 statt 50 mm), Platz für 1 × USB, 3 × Netzwerkkabel und jeweils einen Stecker, Klemmung mit M6-Gewindestift und eingelassener Mutter, von außen durchs Rohr bedienbar.
 - Box wird über zwei Löcher im Boden mit Spitzzange oder eigenem Schlüssel (mit Rundstab-Verlängerung für tiefe Rohre) gedreht, keine seitlichen Griffkerben.
 - Druck in weißem PETG, 3MF je Druckplatte für Anycubic Slicer Next, Teile fertig gedreht und platziert.
 - Kondenswasser-Abläufe im Boxboden bleiben, aber nur Ø 2 mm.

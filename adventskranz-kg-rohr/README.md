@@ -47,11 +47,16 @@ Erzeugt mit `explosion.scad` (vereinfachte Platzhalter für die Bauteile, ungef�
 | `stl/variante1/` | Alternative: Box mit Innengewinde steckt im Rohr, Deckel mit Außengewinde | |
 | `adventskerze.scad` | Parametrisches Modell aller Teile | |
 | `anleitung_elektronik.md` | Teileliste und Bauanleitung Elektronik | |
-| `esphome/adventskranz.yaml` | ESPHome-Firmware mit Advents-Automatik | |
+| `esphome/adventskranz.yaml` | ESPHome-Firmware mit Advents-Automatik (Sternaufbau) | |
+| `anleitung_elektronik_b.md` | Variante B: Teileliste, Aufbau, Flashen, Einrichten | |
+| `esphome/kerze_b.yaml`, `esphome/kerze_b.h` | Variante B: Firmware für jede Kerze (ESP-NOW, Leitkerze) | |
+| `werkzeuge/strangrechner.html` | Variante B: Spannungsabfall im Strang, Netzteil, Bauteileliste | im Browser öffnen |
+| `werkzeuge/teste_kerze_b.cpp` | PC-Test der Kerzen-Logik | `g++ -std=c++17 -I esphome …` |
+| `werkzeuge/pruefe_firmware_host.py` | Übersetzt die Firmware B für den PC und lässt sie laufen | |
 | `werkzeuge/exportiere.sh` | Erzeugt alle STLs und Bilder neu | |
 | `werkzeuge/pruefe_gewinde.py` | Kollisionsprüfung Gewinde Deckel/Box | |
 | `werkzeuge/pruefe_advent.py` | Prüft die Advents-Formel der Firmware | |
-| `werkzeuge/schaltplan.py` | Zeichnet `bilder/schaltplan.svg/.png` (schemdraw) | |
+| `werkzeuge/schaltplan.py` | Zeichnet `bilder/schaltplan(_b).svg/.png` (schemdraw) | |
 | `werkzeuge/erzeuge_3mf.py` | Erzeugt die 3MF-Druckplatten unter `3mf/` | |
 | `explosion.scad` | Explosionszeichnung und Draufsicht Master-Box | |
 | `3mf/` | Druckplatten für Anycubic Slicer Next, weißes PETG | siehe „Drucken“ |
@@ -115,7 +120,7 @@ Die 3MFs enthalten **bewusst kein Slicer-Profil**. Der Anycubic Slicer Next (Orc
 - **Prozess:** 0,2 mm Schicht, **4 Wände** (die Schrauben schneiden ins Material), 25 % Gyroid, keine Stützen, kein Brim nötig. Für die Gewinde die Option „präzise Wand“ aktivieren und die Maßhaltigkeit am Probering prüfen.
 - Die 3MFs neu erzeugen: `python3 werkzeuge/erzeuge_3mf.py`.
 
-## Variante B (in Planung): seriell, jede Kerze mit eigenem ESP32-C3
+## Variante B: seriell, jede Kerze mit eigenem ESP32-C3
 
 Entschieden am 06.12.2026, RGB-Upgrade vertagt. Jede Kerze ist gleich aufgebaut: ESP32-C3 Super Mini (UUID = MAC-Adresse), MP1584 von 12 V auf 5 V, Schottky-Diode als Verpolschutz, 2N2222 für die Flamme. Die Kerzen sind **seriell** an einer zentralen 12-V-Quelle (Netzteil oder USB-C-Ladegerät mit PD-Trigger auf 12 V) angeschlossen. Gesteuert wird per Funk (ESP-NOW): Eine Leitkerze gibt Reihenfolge und Leuchtmuster für alle Stränge vor.
 
@@ -129,7 +134,9 @@ Entschieden am 06.12.2026, RGB-Upgrade vertagt. Jede Kerze ist gleich aufgebaut:
 
 ![Strangrechner](bilder/strangrechner.png)
 
-- **Noch offen:** Firmware (ESP-NOW, Leitkerze, Reihenfolge und Muster in der Weboberfläche, gestaffelter Start), Schaltplan und Bauanleitung für Variante B.
+- **Firmware** (`esphome/kerze_b.yaml` + `esphome/kerze_b.h`, ESPHome ≥ 2025.8): eine Firmware für alle Kerzen, ID = letzte 6 Zeichen der MAC. Eine Kerze wird per Schalter zur Leitkerze; dort im Web-Interface Reihenfolge (Strang 1–4), Muster (Alle an, Aus, Advent, Lauflicht, Füllen, Abwechselnd, Funkeln, Welle), Tempo und Automatik nach Sonnenstand. Die Leitkerze sendet per ESP-NOW-Broadcast, welche Kerze leuchtet; jede Kerze meldet sich alle 5 s, die Leitkerze zeigt neue und fehlende Kerzen. WLAN-Start je Kerze fest aus der ID um 0–30 s verzögert. Ohne Leitkerze leuchtet jede Kerze ruhig (einstellbar).
+- **Schaltplan** [`bilder/schaltplan_b.png`](bilder/schaltplan_b.png) und **Bauanleitung mit Teileliste, Flashen und Einrichten:** [`anleitung_elektronik_b.md`](anleitung_elektronik_b.md).
+- **Prüfung:** Logik per PC-Test (`werkzeuge/teste_kerze_b.cpp`), Firmware mit `esphome config` gültig und als PC-Version übersetzt und laufen lassen (`werkzeuge/pruefe_firmware_host.py`). Noch **nicht** für den ESP32-C3 übersetzt und nicht auf Hardware getestet.
 
 ## Wichtige Maße
 

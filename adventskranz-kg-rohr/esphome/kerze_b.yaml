@@ -1,0 +1,460 @@
+# Adventskranz Variante B – eine Firmware für jede Kerze (ESP32-C3 Super Mini)
+#
+# Alle Kerzen bekommen dieselbe Firmware. ESPHome hängt die letzten 3 Bytes der MAC an den
+# Namen (kerze-a1b2c3); dieses Kürzel ist die ID der Kerze.
+# Eine Kerze wird im Web-Interface zur Leitkerze gemacht (Schalter "Leitkerze"). Dort trägt man
+# die Reihenfolge ein (Strang 1..4) und wählt das Muster. Die Leitkerze sendet per ESP-NOW,
+# welche Kerze leuchtet – stranggrenzen- und kettenübergreifend, auch ohne Home Assistant.
+#
+# Logik: kerze_b.h (auf dem PC testbar: werkzeuge/teste_kerze_b.cpp)
+# Braucht ESPHome 2025.8 oder neuer (Komponente espnow). Geprüft mit ESPHome 2026.11.2.
+
+substitutions:
+  name: kerze
+  friendly_name: Kerze
+  # Schaltausgang zum 2N2222 (nicht GPIO2/8/9 – Strapping-Pins)
+  flamme_pin: GPIO4
+  # WLAN-Start je Kerze zufällig (aber fest aus der ID) innerhalb dieser Spanne verzögern,
+  # damit sich nicht alle Kerzen eines Strangs zugleich anmelden (Stromspitze, siehe Strangrechner)
+  start_spanne_ms: "30000"
+  # Standort für den Sonnenuntergang (nur die Leitkerze nutzt ihn) – bitte anpassen
+  breite: "51.0°"
+  laenge: "10.0°"
+  dunkel_elevation: "-2.0"
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  name_add_mac_suffix: true
+  includes:
+    - kerze_b.h
+  on_boot:
+    - priority: 800
+      then:
+        - lambda: |-
+            uint8_t mac[6];
+            get_mac_address_raw(mac);
+            kerze::z().eigene = kerze::id_aus_mac(mac);
+    - priority: -100
+      then:
+        - script.execute: reihenfolge_lesen
+        - logger.log:
+            format: "Kerze %s: WLAN-Start in %u ms"
+            args: ['kerze::id_text(kerze::z().eigene).c_str()', 'kerze::startverzoegerung(kerze::z().eigene, ${start_spanne_ms})']
+        - delay: !lambda return kerze::startverzoegerung(kerze::z().eigene, ${start_spanne_ms});
+        - wifi.enable:
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_key
+  # ohne Home Assistant nicht neu starten
+  reboot_timeout: 0s
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  enable_on_boot: false
+  # ESP-NOW-Broadcasts sonst teils verschluckt
+  power_save_mode: none
+  reboot_timeout: 0s
+  ap:
+    password: !secret ap_password
+
+captive_portal:
+
+web_server:
+  port: 80
+  version: 3
+
+espnow:
+  auto_add_peer: false
+  on_unknown_peer:
+    - lambda: |-
+        int8_t rssi = info.rx_ctrl != nullptr ? info.rx_ctrl->rssi : 0;
+        kerze::empfangen(data, size, millis(), rssi);
+  on_broadcast:
+    - lambda: |-
+        int8_t rssi = info.rx_ctrl != nullptr ? info.rx_ctrl->rssi : 0;
+        kerze::empfangen(data, size, millis(), rssi);
+
+time:
+  - platform: sntp
+    id: zeit
+    timezone: Europe/Berlin
+
+sun:
+  id: sonne
+  time_id: zeit
+  latitude: ${breite}
+  longitude: ${laenge}
+
+globals:
+  - id: flamme_ist
+    type: bool
+    restore_value: no
+    initial_value: "false"
+  # letzter Wert der Automatik (-1 = noch nie)
+  - id: automatik_zuletzt
+    type: int
+    restore_value: no
+    initial_value: "-1"
+
+# ------------------------------------------------------------------ Flamme
+output:
+  - platform: gpio
+    id: flamme_gpio
+    pin: ${flamme_pin}
+  # Das Licht "Flamme" ist die Freigabe dieser Kerze; was tatsächlich leuchtet, entscheidet die Logik
+  - platform: template
+    id: freigabe_out
+    type: binary
+    write_action:
+      - lambda: kerze::z().freigabe = state;
+
+light:
+  - platform: binary
+    id: flamme
+    name: "Flamme"
+    icon: mdi:candle
+    output: freigabe_out
+    restore_mode: RESTORE_DEFAULT_ON
+
+# ------------------------------------------------------------------ Einstellungen jeder Kerze
+switch:
+  - platform: template
+    id: leitkerze
+    name: "Leitkerze"
+    icon: mdi:crown
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    entity_category: config
+  # nur auf der Leitkerze wirksam: alle Kerzen an/aus
+  - platform: template
+    id: kerzen_an
+    name: "Leitkerze: Kerzen an"
+    icon: mdi:candle
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+  - platform: template
+    id: automatik
+    name: "Leitkerze: Automatik"
+    icon: mdi:weather-sunset-down
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    on_turn_on:
+      - lambda: id(automatik_zuletzt) = -1;
+
+select:
+  - platform: template
+    id: betrieb
+    name: "Betrieb"
+    options:
+      - "Leitkerze folgen"
+      - "Eigenständig"
+    initial_option: "Leitkerze folgen"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  - platform: template
+    id: ohne_leit
+    name: "Ohne Leitkerze"
+    options:
+      - "Aus"
+      - "An"
+    initial_option: "An"
+    optimistic: true
+    restore_value: true
+    entity_category: config
+  # Reihenfolge muss zum enum Muster in kerze_b.h passen
+  - platform: template
+    id: muster
+    name: "Leitkerze: Muster"
+    icon: mdi:animation-play
+    options:
+      - "Alle an"
+      - "Aus"
+      - "Advent"
+      - "Lauflicht"
+      - "Füllen"
+      - "Abwechselnd"
+      - "Funkeln"
+      - "Welle"
+    initial_option: "Advent"
+    optimistic: true
+    restore_value: true
+
+number:
+  - platform: template
+    id: tempo
+    name: "Leitkerze: Tempo"
+    icon: mdi:timer-outline
+    unit_of_measurement: ms
+    min_value: 100
+    max_value: 5000
+    step: 100
+    initial_value: 800
+    optimistic: true
+    restore_value: true
+  - platform: template
+    id: aus_stunde
+    name: "Leitkerze: Automatik aus um"
+    icon: mdi:clock-end
+    unit_of_measurement: h
+    min_value: 13
+    max_value: 24
+    step: 1
+    initial_value: 23
+    optimistic: true
+    restore_value: true
+    entity_category: config
+
+# Reihenfolge: IDs mit Komma getrennt, in der Reihenfolge, in der die Kerzen am Kabel hängen.
+# Auch "kerze-a1b2c3" oder die ganze MAC gehen. Max. 36 IDs je Feld, zusammen max. 240.
+text:
+  - platform: template
+    id: strang1
+    name: "Leitkerze: Strang 1"
+    mode: text
+    max_length: 255
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    on_value:
+      - script.execute: reihenfolge_lesen
+  - platform: template
+    id: strang2
+    name: "Leitkerze: Strang 2"
+    mode: text
+    max_length: 255
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    on_value:
+      - script.execute: reihenfolge_lesen
+  - platform: template
+    id: strang3
+    name: "Leitkerze: Strang 3"
+    mode: text
+    max_length: 255
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    on_value:
+      - script.execute: reihenfolge_lesen
+  - platform: template
+    id: strang4
+    name: "Leitkerze: Strang 4"
+    mode: text
+    max_length: 255
+    optimistic: true
+    restore_value: true
+    entity_category: config
+    on_value:
+      - script.execute: reihenfolge_lesen
+  # ID eintragen -> diese Kerze blinkt 60 s (zum Zuordnen beim Einrichten)
+  - platform: template
+    id: suchen
+    name: "Leitkerze: Kerze suchen"
+    mode: text
+    max_length: 20
+    optimistic: true
+    entity_category: config
+    on_value:
+      - script.execute: suchen_ende
+
+button:
+  - platform: template
+    name: "Identifizieren"
+    icon: mdi:lightbulb-on-50
+    entity_category: diagnostic
+    on_press:
+      - lambda: kerze::z().suchen_bis = millis() + 10000;
+  - platform: restart
+    name: "Neustart"
+
+script:
+  - id: reihenfolge_lesen
+    then:
+      - lambda: |-
+          std::string s[4] = {id(strang1).state, id(strang2).state, id(strang3).state, id(strang4).state};
+          kerze::reihenfolge_setzen(s, 4);
+  - id: suchen_ende
+    mode: restart
+    then:
+      - delay: 60s
+      - text.set:
+          id: suchen
+          value: ""
+
+# ------------------------------------------------------------------ Anzeigen
+text_sensor:
+  - platform: template
+    id: kerzen_id
+    name: "Kerzen-ID"
+    icon: mdi:identifier
+    entity_category: diagnostic
+    update_interval: 60s
+    lambda: return kerze::id_text(kerze::z().eigene);
+  - platform: template
+    id: status
+    name: "Status"
+    icon: mdi:information-outline
+    update_interval: 2s
+    lambda: |-
+      auto &st = kerze::z();
+      uint32_t jetzt = millis();
+      bool lead_da = st.lead_je && jetzt - st.lead_zuletzt < 10000;
+      std::string t;
+      char b[96];
+      if (id(betrieb).active_index().value_or(0) == 1) {
+        t = "eigenständig";
+      } else if (!lead_da) {
+        t = std::string("keine Leitkerze, Ersatzbetrieb: ") + (id(ohne_leit).active_index().value_or(1) ? "an" : "aus");
+      } else if (!kerze::zugeordnet(jetzt)) {
+        t = "Leitkerze " + kerze::id_text(st.lead_id) + " gefunden, diese Kerze steht aber in keinem Strang";
+      } else {
+        snprintf(b, sizeof b, "%s, Platz %d von %d", id(leitkerze).state ? "Leitkerze" : ("folgt " + kerze::id_text(st.lead_id)).c_str(), st.platz + 1, st.gesamt);
+        t = b;
+      }
+      if (st.lead_id_anders != 0 && jetzt - st.lead_anders_zuletzt < 10000)
+        t += " – Achtung: zweite Leitkerze " + kerze::id_text(st.lead_id_anders);
+      return t;
+  - platform: template
+    id: neue
+    name: "Leitkerze: Neue Kerzen"
+    icon: mdi:candle
+    update_interval: 5s
+    lambda: |-
+      if (!id(leitkerze).state) return std::string("–");
+      return kerze::neue_kerzen(millis());
+  - platform: template
+    id: fehlende
+    name: "Leitkerze: Fehlende Kerzen"
+    icon: mdi:alert-circle-outline
+    update_interval: 5s
+    lambda: |-
+      if (!id(leitkerze).state) return std::string("–");
+      return kerze::fehlende_kerzen(millis());
+  - platform: template
+    id: reihenfolge_info
+    name: "Leitkerze: Reihenfolge"
+    icon: mdi:format-list-numbered
+    update_interval: 5s
+    lambda: |-
+      auto &l = kerze::z().leit;
+      char b[96];
+      snprintf(b, sizeof b, "%d Kerzen", (int) l.reihenfolge.size());
+      std::string t = b;
+      if (l.fehler_eintraege) t += ", " + std::to_string(l.fehler_eintraege) + " unlesbare Einträge";
+      if (l.doppelt) t += ", " + std::to_string(l.doppelt) + " doppelt (ignoriert)";
+      return t;
+
+sensor:
+  - platform: wifi_signal
+    name: "WLAN-Signal"
+    update_interval: 60s
+  - platform: template
+    name: "Signal Leitkerze"
+    unit_of_measurement: dBm
+    device_class: signal_strength
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    update_interval: 30s
+    lambda: |-
+      if (kerze::z().lead_rssi == 0) return {};
+      return (float) kerze::z().lead_rssi;
+  - platform: template
+    name: "Advent"
+    icon: mdi:candle
+    accuracy_decimals: 0
+    update_interval: 60s
+    lambda: |-
+      auto t = id(zeit).now();
+      if (!t.is_valid()) return {};
+      return (float) kerze::advent(t.year, t.month, t.day_of_month, t.day_of_year, t.day_of_week);
+
+# ------------------------------------------------------------------ Ablauf
+interval:
+  # Flamme schalten (jede Kerze)
+  - interval: 50ms
+    then:
+      - lambda: |-
+          uint32_t jetzt = millis();
+          auto &st = kerze::z();
+          bool lead_da = st.lead_je && jetzt - st.lead_zuletzt < 10000;
+          bool folgen = id(betrieb).active_index().value_or(0) == 0;
+          bool ohne_an = id(ohne_leit).active_index().value_or(1) == 1;
+          bool soll = kerze::flamme_soll(folgen, ohne_an, lead_da, jetzt);
+          if (soll != id(flamme_ist)) {
+            id(flamme_ist) = soll;
+            if (soll) id(flamme_gpio).turn_on(); else id(flamme_gpio).turn_off();
+          }
+
+  # Leitkerze: Muster berechnen und senden
+  - interval: 100ms
+    then:
+      - if:
+          condition:
+            lambda: return id(leitkerze).state;
+          then:
+            - lambda: |-
+                uint32_t jetzt = millis();
+                auto t = id(zeit).now();
+                int adv = t.is_valid() ? kerze::advent(t.year, t.month, t.day_of_month, t.day_of_year, t.day_of_week) : 4;
+                uint32_t schritt = jetzt / (uint32_t) std::max(100.0f, id(tempo).state);
+                int m = (int) id(muster).active_index().value_or(kerze::ADVENT);
+                std::vector<kerze::Id> such;
+                kerze::ids_lesen(id(suchen).state, such);
+                kerze::Id s = such.empty() ? 0 : such[0];
+                if (s == kerze::z().eigene) kerze::z().suchen_bis = jetzt + 1500;
+                kerze::status_bauen(id(kerzen_an).state, m, schritt, adv, s);
+                kerze::leit_selbst(jetzt);
+            - if:
+                condition:
+                  wifi.connected:
+                then:
+                  - repeat:
+                      count: !lambda return kerze::z().pakete.size();
+                      then:
+                        - espnow.broadcast:
+                            data: !lambda return kerze::z().pakete[iteration];
+                            wait_for_sent: false
+                            continue_on_error: true
+
+  # jede Kerze meldet sich, damit die Leitkerze neue und fehlende Kerzen anzeigt
+  - interval: 5s
+    then:
+      - if:
+          condition:
+            wifi.connected:
+          then:
+            - espnow.broadcast:
+                data: !lambda return kerze::hallo_bauen(id(flamme_ist), id(leitkerze).state);
+                wait_for_sent: false
+                continue_on_error: true
+
+  # Leitkerze: Automatik – bei Dunkelheit an, ab "Automatik aus um" aus.
+  # Schaltet nur bei Wechseln, damit man zwischendurch von Hand schalten kann.
+  - interval: 60s
+    then:
+      - lambda: |-
+          if (!id(leitkerze).state || !id(automatik).state) return;
+          auto t = id(zeit).now();
+          if (!t.is_valid()) return;
+          bool dunkel = id(sonne).elevation() < ${dunkel_elevation};
+          bool an = dunkel && t.hour >= 12 && t.hour < (int) id(aus_stunde).state;
+          int soll = an ? 1 : 0;
+          if (soll == id(automatik_zuletzt)) return;
+          id(automatik_zuletzt) = soll;
+          if (an) id(kerzen_an).turn_on(); else id(kerzen_an).turn_off();

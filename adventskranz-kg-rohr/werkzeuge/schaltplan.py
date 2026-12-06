@@ -1,4 +1,5 @@
-"""Zeichnet den Schaltplan der Kerzen-Elektronik nach bilder/schaltplan.svg und .png.
+"""Zeichnet die Schaltpläne der Kerzen-Elektronik:
+bilder/schaltplan.svg/.png (Sternaufbau) und bilder/schaltplan_b.svg/.png (Variante B, je Kerze).
 
 Braucht Python mit schemdraw und matplotlib (pip install schemdraw matplotlib).
 Aufruf: python3 werkzeuge/schaltplan.py
@@ -103,3 +104,72 @@ with schemdraw.Drawing(show=False) as d:
     d.save(os.path.join(ordner, "schaltplan.svg"))
     d.save(os.path.join(ordner, "schaltplan.png"), dpi=150)
 print("gespeichert:", os.path.join(ordner, "schaltplan.svg/.png"))
+
+# ======================================================================= Variante B (je Kerze)
+with schemdraw.Drawing(show=False) as d:
+    d += elm.Label().at((0, 9.6)).label("Variante B: Elektronik jeder Kerze (ESP32-C3, Strang 12 V)", halign="left", fontsize=13)
+    # Durchgang Eingang -> Ausgang (oben +12 V, unten GND)
+    yp, yg = 8.0, 2.0
+    d += elm.Dot(open=True).at((0, yp)).label("Eingang +12 V\n(Buchse 5,5/2,1)", loc="left", halign="right")
+    d += elm.Line().right(15.0)
+    d += elm.Dot(open=True).label("Ausgang +12 V\n(Stecker 5,5/2,1)\n→ nächste Kerze", loc="right", halign="left")
+    d += elm.Dot(open=True).at((0, yg)).label("Eingang GND", loc="left", halign="right")
+    d += elm.Line().right(15.0)
+    d += elm.Dot(open=True).label("Ausgang GND", loc="right", halign="left")
+    d += elm.Label().at((7.5, yp + 0.7)).label("Durchgang: Litze direkt verlöten, trägt den Strom des ganzen Strangs", fontsize=10)
+    # Abzweig: Diode, Elko, Wandler
+    d += elm.Dot().at((2.0, yp))
+    d += elm.Diode().down(2.0).at((2.0, yp)).label("D1 1N5819\nVerpolschutz", loc="bottom", ofst=0.2)
+    ka = d.here
+    d += elm.Line().right(3.0)
+    cin = d.here
+    d += elm.Dot()
+    d += elm.Capacitor(polar=True).down(2.0).at(cin).label("C1 100 µF/25 V", loc="bottom", ofst=0.2)
+    d += elm.Line().toy(yg)
+    d += elm.Dot()
+    mp = elm.Ic(pins=[elm.IcPin(name="IN+", side="left", pinlblsize=10),
+                      elm.IcPin(name="GND", side="bottom", pinlblsize=10),
+                      elm.IcPin(name="OUT+", side="right", pinlblsize=10)],
+                size=(4.4, 2.2), label="MP1584\n→ 5,0 V", lblsize=10, lblofst=(0, 0.5))
+    d += mp.theta(0).anchor("IN+").at((cin[0] + 2.5, cin[1]))
+    d += elm.Line().at(cin).to(mp.absanchors["IN+"])
+    d += elm.Line().at(mp.absanchors["GND"]).toy(yg)
+    d += elm.Dot()
+    d += elm.Line().right(1.5).at(mp.absanchors["OUT+"])
+    d += elm.Vdd().label("+5V")
+    d += elm.Line().down(0.8).at((14.0, yg))
+    d += elm.Ground()
+    d += elm.Dot().at((14.0, yg))
+
+    esp = elm.Ic(pins=[elm.IcPin(name="GND", side="left", pinlblsize=10),
+                       elm.IcPin(name="5V", side="left", pinlblsize=10),
+                       elm.IcPin(name="GPIO4", side="right", pinlblsize=10)],
+                 size=(4.2, 2.6), label="ESP32-C3\nSuper Mini", lblsize=11, lblofst=(-0.4, 0))
+    d += esp.at((2.2, -6.5)).theta(0)
+    d += elm.Line().left(1).at(esp.absanchors["5V"])
+    d += elm.Vdd().label("+5V")
+    d += elm.Line().left(1).at(esp.absanchors["GND"])
+    d += elm.Ground()
+    d += elm.Line().right(1.0).at(esp.absanchors["GPIO4"])
+    d += elm.Resistor().right(2.2).label("R1 1 kΩ")
+    b = d.here
+    q = elm.BjtNpn(circle=True).anchor("base").at(b).label("Q1\n2N2222", loc="right", ofst=(0.2, 0))
+    d += q
+    d += elm.Resistor().down(2.0).at(b).label("R2\n10 kΩ", loc="top")
+    d += elm.Ground()
+    d += elm.Line().down(0.9).at(q.emitter)
+    d += elm.Ground()
+    d += elm.Line().up(0.4).at(q.collector)
+    d += elm.LED().up(1.8).reverse().label("Flamme COB\n(JST-XH)", loc="bottom", ofst=0.15)
+    d += elm.Resistor().up(1.8).label("R3 100 Ω", loc="bottom")
+    d += elm.Vdd().label("+5V")
+
+    d += elm.Label().at((0, -10.6)).label(
+        "MP1584 vor dem Einlöten ohne Last auf 5,0 V einstellen.  R3 am Muster nachmessen, Ziel 15–20 mA.  "
+        "GPIO2/8/9 sind Strapping-Pins, nicht verwenden.", halign="left", fontsize=10)
+    d += elm.Label().at((0, -11.4)).label(
+        "Die Leitung bis zur letzten Kerze trägt den Strom aller Kerzen dahinter: Querschnitt mit dem Strangrechner prüfen.",
+        halign="left", fontsize=10)
+    d.save(os.path.join(ordner, "schaltplan_b.svg"))
+    d.save(os.path.join(ordner, "schaltplan_b.png"), dpi=150)
+print("gespeichert:", os.path.join(ordner, "schaltplan_b.svg/.png"))

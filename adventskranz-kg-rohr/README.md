@@ -39,7 +39,7 @@ Hintergründe, Entscheidungen und Arbeitsanweisungen für Agenten: [`hintergrund
 - **Wachskappe** (separat gedruckt, auf den Deckel geklebt): unregelmäßiger Wachsrand 10–18 mm hoch mit Wulst. An zwei gegenüberliegenden Stellen fällt der Rand organisch ab, dort läuft das Regenwasser seitlich am Rohr hinunter. Statt eines Lochs hat sie einen Schlitz für die Flamme. Beim Aufkleben die Schlitze von Kappe und Deckel ausrichten, am einfachsten mit eingesteckter Flamme. Mit `wachs_seed` bekommt jede Kerze eine andere Form, `ablauf_winkel` dreht die Abläufe.
 - **Wachsläufer** (6 Stück, flach gedruckt): mit Heißluft anwärmen, an Deckel und Rohr andrücken und ankleben, mit etwas Abstand neben den beiden Abläufen. Sie dürfen über die Fuge zwischen Deckel und Rohr laufen.
 - **Box** wird von unten in den Deckel geschraubt (Außengewinde). Die Elektronik lässt sich nach unten herausnehmen, die Deko oben bleibt unberührt. Die Steckverbinder sitzen im Boden der Box und zeigen nach unten, also im Regenschatten.
-- **Ein- und Ausdrehen der Box:** Im Boden sitzen zwei Sacklöcher Ø 4 mm im Abstand von 40 mm. Dort greift eine Spitzzange oder der gedruckte **Schlüssel**: ein Steg mit zwei Schrauben M3 × 12 als Stifte und einem Sockel für einen Rundstab Ø 16 mm als Verlängerung für tiefe Rohre, gesichert mit einer Querschraube (M4 oder Holzschraube 4 mm).
+- **Ein- und Ausdrehen der Box:** Im Boden sitzen zwei Sacklöcher Ø 4 mm im Abstand von 40 mm. Dort greift eine Spitzzange oder der gedruckte **Schlüssel**: ein Steg mit zwei Schrauben M3 × 12 als Stifte und einem Sockel für ein Rundholz Ø 22 mm als Verlängerung für tiefe Rohre, gesichert mit einer Querschraube (M4 oder Holzschraube 4 mm).
 - **Fußplatte** (optional) steckt unten im Rohr und passt auf einen Zaunpfosten oder, mit Geländerhalter, an ein Balkongeländer.
 
 ![Schnitt](bilder/schnitt.png)
@@ -110,7 +110,7 @@ Die Fußplatte ist das universelle Unterteil. Sie hat unten in den vier Eckwinke
 | Anzahl | Teil | Wofür |
 |---|---|---|
 | 2 | Schraube M3 × 12 (Stahl) | Stifte des Schlüssels |
-| 1 | Rundstab Holz Ø 16 mm, Länge nach Rohrlänge | Schlüssel-Verlängerung |
+| 1 | Rundholz Ø 22 mm, Länge nach Rohrlänge | Schlüssel-Verlängerung |
 | 1 | Schraube M4 × 30 oder Holzschraube 4 × 30 | sichert den Rundstab |
 
 **Mit Fußplatte (je Kerze):** 1 Gewindestift M6 × 16 mit Innensechskant (ISO 4026) + 1 Mutter M6. **Mit Geländerhalter (je Kerze):** 4 Einschmelzmuttern M3 + 4 Schrauben M3 × 10.

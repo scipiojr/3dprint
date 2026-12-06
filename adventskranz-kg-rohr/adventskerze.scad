@@ -95,7 +95,7 @@ schl_loch_d  = 4.0;    // 2 Sacklöcher im Boxboden (von unten), auch für Spitz
 schl_loch_t  = 5;      // Tiefe
 schl_abst    = 40;     // Abstand der Löcher
 schl_y       = -12;    // Lage der Lochreihe (frei von Buchsen, Tasche und Stützen)
-griffstab_d  = 16.3;   // Rundstab 16 mm (Baumarkt) als Verlängerung, + Spiel
+griffstab_d  = 22.3;   // Rundstab 22 mm (Rundholz) als Verlängerung, + Spiel
 schl_stift   = 2.6;    // Kernloch für 2 Schrauben M3 x 12 als Stifte
 
 /* [Fußplatte für Zaunpfosten (optional)] */

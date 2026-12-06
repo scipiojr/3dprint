@@ -114,6 +114,10 @@ klemm_z      = 20;     // Höhe der Klemmschraube über Unterseite Fußplatte
 mutter6_sw   = 10.4;   // M6-Mutter SW 10 + Spiel
 mutter6_h    = 5.4;    // M6-Mutter 5 + Spiel
 
+/* [Fußplatte für die Muffenseite] */
+muffe_di     = 91.2;   // Innen-Ø der Muffe (gemessen; ohne bzw. hinter dem Dichtring)
+muffe_da     = 99;     // Außen-Ø der Muffe = Flansch-Ø (GESCHÄTZT, bitte nachmessen)
+
 /* [Deckel] */
 deckel_t     = 4;      // Dicke Deckelscheibe (liegt auf Rohrrand)
 // Flammen-Tasche (unten offen, wird mit Epoxid vergossen) – AN DER FLAMME NACHMESSEN!
@@ -530,15 +534,16 @@ module schluessel() {
 // daneben eine Aussparung für die Kabel. 4 Eckwinkel führen ihn, optional mit Höhenanschlag (sonst flach, die Klemmschraube hält). Eine Hülse über die ganze Höhe verbindet alles. Leitungen laufen auf der +Y-Seite
 // zwischen Pfosten und Rohrwand (auch RJ45-Stecker passen durch). Auf der −Y-Seite drückt
 // ein Gewindestift M6 den Pfosten gegen die +Y-Winkel. Druck: Flansch auf dem Bett, ohne Stützen.
-module fuss_oeffnung(px, py) {
+module fuss_oeffnung(px, py, hd=box_da) {
     square([2*px, 2*py], center=true);
     intersection() {
-        circle(r=box_da/2 - 2.2, $fn=96);
+        circle(r=hd/2 - 2.2, $fn=96);
         translate([0, py - 1 + (kabel_t+1)/2]) offset(r=3) offset(delta=-3) square([kabel_b, kabel_t+1], center=true);
     }
 }
 
-module fussplatte() {
+// hd = Außen-Ø der Hülse (steckt im Rohr bzw. in der Muffe), fd = Ø des Flanschs (liegt auf dem Rohr-/Muffenrand)
+module fussplatte(hd=box_da, fd=rohr_da) {
     px = (pfosten_x + pfosten_spiel)/2;
     py = (pfosten_y + pfosten_spiel)/2;
     w  = fuss_wand;
@@ -549,16 +554,16 @@ module fussplatte() {
         union() {
             if (fuss_boden)   // geschlossener Boden: nur Öffnung für Pfosten + Kabelaussparung, 2 Abflusslöcher
                 difference() {
-                    cyl(h=fl, d=rohr_da, anchor=BOT, chamfer1=0.5);
-                    down(1) linear_extrude(fl+2) fuss_oeffnung(px, py);
+                    cyl(h=fl, d=fd, anchor=BOT, chamfer1=0.5);
+                    down(1) linear_extrude(fl+2) fuss_oeffnung(px, py, hd);
                     for (x=[-1,1]) translate([x*36, -6, -1]) cyl(h=fl+2, d=4, anchor=BOT, $fn=24);
                 }
             else              // nur Flanschring, das Rohr steht darauf; Stabilität kommt von der Hülse
-                tube(h=fl, od=rohr_da, id=box_da-3.2, anchor=BOT, chamfer1=0.5);
+                tube(h=fl, od=fd, id=hd-3.2, anchor=BOT, chamfer1=0.5);
             // Hülse über die ganze Höhe: verbindet Winkel und Klemmsteg, führt die Kerze im Rohr
-            up(fl-eps) tube(h=fuss_h-fl, od=box_da, id=box_da-3.2, anchor=BOT, chamfer2=0.5);
+            up(fl-eps) tube(h=fuss_h-fl, od=hd, id=hd-3.2, anchor=BOT, chamfer2=0.5);
             intersection() {
-                cyl(h=fuss_h+10, d=box_da, anchor=BOT);
+                cyl(h=fuss_h+10, d=hd, anchor=BOT);
                 union() {
                     for (mx=[0,1], my=[0,1]) mirror([mx,0,0]) mirror([0,my,0]) {
                         // Eckwinkel
@@ -583,11 +588,11 @@ module fussplatte() {
         if (klemm) {
             // Gewindestift-Bohrung in Y und Mutterschlitz von oben
             translate([0, wy0-10, klemm_z]) xrot(-90) cyl(h=30, d=6.5, anchor=BOT, $fn=32);
-            translate([0, -rohr_da/2-2, klemm_z]) xrot(-90) cyl(h=rohr_da/2+2+wy0-0.5, d=8, anchor=BOT, $fn=32); // Zugang Inbus durch die Hülse
+            translate([0, -fd/2-2, klemm_z]) xrot(-90) cyl(h=fd/2+2+wy0-0.5, d=8, anchor=BOT, $fn=32); // Zugang Inbus durch die Hülse
             translate([-mutter6_sw/2, (wy0+wy1)/2 - mutter6_h/2, klemm_z - mutter6_sw/2/cos(30)])
                 cube([mutter6_sw, mutter6_h, 40]);
             // Markierung am Flansch: hier das Loch ins Rohr bohren
-            translate([0, -rohr_da/2, -1]) zrot(45) cuboid([3, 3, 10], anchor=BOT);
+            translate([0, -fd/2, -1]) zrot(45) cuboid([3, 3, 10], anchor=BOT);
         }
     }
     echo(str("Fußplatte: Zugangsloch fürs Rohr bei −Y (Kerbe am Flansch), ",
@@ -616,6 +621,7 @@ if (teil=="box_slave")   box_slave();
 if (teil=="niederhalter") niederhalter();
 if (teil=="schluessel")   schluessel();
 if (teil=="fussplatte")   fussplatte();
+if (teil=="fussplatte_muffe") fussplatte(hd=muffe_di-spiel_rohr, fd=muffe_da);
 if (teil=="baugruppe" || teil=="schnitt") {
     difference() {
         union() {

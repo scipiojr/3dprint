@@ -40,6 +40,10 @@ Arbeitsanweisung und Projektstand für KI-Agenten. Sprache mit dem Nutzer: **Deu
 - Steuerung: ESP32-WROOM-Devboard mit ESPHome, Home Assistant.
 - RJ45: nur Pins 1 (+5 V), 2 (SW), 3 (DATA), 6 (GND) belegen, Pins 4/5/7/8 frei lassen, damit normale 100-Mbit- (4 Adern) und Gigabit-Patchkabel funktionieren.
 
+## Vorgemerkt (06.12.2026): Variante B
+
+Nutzer hat entschieden, als Nächstes **Variante B** zu planen: serielle Verkabelung, jede Kerze mit eigenem ESP32-C3, UUID = MAC, Leitkerze steuert kettenübergreifend (ESP-NOW), Reihenfolge und Leuchtmuster in der Weboberfläche, ca. 20 Kerzen pro Strang. RGB-Upgrade ist vertagt. Offen: Kabelart (USB-C zu jeder Kerze oder anderes), zentrale Kleinspannungsquelle soll bleiben. Der Sternaufbau bleibt als Variante im Repo.
+
 ## Stand (05.12.2026)
 
 - Alle Teile konstruiert und als STL exportiert. Nichts gedruckt, nichts gebaut.

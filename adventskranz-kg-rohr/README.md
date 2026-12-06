@@ -75,6 +75,17 @@ Für Zaunpfosten **60,5 × 42,1 mm** (gemessen). Die Fußplatte wird unten ins R
 - **Rohrlänge:** Unter dem Deckel brauchen Box (bis ca. 70 mm unter der Oberkante), Steckerbögen (ca. 50 mm) und der Pfosten Platz. Mit Anschlag (40 mm) also mindestens ca. **160 mm** Rohr, flach entsprechend mehr Pfosten möglich, die Klemmhöhe bestimmst du selbst (Schätzung).
 - Parameter: `pfosten_x`, `pfosten_y`, `pfosten_spiel`, `fuss_boden`, `kabel_kanal`, `kabel_b`, `kabel_t`, `anschlag`, `anschlag_tiefe`, `fuss_h_flach`, `klemm`, `klemm_z`. Druck: Flansch aufs Bett, ohne Stützen. Dateien: `stl/fussplatte_pfosten.stl` (flach) und `stl/fussplatte_pfosten_anschlag.stl`, je 4 Stück auf `3mf/fussplatten_pfosten.3mf` bzw. `3mf/fussplatten_pfosten_anschlag.3mf`.
 
+### Fußplatte für die Muffenseite
+
+![Fußplatte Muffe](bilder/fussplatte_muffe.png)
+
+Gleicher Aufbau wie oben, aber für Rohre, die unten mit der **Muffe** auf dem Pfosten stehen. Die Hülse passt in den Muffen-Innendurchmesser **91,2 mm** (gemessen, Hülse Ø 90,6 mit 0,6 mm Spiel), der Flansch liegt auf dem Muffenrand.
+
+- `muffe_di` = 91,2 (gemessen). Gilt ohne Dichtring bzw. hinter dem Dichtring. Sitzt ein Dichtring in der Muffe, vorher entfernen oder dort messen.
+- `muffe_da` = 99 ist der Flansch-Ø und **geschätzt**. Bitte den Außendurchmesser der Muffe nachmessen und eintragen.
+- Dateien: `stl/fussplatte_muffe.stl` (flach), `stl/fussplatte_muffe_anschlag.stl`, je 4 Stück auf `3mf/fussplatten_muffe.3mf` bzw. `3mf/fussplatten_muffe_anschlag.3mf`. In der SCAD: `teil="fussplatte_muffe"`.
+- Pfosten, RJ45-Stecker mit 4 Kabeln und Inbuszugang im CAD geprüft.
+
 ## Drucken (3MF für Anycubic Slicer Next, weißes PETG)
 
 Im Ordner `3mf/` liegt **ein 3MF pro Druckplatte** für einen ganzen Kranz (1 Master + 3 Slaves). Die Teile sind gedreht und für das 250 × 250-mm-Bett des **Anycubic Kobra S1** platziert:
@@ -88,6 +99,7 @@ Im Ordner `3mf/` liegt **ein 3MF pro Druckplatte** für einen ganzen Kranz (1 Ma
 | `3mf/kerze_master.3mf` | **alle Teile für eine Master-Kerze** auf einer Platte: Deckel, Wachskappe, Master-Box, Fußplatte (flach), 6 Wachsläufer, Schlüssel |
 | `3mf/fussplatten_pfosten.3mf` | 4 Fußplatten für Zaunpfosten, flach ohne Anschlag (optional) |
 | `3mf/fussplatten_pfosten_anschlag.3mf` | 4 Fußplatten mit Höhenanschlag 40 mm (optional) |
+| `3mf/fussplatten_muffe.3mf`, `3mf/fussplatten_muffe_anschlag.3mf` | dasselbe für die Muffenseite (Muffe innen Ø 91,2) |
 | `3mf/kerze_slave.3mf` | **alle Teile für eine Slave-Kerze** auf einer Platte: Deckel, Wachskappe, Slave-Box, Fußplatte (flach), 6 Wachsläufer, Niederhalter |
 
 ![Druckplatten](bilder/druckplatten.png)

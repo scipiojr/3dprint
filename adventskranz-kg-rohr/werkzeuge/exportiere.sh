@@ -43,6 +43,7 @@ png box_slave       -D 'teil="box_slave"' --camera=0,0,10,45,0,30,190
 png wachskappe      -D 'teil="wachs"' --camera=0,0,0,55,0,25,220
 png wachslaeufer    -D 'teil="laeufer"' --camera=40,45,0,40,0,20,200
 png gelaender       -D 'teil="gel_baugruppe"' -D gel_stab=12 --camera=0,0,-25,80,0,140,330
+png gelaender_flach -D 'teil="gel_baugruppe"' -D gel_stab=10 -D gel_flach=40 --camera=0,0,-25,80,0,140,330
 # Explosionszeichnung und Draufsicht (beschnitten mit Python/PIL)
 $XV $OS -o bilder/explosion.png --imgsize=1300,2000 --colorscheme=Tomorrow --projection=ortho -D 'ansicht="explosion"' --camera=40,0,-130,70,0,12,0 --viewall --autocenter explosion.scad >/dev/null 2>&1
 $XV $OS -o bilder/platzierung_master.png --imgsize=1800,900 --colorscheme=Tomorrow --projection=ortho -D 'ansicht="draufsicht"' --camera=52,0,0,0,0,0,240 explosion.scad >/dev/null 2>&1

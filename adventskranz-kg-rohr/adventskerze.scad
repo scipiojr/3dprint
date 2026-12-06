@@ -16,7 +16,8 @@ include <BOSL2/std.scad>
 include <BOSL2/threading.scad>
 
 teil = "baugruppe";      // per -D teil=... überschreibbar
-gel_stab = 10;         // nur Ansicht gel_baugruppe: Stab-Ø
+gel_stab = 10;         // nur Ansicht gel_baugruppe: Stab-Ø bzw. Dicke Flacheisen
+gel_flach = 0;         // nur Ansicht: Breite Flacheisen (0 = runder Stab)
 variante = 2;          // 1 oder 2 (siehe oben)
 
 /* [Rohr] */
@@ -120,7 +121,8 @@ muffe_di     = 91.2;   // Innen-Ø der Muffe (gemessen; ohne bzw. hinter dem Dic
 muffe_da     = 99;     // Außen-Ø der Muffe = Flansch-Ø (GESCHÄTZT, bitte nachmessen)
 
 /* [Geländerhalter: Bodenplatte + Klemme + Druckschraube] */
-gel_stab_max = 20;     // dickster Geländerstab (rund, Ø 3 … 20 mm)
+gel_stab_max = 20;     // dickster runder Stab bzw. dickstes Flacheisen (Dicke), mm
+gel_auflage  = 12;     // ebene Auflage für Flacheisen neben der Rille (+Y), mm
 gel_stab_min = 3;      // dünnster Geländerstab
 gel_breite   = 50;     // Breite der Klemme längs des Stabs
 gel_mund     = 14;     // halbe Öffnung der 90°-Rille (Rille ist 2 × gel_mund breit)
@@ -633,7 +635,8 @@ module fussplatte(hd=box_da, fd=rohr_da) {
 //  GELÄNDERHALTER
 //  Bodenplatte (Rohr steht darauf, Hülse führt es) + Klemme (C-Bügel mit 90°-Rille) + Druckschraube.
 //  Der Geländerstab läuft längs X. Er wird von +Y in das Fenster der Klemme geschoben,
-//  die Schraube drückt ihn von unten in die Rille. Die Klemmkraft bleibt im Bügel,
+//  die Schraube drückt ihn von unten in die Rille (rund) bzw. gegen die ebene Unterseite
+//  des Rillenblocks (Flacheisen, liegt flach; Breite beliebig, ragt zur offenen Seite hinaus). Die Klemmkraft bleibt im Bügel,
 //  die Platte ist nur mit 4 × M3 aufgeschraubt.
 //  Koordinaten Klemme (Einbaulage): z = 0 Oberseite (Anlage an der Platte), z < 0 nach unten.
 // ---------------------------------------------------------------------
@@ -641,14 +644,15 @@ gel_mund_z   = -(gel_ueber + gel_mund);                     // Unterkante Rille
 gel_fenster_z= gel_mund_z - gel_stab_max - gel_luft;        // Oberseite Brücke
 gel_unten_z  = gel_fenster_z - gel_bruecke;                 // Unterseite Klemme
 gel_y0       = -gel_mund - gel_wange;                       // Rückseite Wange
-gel_loecher  = [for (x=[-1,1], y=[gel_y0 + gel_wange/2, 9]) [x*17, y]];
+gel_y1       = gel_mund + gel_auflage;                      // Vorderkante Rillenblock
+gel_loecher  = [for (x=[-1,1], y=[gel_y0 + gel_wange/2, gel_mund + gel_auflage/2]) [x*17, y]];
 function gel_stab_unten(d) = -gel_ueber - d/2*sqrt(2) - d/2;  // Unterkante eines Stabs in der Rille
 
 module gel_klemme_einbau() {
     L = gel_breite;
     difference() {
         union() {
-            translate([-L/2, -gel_mund, gel_mund_z]) cube([L, 2*gel_mund, -gel_mund_z]);            // Rillenblock
+            translate([-L/2, -gel_mund, gel_mund_z]) cube([L, gel_y1 + gel_mund, -gel_mund_z]);      // Rillenblock + ebene Auflage
             translate([-L/2, gel_y0, gel_unten_z]) cube([L, gel_wange, -gel_unten_z]);               // Wange
             translate([-L/2, gel_y0, gel_unten_z]) cube([L, gel_mund - gel_y0, gel_bruecke]);       // Brücke
         }
@@ -674,7 +678,7 @@ module gel_schraube() {
     lt = (gel_stab_unten(gel_stab_min) - gel_nase_l) - gel_unten_z + 1.6;  // Gewindelänge: Knauf stößt knapp unter der Brücke an
     cyl(h=gel_knauf_h, d=gel_knauf_d, anchor=BOT, chamfer=1, $fn=72);
     up(gel_knauf_h-eps) threaded_rod(d=gel_schr_d, l=lt, pitch=gel_schr_p, bevel=false, anchor=BOT, $fn=64);
-    up(gel_knauf_h+lt-eps) cyl(h=gel_nase_l, d1=gel_schr_d-2, d2=gel_nase_d, anchor=BOT, chamfer2=0.5, $fn=48);
+    up(gel_knauf_h+lt-eps) cyl(h=gel_nase_l, d1=gel_schr_d-4, d2=gel_nase_d, anchor=BOT, chamfer2=0.5, $fn=48);
 }
 function gel_schraube_l() = gel_knauf_h + (gel_stab_unten(gel_stab_min) - gel_nase_l) - gel_unten_z + 1.6 + gel_nase_l;
 
@@ -710,15 +714,16 @@ module gel_platte(hd=box_da, fd=rohr_da) {
     }
     echo(str("Geländerhalter: Löcher ins Rohr bei ±X (Kerben), ", gel_sichern_z,
              " mm über der Rohrunterkante, Ø 3,4. Stäbe Ø ", gel_stab_min, "–", gel_stab_max,
-             " mm. Schraube ", gel_schraube_l(), " mm lang, Klemme ", -gel_unten_z, " mm hoch."));
+             " mm, Flacheisen bis ", -(gel_fenster_z - gel_mund_z) - 1, " mm dick (beliebig breit). Schraube ", gel_schraube_l(), " mm lang, Klemme ", -gel_unten_z, " mm hoch."));
 }
 
-module gel_baugruppe(stab=10) {
-    zs = gel_stab_unten(stab);
+module gel_baugruppe(stab=10, flach=0) {
+    zs = flach > 0 ? gel_mund_z - stab : gel_stab_unten(stab);
     color("Peru") gel_platte();
     color("LightGray") gel_klemme_einbau();
     color("SteelBlue") translate([0, 0, zs - gel_schraube_l()]) gel_schraube_mit_mulden();
-    color("DimGray") translate([0, 0, -gel_ueber - stab/2*sqrt(2)]) yrot(90) cyl(h=160, d=stab, center=true, $fn=48);
+    if (flach > 0) color("DimGray") translate([-80, -gel_mund + 1, gel_mund_z - stab]) cube([160, flach, stab]);
+    else color("DimGray") translate([0, 0, -gel_ueber - stab/2*sqrt(2)]) yrot(90) cyl(h=160, d=stab, center=true, $fn=48);
     color("SaddleBrown", 0.35) up(gel_platte_t) tube(h=120, od=rohr_da, id=rohr_di, anchor=BOT);
 }
 module gel_schraube_mit_mulden() { difference() { gel_schraube(); gel_knauf_mulden(); } }
@@ -779,7 +784,7 @@ if (teil=="gel_platte")       gel_platte();
 if (teil=="gel_platte_muffe") gel_platte(hd=muffe_di-spiel_rohr, fd=muffe_da);
 if (teil=="gel_klemme")       gel_klemme();
 if (teil=="gel_schraube")     gel_schraube_mit_mulden();
-if (teil=="gel_baugruppe")    gel_baugruppe(gel_stab);
+if (teil=="gel_baugruppe")    gel_baugruppe(gel_stab, gel_flach);
 if (teil=="baugruppe" || teil=="schnitt") {
     difference() {
         union() {

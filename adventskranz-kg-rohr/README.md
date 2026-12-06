@@ -94,16 +94,18 @@ Gleicher Aufbau wie oben, aber für Rohre, die unten mit der **Muffe** auf dem P
 
 ## Geländerhalter: Bodenplatte zum Festschrauben an einem Geländerstab
 
-![Geländerhalter](bilder/gelaender.png)
+| rund (Stab Ø 12) | flach (Flacheisen 40 × 10) |
+|---|---|
+| ![Geländerhalter rund](bilder/gelaender.png) | ![Geländerhalter flach](bilder/gelaender_flach.png) |
 
-Für runde Geländerstäbe **Ø 3 bis 20 mm** (z. B. Handlauf-Unterzug, Querstab, Drahtseil). Drei Druckteile:
+Für **runde** Geländerstäbe Ø 3 bis 20 mm und **flache**, flach liegende Flacheisen bis ca. 20 mm Dicke in beliebiger Breite (bei uns flach, ca. 10 mm dick). Runde Stäbe zieht die Schraube in die 90°-Rille. Ein Flacheisen liegt mit der Oberseite an der ebenen Auflage neben der Rille (12 mm breit) und an der Kante zur Wange an. Wo es breiter als die Klemme ist, ragt es zur offenen Seite hinaus. Drei Druckteile:
 
 - **Bodenplatte** (`stl/gelaender_platte.stl`, Muffenseite `stl/gelaender_platte_muffe.stl`): Das Rohr steht auf der Platte, eine 25 mm hohe Hülse führt es. Gegen Abheben zwei M3-Einschmelzmuttern von außen in der Hülse (Sacklöcher bei ±X, Kerben am Flansch zeigen die Stelle, 12 mm über der Rohrunterkante Ø 3,4 ins Rohr bohren). Kabeldurchlass hinter der Klemme (−Y), so groß wie die Hülse zulässt: Stecker gehen einzeln durch, Wasser läuft dort ab.
-- **Klemme** (`stl/gelaender_klemme.stl`): C-Bügel, 50 mm breit, 53 mm hoch, mit 4 × M3 × 10 von oben an die Platte geschraubt (Einschmelzmuttern in der Klemme). Oben eine 90°-Rille längs des Stabs, darunter ein Fenster, das zur +Y-Seite offen ist: Den Stab von der Seite einschieben, hochdrücken, festschrauben. Die Klemmkraft bleibt im Bügel, die Schrauben zur Platte tragen nur das Gewicht der Kerze.
+- **Klemme** (`stl/gelaender_klemme.stl`): C-Bügel, 50 mm breit, 53 mm hoch, mit 4 × M3 × 10 von oben an die Platte geschraubt (Einschmelzmuttern in der Klemme). Oben eine 90°-Rille längs des Stabs mit ebener Auflage daneben, darunter ein Fenster, das zur +Y-Seite offen ist: Den Stab von der Seite einschieben, hochdrücken, festschrauben. Die Klemmkraft bleibt im Bügel, die Schrauben zur Platte tragen nur das Gewicht der Kerze.
 - **Druckschraube** (`stl/gelaender_schraube.stl`): gedruckt, **Ø 16 mm**, Steigung 3, Griffknauf Ø 34. Die kegelige Nase (Ø 6 oben) passt bis in die Spitze der Rille, damit auch ein 3-mm-Draht gefasst wird. Der Knauf stößt an, bevor die Nase ohne Stab in der Rille klemmt.
 - **Drucken:** Platte mit der Unterseite aufs Bett. Klemme kopfüber (Anlagefläche zur Platte aufs Bett): Die Rille zeigt dann nach oben, das Gewinde steht senkrecht. **Nur unter der Brücke im Fenster sind Stützen nötig.** Schraube mit dem Knauf aufs Bett. Je 2 Sätze auf `3mf/gelaenderhalter.3mf` bzw. `3mf/gelaenderhalter_muffe.3mf`. Stützen im Slicer für die Klemme einschalten (das 3MF enthält bewusst kein Profil).
-- **Im CAD geprüft:** Stäbe Ø 3, 6, 10, 16 und 20 mm liegen ohne Überschneidung in der Rille, die Schraube erreicht jeden davon und greift dabei voll ins Gewinde der Brücke (in der passenden Drehlage keine Überschneidung). Ein 20-mm-Stab lässt sich bei herausgedrehter Schraube seitlich einschieben und hochdrücken. Platte und Klemme berühren sich nur an der Anlagefläche.
-- Hält über Reibung: Bei glatten Edelstahlstäben ein Stück Gummi oder Fahrradschlauch in die Rille legen. In der SCAD: `teil="gel_platte"`, `"gel_platte_muffe"`, `"gel_klemme"`, `"gel_schraube"`, Ansicht `"gel_baugruppe"` mit `gel_stab`. Parameter im Abschnitt „Geländerhalter“.
+- **Im CAD geprüft:** Flacheisen 40 × 10, 60 × 10, 30 × 4 und 50 × 20 lassen sich einschieben und werden von der Schraube erreicht. Stäbe Ø 3, 6, 10, 16 und 20 mm liegen ohne Überschneidung in der Rille, die Schraube erreicht jeden davon und greift dabei voll ins Gewinde der Brücke (in der passenden Drehlage keine Überschneidung). Ein 20-mm-Stab lässt sich bei herausgedrehter Schraube seitlich einschieben und hochdrücken. Platte und Klemme berühren sich nur an der Anlagefläche.
+- Hält über Reibung: Bei glatten Edelstahlstäben ein Stück Gummi oder Fahrradschlauch in die Rille legen. In der SCAD: `teil="gel_platte"`, `"gel_platte_muffe"`, `"gel_klemme"`, `"gel_schraube"`, Ansicht `"gel_baugruppe"` mit `gel_stab` (und `gel_flach` = Breite für ein Flacheisen). Parameter im Abschnitt „Geländerhalter“.
 
 ## Drucken (3MF für Anycubic Slicer Next, weißes PETG)
 

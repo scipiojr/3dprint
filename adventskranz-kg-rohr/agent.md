@@ -46,7 +46,7 @@ Nutzer hat entschieden, als Nächstes **Variante B** zu planen: serielle Verkabe
 
 ## Geländerhalter (06.12.2026)
 
-Bodenplatte + C-Klemme + gedruckte Druckschraube Ø 16 für Geländerstäbe Ø 3–20 mm (`gel_*` in adventskerze.scad). Klemme wird kopfüber gedruckt (Stützen nur im Fenster), weil eine nach unten offene V-Rille aufrecht nicht stützenfrei druckbar ist. Prüfung per trimesh (Stäbe 3–20 mm, Schraube über Drehlagen, Einfädeln) wie im README beschrieben. Schraubtaschen im Deckel-Stopfen (Variante 2) sitzen jetzt so tief wie möglich: 5,8 mm unter Rohroberkante, 1,2 mm Restwand zum Gewinde (`schraub_rest`).
+Bodenplatte + C-Klemme + gedruckte Druckschraube Ø 16 für runde Geländerstäbe Ø 3–20 mm und flach liegende Flacheisen bis ca. 20 mm Dicke, beliebig breit (Nutzer: flach, ca. 10 mm dick; ebene Auflage `gel_auflage` neben der Rille) (`gel_*` in adventskerze.scad). Nase der Schraube unter dem Kern-Ø des Gewindes, damit sie bei dicken Flacheisen nicht im Gewinde der Brücke anstößt. Klemme wird kopfüber gedruckt (Stützen nur im Fenster), weil eine nach unten offene V-Rille aufrecht nicht stützenfrei druckbar ist. Prüfung per trimesh (Stäbe 3–20 mm, Schraube über Drehlagen, Einfädeln) wie im README beschrieben. Schraubtaschen im Deckel-Stopfen (Variante 2) sitzen jetzt so tief wie möglich: 5,8 mm unter Rohroberkante, 1,2 mm Restwand zum Gewinde (`schraub_rest`).
 
 ## Stand (05.12.2026)
 

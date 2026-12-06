@@ -1,10 +1,10 @@
-# Anleitung Variante B: jede Kerze mit eigenem ESP32-C3, seriell am 12-V-Strang
+# Anleitung Variante 3: jede Kerze mit eigenem ESP32-C3, seriell am 12-V-Strang
 
 Stand 06.12.2026, **noch nicht nachgebaut**. Die Firmware ist auf dem PC übersetzt und getestet, aber noch nicht auf einem ESP32-C3 gelaufen (siehe „Was geprüft ist“). Werte, die nicht gemessen sind, stehen als „ca.“ oder „nachmessen“ da.
 
 Schaltplan: [`bilder/schaltplan_b.png`](bilder/schaltplan_b.png) (auch als SVG). Firmware: [`esphome/kerze_b.yaml`](esphome/kerze_b.yaml) mit [`esphome/kerze_b.h`](esphome/kerze_b.h). Mengen für einen ganzen Aufbau rechnet der Strangrechner aus: [`werkzeuge/strangrechner.html`](werkzeuge/strangrechner.html).
 
-![Schaltplan Variante B](bilder/schaltplan_b.png)
+![Schaltplan Variante 3](bilder/schaltplan_b.png)
 
 ## So funktioniert es
 
@@ -15,43 +15,7 @@ Schaltplan: [`bilder/schaltplan_b.png`](bilder/schaltplan_b.png) (auch als SVG).
 - **Gestaffelter Start:** Nach dem Einschalten wartet jede Kerze 0 bis 30 s, bevor sie das WLAN einschaltet. Die Wartezeit steht fest aus der ID, die Kerzen melden sich also immer in derselben, verteilten Reihenfolge an. So ziehen nicht alle gleichzeitig den hohen Anmeldestrom und der Strang bricht nicht ein (siehe Strangrechner).
 - **Ohne Leitkerze** (ausgefallen, noch nicht eingerichtet oder Kerze noch beim Starten) macht jede Kerze, was unter „Ohne Leitkerze“ eingestellt ist: an (Werkseinstellung) oder aus. Nach dem Einschalten leuchten die Kerzen also sofort und ruhig, bis die Leitkerze übernimmt.
 
-## Teileliste je Kerze
-
-| Anzahl | Teil | Wofür | Bemerkung |
-|---|---|---|---|
-| 1 | Flammen-COB 3 V mit Flacker-IC, 1800 K, „Upward“ | Flamme | AliExpress 1005010217684037, 1–2 Reserve kaufen |
-| 1 | ESP32-C3 Super Mini | Steuerung | ca. 22,5 × 18 mm, mit USB-C zum Flashen |
-| 1 | Step-down MP1584 (Mini-Modul) | 12 V → 5 V | vor dem Einlöten auf 5,0 V einstellen |
-| 1 | Schottky-Diode 1N5819 | Verpolschutz im Abzweig | Strich (Kathode) zum Wandler |
-| 1 | Elko 100 µF, ≥ 25 V | Puffer am Wandlereingang | |
-| 1 | Transistor 2N2222 (oder BC337) | schaltet die Flamme | Pinbelegung prüfen, PN2222A im TO-92 meist E–B–C |
-| 1 | Widerstand 1 kΩ | Basiswiderstand | |
-| 1 | Widerstand 10 kΩ | Basis → GND, Flamme aus beim Booten | |
-| 1 | Widerstand 100 Ω | Vorwiderstand Flamme an 5 V | am Muster nachmessen, Ziel 15–20 mA |
-| 1 | Lochrasterplatine 4×6 cm | liegt quer auf den Stützen der Box B | |
-| 2 | Buchsenleiste 1×8, 2,54 mm | ESP32-C3 steckbar | optional, sonst direkt einlöten |
-| 1 Paar | JST-XH 2-polig, Stecker + Buchse mit Kabel | Flamme ↔ Platine | die Box dreht sich beim Einschrauben |
-| 1 | DC-Verlängerung 5,5/2,1, kurz (ca. 30–50 cm), mind. 0,5 mm² | wird halbiert: Buchsenende = Eingang, Steckerende = Ausgang | |
-| 2 | Kabelbinder 2,5 mm | Zugentlastung in den Kaminen der Box | |
-| ca. 20 cm | Schaltlitze 0,25 mm² rot/schwarz | Abzweig zur Platine | |
-| | Schrumpfschlauch | Lötstelle Durchgang | |
-
-Mechanik je Kerze wie beim Sternaufbau (siehe [`anleitung_elektronik.md`](anleitung_elektronik.md)): 4 Einschmelzmuttern M3 + 4 Schrauben M3 × 8 Edelstahl, 4 Blechschrauben 2,2 × 6 für die Platine, Druckteile Deckel, Wachskappe, Wachsläufer und **Box B** (`stl/box_b.stl`).
-
-## Teileliste je Strang
-
-| Anzahl | Teil | Bemerkung |
-|---|---|---|
-| 1 | Netzteil 12 V, Stecker 5,5/2,1, Mitte + | Größe laut Strangrechner; für draußen IP67 oder geschützt aufstellen |
-| Kerzen − 1 | DC-Verlängerung 5,5/2,1 in der Länge des Kerzenabstands | Querschnitt laut Strangrechner (0,5 mm² reicht für ca. 20 Kerzen bei 1 m Abstand) |
-| 1 | DC-Verlängerung als Zuleitung | |
-| 1 | Schutzkappe für den Stecker am Ausgang der letzten Kerze | sonst liegt dort blankes +12 V im Nassen |
-
-Strom je Kerze ca. 110 mA bei 5 V (ESP32-C3 mit WLAN ohne Stromsparmodus ca. 90 mA, Flamme ca. 18 mA), also ca. 55 mA bei 12 V. Beim Anmelden am WLAN kurz bis ca. 350 mA bei 5 V. **Nach dem Bau der ersten Kerze nachmessen** und im Strangrechner eintragen.
-
-## Werkzeug
-
-Lötkolben, Multimeter, Abisolierzange, Seitenschneider, Heißluft oder Feuerzeug für Schrumpfschlauch, 12-V-Netzteil zum Testen, USB-C-Kabel, PC mit ESPHome.
+Teilebedarf je Kerze und je Strang sowie Werkzeug: siehe [`README.md`](README.md), Abschnitte „Material und Teilebedarf (gemeinsam)“ und „Variante 3“. Die Mengen für einen ganzen Aufbau rechnet [`werkzeuge/strangrechner.html`](werkzeuge/strangrechner.html) aus.
 
 ## Aufbau
 

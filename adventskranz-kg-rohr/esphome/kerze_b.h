@@ -1,4 +1,4 @@
-// Adventskranz Variante B – Logik der Kerzen-Firmware (wird von kerze_b.yaml eingebunden)
+// Adventskranz Variante 3 – Logik der Kerzen-Firmware (wird von kerze_b.yaml eingebunden)
 //
 // Jede Kerze hat einen eigenen ESP32-C3. Ihre ID sind die letzten 3 Bytes der MAC-Adresse,
 // als 6 Hex-Zeichen geschrieben (genau das Kürzel, das ESPHome an den Gerätenamen hängt:

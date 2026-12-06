@@ -1,4 +1,4 @@
-"""Übersetzt die Kerzen-Firmware (Variante B) für den PC (ESPHome-Plattform host) und lässt sie laufen.
+"""Übersetzt die Kerzen-Firmware (Variante 3) für den PC (ESPHome-Plattform host) und lässt sie laufen.
 
 So lassen sich alle Lambdas ohne ESP32-Toolchain prüfen. ESP-NOW, WLAN, Web-Server und OTA gibt es
 auf dem PC nicht; sie werden entfernt bzw. durch Log-Ausgaben ersetzt. Die Kerze startet als

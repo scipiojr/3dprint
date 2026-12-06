@@ -1,50 +1,8 @@
-# Anleitung: Elektronik aufbauen
+# Anleitung Variante 1: RJ45 Stern – Elektronik aufbauen
 
-Für 1 Master-Kerze und 3 Slave-Kerzen. Stand 05.12.2026, **noch nicht nachgebaut**. Werte, die nicht gemessen sind, stehen als „ca.“ oder „nachmessen“ da.
+Für 1 Master-Kerze und 3 Slave-Kerzen. Stand 06.12.2026, **noch nicht nachgebaut**. Werte, die nicht gemessen sind, stehen als „ca.“ oder „nachmessen“ da.
 
-## Teileliste
-
-### Elektronik
-
-| Anzahl | Teil | Wofür | Bemerkung |
-|---|---|---|---|
-| 4 (+1 Reserve) | Flammen-COB 3 V mit Flacker-IC, 1800 K, Variante „Upward“ | Flammen | AliExpress 1005010217684037 |
-| 1 | ESP32-WROOM-Devboard (30 oder 38 Pins) | Steuerung | kein WROVER, dort sind GPIO 16/17 belegt |
-| 1 | USB-C-PD-Trigger, Variante „Low-voltage“ | Stromeingang 5 V | AliExpress 1005011592024860, ab Werk 5 V |
-| 1 | USB-Netzteil 5 V, ab 1 A, mit USB-C-Kabel | Strom | Bedarf ca. 0,35 A |
-| 1 | RJ45-Buchse 1×4, abgewinkelt, 21 mm | Master: Abgänge zu den Slaves | AliExpress 1005008609600258 |
-| 3 | RJ45-Adapterplatine, vertikal | Slaves | AliExpress 1005011564894097 |
-| 3 | Patchkabel CAT5e/6, Länge nach Kranz | Master ↔ Slaves | für draußen: Outdoor-Kabel (PE-Mantel) |
-| 4 | Transistor 2N2222 (oder BC337) | Flammen schalten | Pinbelegung prüfen, siehe unten |
-| 4 | Widerstand 1 kΩ | Basiswiderstand | |
-| 4 | Widerstand 10 kΩ | Basis → GND, Kerzen aus beim Booten | |
-| 4 | Widerstand 100 Ω | Vorwiderstand je Flamme | am Muster nachmessen, Ziel 15–20 mA |
-| 1 | Elko 100 µF, ≥ 10 V | Puffer 5 V am Master | |
-| 1 | Lochrasterplatine 4×6 cm | Hauptplatine Master | Löcher 2 mm, Lochabstand 56 × 36 mm |
-| 1 | Lochrasterstreifen ca. 70 × 24 mm (aus 5×7 cm zuschneiden) | Platine für RJ45 1×4 | steht senkrecht in den Führungen |
-| 2 | Buchsenleiste 2,54 mm, Länge passend zum Devboard | ESP32 steckbar | |
-| 4 Paar | JST-XH 2-polig (Stecker + Buchse) mit Kabel | Flamme ↔ Box | die Box dreht sich beim Einschrauben |
-| ca. 2 m | Schaltlitze 0,14–0,25 mm², rot/schwarz/bunt | Verdrahtung | |
-
-### Mechanik und Hilfsmittel
-
-| Anzahl | Teil | Wofür |
-|---|---|---|
-| 16 | Gewinde-Einschmelzmutter M3 (ca. Ø 4,6 × 5,7 mm, Bohrung laut Hersteller meist Ø 4,0) | im Deckel-Stopfen, 4 pro Kerze |
-| 16 | Schraube M3 × 8, Edelstahl, Linsen- oder Flachkopf (alternativ ohne Einschmelzmutter: Blechschraube 3 × 10, dann `befestigung = "blech"`) | Deckel durchs Rohr |
-| 4 | Blechschraube 2,2 × 6 oder M2,5 × 6 | Hauptplatine auf die Stützen (Kernloch 2,2) |
-| 6 | Blechschraube 3 × 12 | Niederhalter in den Slave-Boxen (Kernloch 2,6) |
-| 2 | Schraube M3 × 12 (Stahl) | Stifte des Schlüssels, von der Sockelseite eingedreht |
-| 1 | Rundstab Holz Ø 16 mm, Länge nach Rohrlänge | Verlängerung für den Schlüssel |
-| 1 | Schraube M4 × 30 oder Holzschraube 4 × 30 | sichert den Rundstab im Schlüssel |
-| je Kerze 1 | Gewindestift M6 × 16 mit Innensechskant (ISO 4026) + Mutter M6 | nur mit Fußplatte: klemmt den Pfosten |
-| – | Epoxid-Gießharz (kein 5-Minuten-Kleber) | Flammentasche im Deckel vergießen |
-| – | Schutzlack, z. B. Plastik 70 | Platinen gegen Kondenswasser |
-| – | Heißkleber | PD-Trigger in der Tasche, Kabel fixieren |
-| – | Schrumpfschlauch | Lötstellen an den Flammen |
-| – | optional Silicagel-Beutel | Feuchte in der Box |
-
-**Werkzeug:** Lötkolben mit feiner Spitze (die Pads am PD-Trigger sind klein), Multimeter, Bohrer 3,4 mm, Lötkolben-Spitze für Einschmelzmuttern (oder alte Spitze), Seitenschneider, Abisolierzange.
+Teilebedarf und Werkzeug: siehe [`README.md`](README.md), Abschnitte „Material und Teilebedarf (gemeinsam)“ und „Variante 1“.
 
 ## Schaltplan
 

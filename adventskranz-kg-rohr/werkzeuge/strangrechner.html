@@ -38,7 +38,7 @@ h1,h2{font-family:Sora,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;m
 </style>
 <header class="band top"><div class="wrap">
   <h1 id="finding">Strang mit 4 Kerzen läuft sicher an 12 V</h1>
-  <p>Rechnet den Spannungsabfall entlang eines seriell verkabelten Strangs (Variante B: ESP32-C3 und MP1584 in jeder Kerze, Hohlstecker 5,5/2,1) und stellt die Bauteileliste zusammen.</p>
+  <p>Rechnet den Spannungsabfall entlang eines seriell verkabelten Strangs (Variante 3: ESP32-C3 und MP1584 in jeder Kerze, Hohlstecker 5,5/2,1) und stellt die Bauteileliste zusammen.</p>
   <div class="kpis" id="kpis"></div>
 </div></header>
 
@@ -211,7 +211,7 @@ function bom(p,psuA){
     ['Druckteile (weißes PETG)'],
     [N,'Deckel mit Stopfen',`${de(g(VOL.deckel),0)} g je Stück`],
     [N,'Wachskappe',`${de(g(VOL.wachs),0)} g je Stück`],
-    [N,'Box Variante B',`${de(g(VOL.box),0)} g je Stück`],
+    [N,'Box (Variante 3)',`${de(g(VOL.box),0)} g je Stück`],
     [N,'Satz Wachsläufer (6 Stück)',`${de(g(VOL.laeufer),0)} g je Satz`],
     ...(fuss?[[N,$('fp').selectedOptions[0].textContent.replace(/^/,'Fußplatte, '),`${de(g(p.fp),0)} g je Stück`]]:[]),
     [1,'Schlüssel',`${de(g(VOL.schluessel),0)} g`]

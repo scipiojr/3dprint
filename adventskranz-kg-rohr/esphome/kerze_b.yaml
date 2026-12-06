@@ -1,4 +1,4 @@
-# Adventskranz Variante B – eine Firmware für jede Kerze (ESP32-C3 Super Mini)
+# Adventskranz Variante 3 – eine Firmware für jede Kerze (ESP32-C3 Super Mini)
 #
 # Alle Kerzen bekommen dieselbe Firmware. ESPHome hängt die letzten 3 Bytes der MAC an den
 # Namen (kerze-a1b2c3); dieses Kürzel ist die ID der Kerze.

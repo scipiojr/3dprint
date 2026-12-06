@@ -1,4 +1,4 @@
-// Test der Kerzen-Logik von Variante B auf dem PC.
+// Test der Kerzen-Logik von Variante 3 auf dem PC.
 // Aufruf: g++ -std=c++17 -Wall -I esphome werkzeuge/teste_kerze_b.cpp -o /tmp/teste && /tmp/teste
 #include "kerze_b.h"
 #include <cassert>

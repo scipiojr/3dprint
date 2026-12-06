@@ -147,13 +147,19 @@ b_stuetz_h   = 5;      // Abstand Platine 4x6 cm über dem Boden
 
 /* [Deckel] */
 deckel_t     = 4;      // Dicke Deckelscheibe (liegt auf Rohrrand)
-// Flammen-Tasche (unten offen, wird mit Epoxid vergossen) – AN DER FLAMME NACHMESSEN!
-pcb_b        = 9;      // Breite Flammenplatine + Spiel
-pcb_d        = 4.5;    // Dicke inkl. IC + Spiel
+// Flammenplatine (gemessen 07.12.2026): 9 mm breit, höchstens 2 mm dick. Unter der LED ist sie 6,9 mm
+// lang ohne Bauteile, danach beginnt sofort der erste Chip. haut_t folgt weiter unten (nach spiegel_mitte).
+flpl_b       = 9;      // Breite der Flammenplatine
+flpl_d       = 2;      // Dicke (max.)
+led_h        = 6.9;    // Platine unter der LED ohne Bauteile
+led_ueber    = 0.3;    // LED-Unterkante über dem Wachsspiegel (beim Vergießen einstellen)
+verguss_vor  = 0.6;    // Der Verguss beginnt so viel über dem ersten Chip
+spiel_schlitz= 0.4;    // Spiel im Schlitz um die Platine (gesamt je Maß)
+flamme_b     = flpl_b + spiel_schlitz;      // Schlitz durch die Haut (Deckel; Wachskappe plus schlitz_spiel)
+flamme_d     = flpl_d + spiel_schlitz;
+pcb_b        = flpl_b + 1;                  // Gießtasche: Platine + Raum für Epoxid
+pcb_d        = flpl_d + 1.6;
 pcb_tiefe    = 12;     // Taschentiefe (Platinenhöhe + Raum für Verguss)
-flamme_b     = 7;      // Schlitz oben für den Flammenkörper
-flamme_d     = 3.2;
-haut_t       = 1.2;    // Material über der Platine (Anschlag)
 
 /* [Variante 2] */
 stopf_boss   = 9;      // Zone mit Schraubblöcken direkt unter der Deckelscheibe (min. ~8.5 mit Mutter)
@@ -168,6 +174,10 @@ spiegel_rand = 1.6;    // Wachsspiegel-Dicke am Rand bei den Abläufen (tiefste 
 spiegel_hub  = 1.4;    // so viel höher liegt der Spiegel am Rand zwischen den Abläufen (Gefälle zu den Abläufen)
 spiegel_mitte= 4.6;    // Wachsspiegel-Dicke an der Flamme (Gefälle nach außen)
 schlitz_spiel= 0.4;    // Schlitz für die Flamme = Deckelschlitz (flamme_b x flamme_d) + Spiel
+// Tiefe des ersten Chips unter der Deckeloberseite und Beginn der Gießtasche (Haut darüber)
+chip_tiefe   = led_h - (spiegel_mitte + 0.6) - led_ueber;
+haut_t       = chip_tiefe - verguss_vor;    // Material über der Gießtasche
+assert(haut_t >= 0.4, "Haut zu dünn: led_ueber vergrößern oder verguss_vor verkleinern");
 ablauf_winkel= 0;      // Lage der beiden Abläufe (0° und 180° + dieser Wert)
 ablauf_breite= 11;     // Breite des Abfalls im Rand (Grad, Gauß-Sigma)
 

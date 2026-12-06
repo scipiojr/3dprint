@@ -48,7 +48,7 @@ Die Patchkabel sind 1:1 belegt (Pin n ↔ Pin n). Deshalb ist es egal, ob T568A 
 
 1. An jede Flamme ein JST-Kabel (ca. 15 cm) löten, Lötstellen mit Schrumpfschlauch isolieren. **Plus/Minus markieren.**
 2. Die Flamme von unten durch den Schlitz im Deckel stecken, bis die Platine an der dünnen Haut anliegt.
-3. Deckel mit der Oberseite nach unten auf eine Unterlage mit Loch legen (die Flamme hängt durch). Die Tasche mit Epoxid füllen, bis die Platine und die Lötstellen bedeckt sind. 24 h aushärten lassen.
+3. Deckel mit der Oberseite nach unten auf eine Unterlage mit Loch legen (die Flamme hängt durch). Die LED-Unterkante auf ca. 0,3 mm über dem späteren Wachsspiegel einstellen (der 6,9 mm lange Streifen unter der LED liegt frei im Schlitz). Die Tasche mit Epoxid füllen, beginnend ca. 0,6 mm über dem ersten Chip, bis die Platine und die Lötstellen bedeckt sind. 24 h aushärten lassen.
 4. Wachskappe aufkleben, Schlitze dabei mit der Flamme ausrichten.
 
 ### 3. Hauptplatine Master (Lochraster 4×6 cm)

@@ -125,7 +125,7 @@ Die Fußplatte ist das universelle Unterteil. Sie hat unten in den vier Eckwinke
 - **Einschmelzmuttern** mit dem Lötkolben (ca. 220 °C) von außen in die Sacklöcher am Stopfen drücken, bündig mit der Oberfläche. Die Sacklöcher haben keine Verbindung nach innen, nicht durchbohren.
 - **Rohr:** vier Löcher Ø 3,4 mm bei 45/135/225/315°, **5,8 mm unter der Oberkante** (Umfang 283 mm, also alle 70,7 mm anzeichnen). Deckel so drehen, dass die Einschmelzmuttern hinter den Löchern liegen, dann verschrauben.
 - **Feuchte:** Platinen mit Schutzlack einsprühen (Steckkontakte, Buchsen, ESP-Antenne abkleben), optional Silicagel in die Box. Zwischen Flamme und Platine einen JST-Stecker vorsehen.
-- **Flammen vergießen:** Flamme von unten durch den Schlitz stecken, bis die Platine an der dünnen Haut anliegt, Deckel mit der Oberseite nach unten legen, Tasche mit Epoxid füllen (24 h aushärten), dann die Wachskappe aufkleben.
+- **Flammen vergießen:** Flamme von unten durch den Schlitz stecken, bis die LED-Unterkante etwa 0,3 mm über dem späteren Wachsspiegel (5,2 mm über der Deckeloberseite) steht. Die Platine ist unter der LED 6,9 mm lang ohne Bauteile, darunter sitzt sofort der erste Chip. Deckel mit der Oberseite nach unten legen und die Tasche mit Epoxid füllen, der Verguss beginnt ca. 0,6 mm über dem ersten Chip (24 h aushärten). Danach die Wachskappe aufkleben.
 
 ### Maße
 
@@ -363,7 +363,7 @@ Folgende Maße sind aus Produktfotos geschätzt und stehen in `adventskerze.scad
 
 - RJ45 1×4: Breite, Höhe der Steckseite, Tiefe; RJ45 vertikal: Buchsenkörper und Adapterplatine (Variante 1)
 - PD-Trigger: Dicke inklusive Buchse (Variante 1)
-- Flammenplatine: Breite, Dicke, Tiefe, Flammenbreite (alle Varianten)
+- Flammenplatine (gemessen: 9 mm breit, höchstens 2 mm dick, 6,9 mm Streifen unter der LED): Gesamtlänge bis zum Platinenende (`pcb_tiefe`)
 - Außen-Ø der Muffe `muffe_da` (Fußplatte Muffenseite)
 - Bohrung der Einschmelzmutter (`einsatz_d`), Strom der Flamme und Strom je Kerze (Variante 2)
 

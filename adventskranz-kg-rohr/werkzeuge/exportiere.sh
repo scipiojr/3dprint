@@ -26,8 +26,6 @@ stl fussplatte_pfosten_anschlag -D 'teil="fussplatte"' -D anschlag=true
 stl box_b              -D 'teil="box_b"'
 stl fussplatte_muffe    -D 'teil="fussplatte_muffe"'
 stl fussplatte_muffe_anschlag -D 'teil="fussplatte_muffe"' -D anschlag=true
-stl gelaender_platte        -D 'teil="gel_platte"'
-stl gelaender_platte_muffe  -D 'teil="gel_platte_muffe"'
 stl gelaender_klemme        -D 'teil="gel_klemme"'
 stl gelaender_schraube      -D 'teil="gel_schraube"'
 # Variante 1: Box steckt im Rohr, Deckel wird eingeschraubt
@@ -44,6 +42,7 @@ png wachskappe      -D 'teil="wachs"' --camera=0,0,0,55,0,25,220
 png wachslaeufer    -D 'teil="laeufer"' --camera=40,45,0,40,0,20,200
 png gelaender       -D 'teil="gel_baugruppe"' -D gel_stab=12 --camera=0,0,-25,80,0,140,330
 png gelaender_flach -D 'teil="gel_baugruppe"' -D gel_stab=10 -D gel_flach=40 --camera=0,0,-25,80,0,140,330
+png gelaender_unten -D 'teil="gel_baugruppe"' -D gel_stab=10 -D gel_flach=40 --camera=0,0,-25,235,0,320,360
 # Explosionszeichnung und Draufsicht (beschnitten mit Python/PIL)
 $XV $OS -o bilder/explosion.png --imgsize=1300,2000 --colorscheme=Tomorrow --projection=ortho -D 'ansicht="explosion"' --camera=40,0,-130,70,0,12,0 --viewall --autocenter explosion.scad >/dev/null 2>&1
 $XV $OS -o bilder/platzierung_master.png --imgsize=1800,900 --colorscheme=Tomorrow --projection=ortho -D 'ansicht="draufsicht"' --camera=52,0,0,0,0,0,240 explosion.scad >/dev/null 2>&1

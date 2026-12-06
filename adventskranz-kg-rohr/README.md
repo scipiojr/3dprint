@@ -44,7 +44,7 @@ Erzeugt mit `explosion.scad` (vereinfachte Platzhalter für die Bauteile, ungef�
 | `stl/schluessel.stl` | Schlüssel zum Ein- und Ausdrehen der Boxen (1×) | Stiftseite aufs Bett, ohne Stützen |
 | `stl/wachskappe.stl` | Wachsrand (4×, für Unikate `wachs_seed` ändern) | Unterseite aufs Bett |
 | `stl/wachslaeufer.stl` | 6 Wachsläufer auf einer Platte | flach |
-| `stl/gelaender_*.stl` | Geländerhalter: Bodenplatte (Rohrende/Muffe), Klemme, Druckschraube | siehe „Geländerhalter“ |
+| `stl/gelaender_*.stl` | Geländerhalter: Klemme und Druckschraube (unter die Fußplatte) | siehe „Geländerhalter“ |
 | `stl/variante1/` | Alternative: Box mit Innengewinde steckt im Rohr, Deckel mit Außengewinde | |
 | `adventskerze.scad` | Parametrisches Modell aller Teile | |
 | `anleitung_elektronik.md` | Teileliste und Bauanleitung Elektronik | |
@@ -92,20 +92,22 @@ Gleicher Aufbau wie oben, aber für Rohre, die unten mit der **Muffe** auf dem P
 - Dateien: `stl/fussplatte_muffe.stl` (flach), `stl/fussplatte_muffe_anschlag.stl`, je 4 Stück auf `3mf/fussplatten_muffe.3mf` bzw. `3mf/fussplatten_muffe_anschlag.3mf`. In der SCAD: `teil="fussplatte_muffe"`.
 - Pfosten, RJ45-Stecker mit 4 Kabeln und Inbuszugang im CAD geprüft.
 
-## Geländerhalter: Bodenplatte zum Festschrauben an einem Geländerstab
+## Geländerhalter: Klemme unter die Fußplatte schrauben
 
-| rund (Stab Ø 12) | flach (Flacheisen 40 × 10) |
-|---|---|
-| ![Geländerhalter rund](bilder/gelaender.png) | ![Geländerhalter flach](bilder/gelaender_flach.png) |
+| rund (Stab Ø 12) | flach (Flacheisen 40 × 10) | von unten: Kabelschacht |
+|---|---|---|
+| ![Geländerhalter rund](bilder/gelaender.png) | ![Geländerhalter flach](bilder/gelaender_flach.png) | ![Geländerhalter unten](bilder/gelaender_unten.png) |
 
-Für **runde** Geländerstäbe Ø 3 bis 20 mm und **flache**, flach liegende Flacheisen bis ca. 20 mm Dicke in beliebiger Breite (bei uns flach, ca. 10 mm dick). Runde Stäbe zieht die Schraube in die 90°-Rille. Ein Flacheisen liegt mit der Oberseite an der ebenen Auflage neben der Rille (12 mm breit) und an der Kante zur Wange an. Wo es breiter als die Klemme ist, ragt es zur offenen Seite hinaus. Drei Druckteile:
+Die **Fußplatte bleibt das universelle Unterteil** (Pfosten bzw. Muffe, mit oder ohne Anschlag). Sie hat jetzt unten in den vier Eckwinkeln Sacklöcher für **M3-Einschmelzmuttern** (bei ±28 / ±27 mm, ≥ 1 mm Wand, im CAD geprüft). Auf dem Zaunpfosten stören sie nicht. Für ein Geländer wird die **Klemme** mit 4 × M3 × 10 von unten über die Pfostenöffnung geschraubt.
 
-- **Bodenplatte** (`stl/gelaender_platte.stl`, Muffenseite `stl/gelaender_platte_muffe.stl`): Das Rohr steht auf der Platte, eine 25 mm hohe Hülse führt es. Gegen Abheben zwei M3-Einschmelzmuttern von außen in der Hülse (Sacklöcher bei ±X, Kerben am Flansch zeigen die Stelle, 12 mm über der Rohrunterkante Ø 3,4 ins Rohr bohren). Kabeldurchlass hinter der Klemme (−Y), so groß wie die Hülse zulässt: Stecker gehen einzeln durch, Wasser läuft dort ab.
-- **Klemme** (`stl/gelaender_klemme.stl`): C-Bügel, 50 mm breit, 53 mm hoch, mit 4 × M3 × 10 von oben an die Platte geschraubt (Einschmelzmuttern in der Klemme). Oben eine 90°-Rille längs des Stabs mit ebener Auflage daneben, darunter ein Fenster, das zur +Y-Seite offen ist: Den Stab von der Seite einschieben, hochdrücken, festschrauben. Die Klemmkraft bleibt im Bügel, die Schrauben zur Platte tragen nur das Gewicht der Kerze.
-- **Druckschraube** (`stl/gelaender_schraube.stl`): gedruckt, **Ø 16 mm**, Steigung 3, Griffknauf Ø 34. Die kegelige Nase (Ø 6 oben) passt bis in die Spitze der Rille, damit auch ein 3-mm-Draht gefasst wird. Der Knauf stößt an, bevor die Nase ohne Stab in der Rille klemmt.
-- **Drucken:** Platte mit der Unterseite aufs Bett. Klemme kopfüber (Anlagefläche zur Platte aufs Bett): Die Rille zeigt dann nach oben, das Gewinde steht senkrecht. **Nur unter der Brücke im Fenster sind Stützen nötig.** Schraube mit dem Knauf aufs Bett. Je 2 Sätze auf `3mf/gelaenderhalter.3mf` bzw. `3mf/gelaenderhalter_muffe.3mf`. Stützen im Slicer für die Klemme einschalten (das 3MF enthält bewusst kein Profil).
-- **Im CAD geprüft:** Flacheisen 40 × 10, 60 × 10, 30 × 4 und 50 × 20 lassen sich einschieben und werden von der Schraube erreicht. Stäbe Ø 3, 6, 10, 16 und 20 mm liegen ohne Überschneidung in der Rille, die Schraube erreicht jeden davon und greift dabei voll ins Gewinde der Brücke (in der passenden Drehlage keine Überschneidung). Ein 20-mm-Stab lässt sich bei herausgedrehter Schraube seitlich einschieben und hochdrücken. Platte und Klemme berühren sich nur an der Anlagefläche.
-- Hält über Reibung: Bei glatten Edelstahlstäben ein Stück Gummi oder Fahrradschlauch in die Rille legen. In der SCAD: `teil="gel_platte"`, `"gel_platte_muffe"`, `"gel_klemme"`, `"gel_schraube"`, Ansicht `"gel_baugruppe"` mit `gel_stab` (und `gel_flach` = Breite für ein Flacheisen). Parameter im Abschnitt „Geländerhalter“.
+- **Geländer:** runde Stäbe Ø 3–20 mm (90°-Rille) und flach liegende Flacheisen bis ca. 20 mm Dicke in beliebiger Breite (ebene Auflage neben der Rille; bei uns flach, ca. 10 mm). Der Stab läuft quer unter der Kerze, wird von der offenen Seite eingeschoben und mit der Druckschraube von unten angedrückt. Die Klemmkraft bleibt im Bügel.
+- **Kabel:** Schacht 40 × 16 mm senkrecht durch die Wange der Klemme, direkt unter der Pfostenöffnung, auf der vom Geländer abgewandten Seite. Stecker (RJ45, USB-C, Hohlstecker) gehen einzeln durch; Wasser läuft dort ab.
+- **Rohr sichern:** wie auf dem Pfosten mit dem M6-Gewindestift durchs Rohrloch in die Mutter der Fußplatte; ohne Pfosten wirkt er als Stift gegen Abheben.
+- **Druckschraube** (`stl/gelaender_schraube.stl`): gedruckt, **Ø 16 mm**, Steigung 3, Knauf Ø 34, kegelige Nase bis in die Rillenspitze (3-mm-Draht). Der Knauf stößt an, bevor die Nase ohne Stab klemmt.
+- **Drucken:** Klemme (`stl/gelaender_klemme.stl`) kopfüber mit dem Flansch aufs Bett: Rille oben, Gewinde und Kabelschacht senkrecht. **Nur unter der Brücke im Fenster sind Stützen nötig** (im Slicer einschalten, das 3MF enthält bewusst kein Profil). Schraube mit dem Knauf aufs Bett. 2 Sätze auf `3mf/gelaenderhalter.3mf`.
+- **Im CAD geprüft:** Klemme und Fußplatte (Pfosten und Muffe) berühren sich nur an der Anlagefläche. Flacheisen 40 × 10, 60 × 10 und 50 × 20 sowie Stäbe Ø 3, 10 und 20 mm lassen sich einschieben, liegen ohne Überschneidung an und werden von der Schraube erreicht, die dabei voll im Gewinde der Brücke sitzt. Ein Stecker 14 × 12 mm passt durch Pfostenöffnung und Schacht.
+- Hält über Reibung: Bei glattem Edelstahl ein Stück Gummi oder Fahrradschlauch zwischenlegen. In der SCAD: `teil="gel_klemme"`, `"gel_schraube"`, Ansicht `"gel_baugruppe"` mit `gel_stab` (Ø bzw. Dicke) und `gel_flach` (Breite Flacheisen). Ohne Einschmelzmutter-Löcher: `gel_vorbereitet = false`.
+- Teile je Halter: 4 Einschmelzmuttern M3 (in die Fußplatte), 4 Schrauben M3 × 10.
 
 ## Drucken (3MF für Anycubic Slicer Next, weißes PETG)
 
@@ -121,7 +123,7 @@ Im Ordner `3mf/` liegt **ein 3MF pro Druckplatte** für einen ganzen Kranz (1 Ma
 | `3mf/fussplatten_pfosten.3mf` | 4 Fußplatten für Zaunpfosten, flach ohne Anschlag (optional) |
 | `3mf/fussplatten_pfosten_anschlag.3mf` | 4 Fußplatten mit Höhenanschlag 40 mm (optional) |
 | `3mf/fussplatten_muffe.3mf`, `3mf/fussplatten_muffe_anschlag.3mf` | dasselbe für die Muffenseite (Muffe innen Ø 91,2) |
-| `3mf/gelaenderhalter.3mf`, `3mf/gelaenderhalter_muffe.3mf` | je 2 Geländerhalter (Bodenplatte, Klemme, Druckschraube); Klemme mit Stützen im Fenster |
+| `3mf/gelaenderhalter.3mf` | 2 Geländerhalter (Klemme + Druckschraube) zum Anschrauben unter die Fußplatte; Klemme mit Stützen im Fenster |
 | `3mf/kerze_slave.3mf` | **alle Teile für eine Slave-Kerze** auf einer Platte: Deckel, Wachskappe, Slave-Box, Fußplatte (flach), 6 Wachsläufer, Niederhalter |
 
 ![Druckplatten](bilder/druckplatten.png)

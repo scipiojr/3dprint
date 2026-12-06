@@ -46,7 +46,7 @@ Nutzer hat entschieden, als Nächstes **Variante B** zu planen: serielle Verkabe
 
 ## Geländerhalter (06.12.2026)
 
-Bodenplatte + C-Klemme + gedruckte Druckschraube Ø 16 für runde Geländerstäbe Ø 3–20 mm und flach liegende Flacheisen bis ca. 20 mm Dicke, beliebig breit (Nutzer: flach, ca. 10 mm dick; ebene Auflage `gel_auflage` neben der Rille) (`gel_*` in adventskerze.scad). Nase der Schraube unter dem Kern-Ø des Gewindes, damit sie bei dicken Flacheisen nicht im Gewinde der Brücke anstößt. Klemme wird kopfüber gedruckt (Stützen nur im Fenster), weil eine nach unten offene V-Rille aufrecht nicht stützenfrei druckbar ist. Prüfung per trimesh (Stäbe 3–20 mm, Schraube über Drehlagen, Einfädeln) wie im README beschrieben. Schraubtaschen im Deckel-Stopfen (Variante 2) sitzen jetzt so tief wie möglich: 5,8 mm unter Rohroberkante, 1,2 mm Restwand zum Gewinde (`schraub_rest`).
+Nutzerwunsch: Die Fußplatte bleibt das universelle Unterteil (Pfosten/Muffe); der Geländerhalter wird optional von unten über die Pfostenöffnung geschraubt (4 × M3, Einschmelzmuttern unten in den Eckwinkeln, `gel_vorbereitet`). Klemme = C-Bügel mit 90°-Rille (rund Ø 3–20) und ebener Auflage (Flacheisen flach, bis ca. 20 dick, beliebig breit; beim Nutzer flach, ca. 10 mm), Kabelschacht 40 × 16 in der Wange, Druckschraube Ø 16 gedruckt. Klemme kopfüber drucken (Stützen nur im Fenster), weil eine nach unten offene V-Rille aufrecht nicht stützenfrei druckbar ist. Die frühere eigene Bodenplatte (`gel_platte`) ist entfallen. Prüfung per trimesh wie im README. Schraubtaschen im Deckel-Stopfen (Variante 2) sitzen so tief wie möglich: 5,8 mm unter Rohroberkante, 1,2 mm Restwand zum Gewinde (`schraub_rest`).
 
 ## Stand (05.12.2026)
 

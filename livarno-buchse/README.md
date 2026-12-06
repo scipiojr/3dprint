@@ -29,12 +29,13 @@ Den passenden Steuerkasten (Netzteile, H-Brücken, ESP32, Leistungsmessung) samt
 |---|---|---|
 | Steckerfront außen | ø 12,5 | `kragen_id` = 13,0 |
 | Gewinde (Original-Netzteil) | Spitzen ø 17, Grund ca. ø 16, ca. 6 Gänge auf 8,2 mm | `gew_spitze_d` = 16,8, `gew_tiefe` = 0,65, `gew_steigung` = 1,5 (Annahme) |
+| Schaft zwischen Gehäuse und Gewinde | ca. 5 mm, Innenleben entsprechend tiefer | `schaft_h` = 5, `schaft_d` = 15,5 |
 | Pins | ø 2, außen 8 → Mitte-Mitte 6 | `pin_abstand` = 6 |
 | D-Kodierung | ø 11, gerade Kante bis Bogen 9 | `d_breite`, `d_hoehe`, `d_spiel` = 0,15 |
 | Lage der Pins | auf der Kreismittelachse, parallel zur geraden Kante | |
 | Pin-Überstand | **nicht gemessen** | `steg_h` = 7 (Annahme) |
 
-z = 0 ist die Anlagefläche des Flanschs an der Gehäusewand, +z die Steckseite.
+z = 0 ist die Anlagefläche des Flanschs an der Gehäusewand, +z die Steckseite. Wie beim Original sitzt zwischen Flansch und Gewinde ein glatter Schaft von 5 mm; die Bohrung für die Steckerfront geht durch Schaft und Gewinde, der D-Steg steht auf ihrem Boden. Das Innenleben liegt damit 5 mm tiefer als das Gewinde.
 
 ## Kontakte
 

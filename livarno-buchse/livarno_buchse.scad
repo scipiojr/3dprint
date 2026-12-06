@@ -2,7 +2,7 @@
 // Überwurfmutter auf M17-Außengewinde) zum Einbau in Gehäuse.
 //
 // Nachbau des Ausgangs der Original-Netzteile (Sanshan 31 V, Linked 5 V):
-// Gewindekragen M17 x 1,5 (Annahme, siehe README), innen hohl für die
+// glatter Schaft 5 mm, darüber Gewindekragen M17 x 1,5 (Annahme, siehe README), innen hohl für die
 // 12,5-mm-Front des Steckers, mittig ein D-Steg mit zwei Kontaktbohrungen.
 // Kontakte: 2-mm-Goldkontakt-Buchsen (RC-Modellbau) oder Messingrohr 3 x 0,5.
 //
@@ -19,6 +19,8 @@ gew_steigung = 1.5;     // Steigung; im Gewindetest 1,25 / 1,5 / 1,75
 gew_spitze_d = 16.8;    // Außendurchmesser Gewindespitzen (Original 17,0, 0,2 Spiel)
 gew_tiefe    = 0.65;    // Profiltiefe radial (Original-Kern ca. 16)
 kragen_h     = 9;       // Gewindelänge
+schaft_h     = 5;       // glatter Schaft zwischen Flansch und Gewinde (wie Original)
+schaft_d     = 15.5;    // ca. Gewindegrund, damit die Mutter bis zum Ende des Gewindes läuft
 kragen_id    = 13.0;    // innen: Steckerfront 12,5 + Spiel
 
 /* [Front: D-Kodierung und Kontakte] */
@@ -85,10 +87,16 @@ module d_form(b, hh, t) {
 }
 
 // ---------------------------------------------------------------- Teile
+// Schaft + Gewinde; die Bohrung für die Steckerfront geht durch beide, der
+// D-Steg steht auf dem Boden. Dadurch sitzt das Innere wie beim Original
+// um schaft_h tiefer als das Gewinde.
 module front() {
     difference() {
-        aussengewinde(gew_spitze_d, gew_tiefe, gew_steigung, kragen_h);
-        translate([0, 0, -0.01]) cylinder(d = kragen_id, h = kragen_h + 1);
+        union() {
+            cylinder(d = schaft_d, h = schaft_h + 0.01);
+            translate([0, 0, schaft_h]) aussengewinde(gew_spitze_d, gew_tiefe, gew_steigung, kragen_h);
+        }
+        translate([0, 0, -0.01]) cylinder(d = kragen_id, h = schaft_h + kragen_h + 1);
     }
     d_form(d_breite - 2 * d_spiel, d_hoehe - 2 * d_spiel, steg_h);
 }

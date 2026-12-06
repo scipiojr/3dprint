@@ -11,6 +11,7 @@ Arbeitsanweisung für KI-Agenten. Sprache mit dem Nutzer: **Deutsch**. Anwenderd
 
 ## Stand (06.12.2026)
 
+- 07.12.2026: Schaft 5 mm (ø 15,5) zwischen Flansch und Gewinde ergänzt, Bohrung und D-Steg entsprechend tiefer (Hinweis des Nutzers zum Original).
 - Gewinde als ein Polyeder (`aussengewinde()`), Profil 25 % Grund, Flanken, 12,5 % Spitze, 1 mm Fase am freien Ende. Die M20-Rückseite ist dasselbe Modul gespiegelt.
 - Annahmen, die der Nutzer noch bestätigen muss: Steigung M17 = 1,5 (Messung: ca. 6 Gänge auf 8,2 mm, Gewindetest liegt bei), Steg-Höhe 7 mm (Pin-Überstand ungemessen), Kontaktbohrung 3,05 für RC-Goldbuchsen (Außendurchmesser je nach Hersteller 2,5–3 mm).
 - Zugehöriges Elektronikprojekt: `scipiojr/weihnachtsbeleuchtung-steuerung` (Rechner, ESPHome). 31-V- und 5-V-Ketten haben denselben Stecker; 5-V-Buchsen sollen farblich unterschieden werden.

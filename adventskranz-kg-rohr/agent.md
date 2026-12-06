@@ -44,6 +44,10 @@ Arbeitsanweisung und Projektstand für KI-Agenten. Sprache mit dem Nutzer: **Deu
 
 Nutzer hat entschieden, als Nächstes **Variante B** zu planen: serielle Verkabelung, jede Kerze mit eigenem ESP32-C3, UUID = MAC, Leitkerze steuert kettenübergreifend (ESP-NOW), Reihenfolge und Leuchtmuster in der Weboberfläche, ca. 20 Kerzen pro Strang. RGB-Upgrade ist vertagt. Kabel: Hohlstecker 5,5/2,1 seriell mit Anschlusskabeln (Eingang Buchse, Ausgang Stecker, halbierte DC-Verlängerung), zentrale 12-V-Quelle. Erledigt: Box B (`teil="box_b"`), Strangrechner `werkzeuge/strangrechner.html` (auch als claude.ai-Artifact veröffentlicht), Firmware `esphome/kerze_b.yaml` + `kerze_b.h` (ESP-NOW, Paketformat im Header beschrieben), Schaltplan `bilder/schaltplan_b.png` (aus `werkzeuge/schaltplan.py`), Anleitung `anleitung_elektronik_b.md`. Tests: `g++ -std=c++17 -I esphome werkzeuge/teste_kerze_b.cpp && ./a.out`; `python3 werkzeuge/pruefe_firmware_host.py` (ESPHome-host-Build mit g++ ohne PlatformIO, weil die Arbeitsumgebung weder dl.espressif.com noch die PlatformIO-Registry erreicht). Offen: ESP32-C3-Build und Hardwaretest, Ströme messen. Der Sternaufbau bleibt als Variante im Repo.
 
+## Geländerhalter (06.12.2026)
+
+Bodenplatte + C-Klemme + gedruckte Druckschraube Ø 16 für Geländerstäbe Ø 3–20 mm (`gel_*` in adventskerze.scad). Klemme wird kopfüber gedruckt (Stützen nur im Fenster), weil eine nach unten offene V-Rille aufrecht nicht stützenfrei druckbar ist. Prüfung per trimesh (Stäbe 3–20 mm, Schraube über Drehlagen, Einfädeln) wie im README beschrieben. Schraubtaschen im Deckel-Stopfen (Variante 2) sitzen jetzt so tief wie möglich: 5,8 mm unter Rohroberkante, 1,2 mm Restwand zum Gewinde (`schraub_rest`).
+
 ## Stand (05.12.2026)
 
 - Alle Teile konstruiert und als STL exportiert. Nichts gedruckt, nichts gebaut.

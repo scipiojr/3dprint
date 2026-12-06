@@ -16,6 +16,7 @@ include <BOSL2/std.scad>
 include <BOSL2/threading.scad>
 
 teil = "baugruppe";      // per -D teil=... überschreibbar
+gel_stab = 10;         // nur Ansicht gel_baugruppe: Stab-Ø
 variante = 2;          // 1 oder 2 (siehe oben)
 
 /* [Rohr] */
@@ -118,6 +119,26 @@ mutter6_h    = 5.4;    // M6-Mutter 5 + Spiel
 muffe_di     = 91.2;   // Innen-Ø der Muffe (gemessen; ohne bzw. hinter dem Dichtring)
 muffe_da     = 99;     // Außen-Ø der Muffe = Flansch-Ø (GESCHÄTZT, bitte nachmessen)
 
+/* [Geländerhalter: Bodenplatte + Klemme + Druckschraube] */
+gel_stab_max = 20;     // dickster Geländerstab (rund, Ø 3 … 20 mm)
+gel_stab_min = 3;      // dünnster Geländerstab
+gel_breite   = 50;     // Breite der Klemme längs des Stabs
+gel_mund     = 14;     // halbe Öffnung der 90°-Rille (Rille ist 2 × gel_mund breit)
+gel_ueber    = 3;      // Material über der Rillenspitze
+gel_wange    = 10;     // Dicke der Wange (Rücken der Klemme)
+gel_bruecke  = 14;     // Dicke der Brücke = tragende Gewindelänge
+gel_luft     = 2;      // Luft beim Einfädeln des dicksten Stabs
+gel_schr_d   = 16;     // Druckschraube Ø (gedruckt)
+gel_schr_p   = 3;      // Steigung
+gel_slop     = 0.2;    // Spiel Innengewinde (BOSL2 $slop)
+gel_knauf_d  = 34;
+gel_knauf_h  = 12;
+gel_nase_l   = 10;     // kegelige Nase: passt in die Rille bis zum dünnsten Stab
+gel_nase_d   = 6;
+gel_platte_t = 5;      // Bodenplatte
+gel_huelse_h = 25;     // Hülse ins Rohr
+gel_sichern_z= 12;     // Sicherungsschrauben (M3-Einschmelzmutter) über der Platte
+
 /* [Variante B: Kerzen-Box mit Anschlusskabeln (seriell, 12 V)] */
 b_h          = 32;     // Höhe der Box B (inkl. 7 mm Gewindehals)
 b_kabel_d    = 5.5;    // Kabeldurchführung für die Anschlusskabel (DC-Kabel ca. 3,5–5 mm)
@@ -136,7 +157,7 @@ haut_t       = 1.2;    // Material über der Platine (Anschlag)
 
 /* [Variante 2] */
 stopf_boss   = 9;      // Zone mit Schraubblöcken direkt unter der Deckelscheibe (min. ~8.5 mit Mutter)
-// Lochmitte unter Rohroberkante bei Variante 2 = stopf_boss/2
+schraub_rest = 1.2;    // Restwand zwischen Schraubtasche und Gewindeanfang; die Taschen sitzen so tief wie damit möglich
 
 /* [Wachskappe] */
 wachs_seed   = 7;      // anderer Wert = andere Form, jede Kerze ein Unikat
@@ -158,10 +179,13 @@ eps = 0.01;
 
 box_da = rohr_di - spiel_rohr;
 box_di = box_da - 2*box_wand;
+// Variante 2: Schraubtaschen im Stopfen so tief wie möglich (Unterkante bleibt schraub_rest über dem Gewinde)
+schraub_ld = befestigung=="einsatz" ? einsatz_d : blech_d;
+schraub_unter_rand = max(schraub_ld/2 + 1, stopf_boss - schraub_rest - schraub_ld/2);  // Lochmitte unter Rohroberkante
 
 echo(str("Box-Außen-Ø: ", box_da, " mm"));
 echo(str("Bohrungen im Rohr: 4x Ø3.4 auf 45/135/225/315°, ",
-          variante==1 ? schraub_abst : stopf_boss/2, " mm unter Rohroberkante"));
+          variante==1 ? schraub_abst : schraub_unter_rand, " mm unter Rohroberkante"));
 
 // ---------------------------------------------------------------------
 //  BOX
@@ -360,7 +384,7 @@ module deckel2() {
     ri      = (gew_d-6)/2;                 // Innenradius Stopfen in der Schraubzone
     boss_d  = max(pcb_b, pcb_d) + 8;
     boss_h  = pcb_tiefe + haut_t - deckel_t;
-    zs      = deckel_t + stopf_boss/2;     // Höhe Schraubenachse
+    zs      = deckel_t + schraub_unter_rand;  // Höhe Schraubenachse (so tief wie das Gewinde zulässt)
     difference() {
         union() {
             cyl(h=deckel_t, d=rohr_da, anchor=BOT, chamfer1=0.6);
@@ -605,6 +629,100 @@ module fussplatte(hd=box_da, fd=rohr_da) {
              klemm_z - fl, " mm über der Rohrunterkante, Ø 7–8 mm"));
 }
 
+// ---------------------------------------------------------------------
+//  GELÄNDERHALTER
+//  Bodenplatte (Rohr steht darauf, Hülse führt es) + Klemme (C-Bügel mit 90°-Rille) + Druckschraube.
+//  Der Geländerstab läuft längs X. Er wird von +Y in das Fenster der Klemme geschoben,
+//  die Schraube drückt ihn von unten in die Rille. Die Klemmkraft bleibt im Bügel,
+//  die Platte ist nur mit 4 × M3 aufgeschraubt.
+//  Koordinaten Klemme (Einbaulage): z = 0 Oberseite (Anlage an der Platte), z < 0 nach unten.
+// ---------------------------------------------------------------------
+gel_mund_z   = -(gel_ueber + gel_mund);                     // Unterkante Rille
+gel_fenster_z= gel_mund_z - gel_stab_max - gel_luft;        // Oberseite Brücke
+gel_unten_z  = gel_fenster_z - gel_bruecke;                 // Unterseite Klemme
+gel_y0       = -gel_mund - gel_wange;                       // Rückseite Wange
+gel_loecher  = [for (x=[-1,1], y=[gel_y0 + gel_wange/2, 9]) [x*17, y]];
+function gel_stab_unten(d) = -gel_ueber - d/2*sqrt(2) - d/2;  // Unterkante eines Stabs in der Rille
+
+module gel_klemme_einbau() {
+    L = gel_breite;
+    difference() {
+        union() {
+            translate([-L/2, -gel_mund, gel_mund_z]) cube([L, 2*gel_mund, -gel_mund_z]);            // Rillenblock
+            translate([-L/2, gel_y0, gel_unten_z]) cube([L, gel_wange, -gel_unten_z]);               // Wange
+            translate([-L/2, gel_y0, gel_unten_z]) cube([L, gel_mund - gel_y0, gel_bruecke]);       // Brücke
+        }
+        // 90°-Rille längs X
+        rotate([90,0,90]) linear_extrude(L+2, center=true)
+            polygon([[0, -gel_ueber], [-gel_mund-5, gel_mund_z-5], [gel_mund+5, gel_mund_z-5]]);
+        // Innengewinde in der Brücke
+        translate([0, 0, gel_unten_z-1])
+            threaded_rod(d=gel_schr_d, l=gel_bruecke+2, pitch=gel_schr_p, internal=true,
+                         bevel=true, $slop=gel_slop, anchor=BOT, $fn=64);
+        // M3-Einschmelzmuttern von oben für die Platte
+        for (p=gel_loecher) translate([p[0], p[1], 1]) {
+            cyl(h=einsatz_t+1, d=einsatz_d, anchor=TOP, $fn=24);
+            cyl(h=1.5, d1=einsatz_d, d2=einsatz_d+1, anchor=TOP, $fn=24);
+        }
+    }
+}
+// Druck: kopfüber, Auflagefläche zur Platte aufs Bett. Stützen nur im Fenster unter der Brücke.
+module gel_klemme() { xrot(180) gel_klemme_einbau(); }
+
+// Druck: Knauf aufs Bett
+module gel_schraube() {
+    lt = (gel_stab_unten(gel_stab_min) - gel_nase_l) - gel_unten_z + 1.6;  // Gewindelänge: Knauf stößt knapp unter der Brücke an
+    cyl(h=gel_knauf_h, d=gel_knauf_d, anchor=BOT, chamfer=1, $fn=72);
+    up(gel_knauf_h-eps) threaded_rod(d=gel_schr_d, l=lt, pitch=gel_schr_p, bevel=false, anchor=BOT, $fn=64);
+    up(gel_knauf_h+lt-eps) cyl(h=gel_nase_l, d1=gel_schr_d-2, d2=gel_nase_d, anchor=BOT, chamfer2=0.5, $fn=48);
+}
+function gel_schraube_l() = gel_knauf_h + (gel_stab_unten(gel_stab_min) - gel_nase_l) - gel_unten_z + 1.6 + gel_nase_l;
+
+module gel_knauf_mulden() {
+    for (a=[0:30:330]) zrot(a) translate([gel_knauf_d/2+1.2, 0, -1]) cyl(h=gel_knauf_h+2, d=5, anchor=BOT, $fn=24);
+}
+
+// Druck: Unterseite aufs Bett, Hülse nach oben
+module gel_platte(hd=box_da, fd=rohr_da) {
+    t  = gel_platte_t;
+    ri = (hd-3.2)/2;
+    difference() {
+        union() {
+            cyl(h=t, d=fd, anchor=BOT, chamfer1=0.6);
+            up(t-eps) tube(h=gel_huelse_h, od=hd, id=hd-3.2, anchor=BOT, chamfer2=0.5);
+            // Blöcke innen für die Sicherungsschrauben durchs Rohr
+            for (a=[0,180]) zrot(a) translate([ri-6, -6, t-eps]) cube([7, 12, gel_sichern_z+6]);
+        }
+        // Kabeldurchlass hinter der Wange (-Y), so groß wie die Hülse zulässt
+        down(1) linear_extrude(t+2) intersection() {
+            circle(r=ri-0.5, $fn=96);
+            translate([-40, -60]) square([80, 60 + gel_y0 - 2]);
+        }
+        // Schrauben M3 zur Klemme
+        for (p=gel_loecher) translate([p[0], p[1], -1]) cyl(h=t+2, d=3.4, anchor=BOT, $fn=20);
+        // Sicherung: M3-Einschmelzmuttern von außen in die Hülse (Sacklöcher)
+        for (a=[0,180]) zrot(a) translate([hd/2+1, 0, t+gel_sichern_z]) {
+            yrot(-90) cyl(h=einsatz_t+1, d=einsatz_d, anchor=BOT, $fn=24);
+            yrot(-90) cyl(h=1.5, d1=einsatz_d+1, d2=einsatz_d, anchor=BOT, $fn=24);
+        }
+        // Kerben am Flansch: Bohrstellen im Rohr (±X) und Richtung des Stabs
+        for (a=[0,180]) zrot(a) translate([fd/2, 0, -1]) zrot(45) cuboid([3, 3, t+2], anchor=BOT);
+    }
+    echo(str("Geländerhalter: Löcher ins Rohr bei ±X (Kerben), ", gel_sichern_z,
+             " mm über der Rohrunterkante, Ø 3,4. Stäbe Ø ", gel_stab_min, "–", gel_stab_max,
+             " mm. Schraube ", gel_schraube_l(), " mm lang, Klemme ", -gel_unten_z, " mm hoch."));
+}
+
+module gel_baugruppe(stab=10) {
+    zs = gel_stab_unten(stab);
+    color("Peru") gel_platte();
+    color("LightGray") gel_klemme_einbau();
+    color("SteelBlue") translate([0, 0, zs - gel_schraube_l()]) gel_schraube_mit_mulden();
+    color("DimGray") translate([0, 0, -gel_ueber - stab/2*sqrt(2)]) yrot(90) cyl(h=160, d=stab, center=true, $fn=48);
+    color("SaddleBrown", 0.35) up(gel_platte_t) tube(h=120, od=rohr_da, id=rohr_di, anchor=BOT);
+}
+module gel_schraube_mit_mulden() { difference() { gel_schraube(); gel_knauf_mulden(); } }
+
 // Variante B: eine Box für jede Kerze. ESP32-C3, MP1584, Transistor auf Lochraster 4x6 (quer),
 // zwei Anschlusskabel (Eingang Buchse, Ausgang Stecker) durch Kamine im Boden mit Kabelbinder-Zugentlastung.
 module box_b() {
@@ -657,6 +775,11 @@ if (teil=="box_b")        box_b();
 if (teil=="schluessel")   schluessel();
 if (teil=="fussplatte")   fussplatte();
 if (teil=="fussplatte_muffe") fussplatte(hd=muffe_di-spiel_rohr, fd=muffe_da);
+if (teil=="gel_platte")       gel_platte();
+if (teil=="gel_platte_muffe") gel_platte(hd=muffe_di-spiel_rohr, fd=muffe_da);
+if (teil=="gel_klemme")       gel_klemme();
+if (teil=="gel_schraube")     gel_schraube_mit_mulden();
+if (teil=="gel_baugruppe")    gel_baugruppe(gel_stab);
 if (teil=="baugruppe" || teil=="schnitt") {
     difference() {
         union() {

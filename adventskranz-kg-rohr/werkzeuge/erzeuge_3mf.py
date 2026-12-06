@@ -115,6 +115,7 @@ def main():
     einzelkerzen(wachs[0][1], wachs[1][1])
     fussplatten()
     boxen_b()
+    gelaenderhalter()
     schreibe_3mf(os.path.join(AUS, "platte_2_wachskappen.3mf"), "Adventskranz – 4 Wachskappen",
                  [(n, platziere(m, x, y)) for (n, m), (x, y) in zip(wachs, raster(4, 100))])
 
@@ -177,6 +178,20 @@ def boxen_b():
     bb = lade(os.path.join(STL, "box_b.stl"))
     schreibe_3mf(os.path.join(AUS, "boxen_b.3mf"), "Adventskranz Variante B – 4 Kerzen-Boxen",
                  [(f"Box B Kerze {i+1}", platziere(bb, x, y)) for i, (x, y) in enumerate(raster(4, 98))])
+
+
+def gelaenderhalter():
+    kl = lade(os.path.join(STL, "gelaender_klemme.stl"))
+    sr = lade(os.path.join(STL, "gelaender_schraube.stl"))
+    for datei, titel in (("gelaender_platte", "Rohrende"), ("gelaender_platte_muffe", "Muffenseite")):
+        pl = lade(os.path.join(STL, datei + ".stl"))
+        teile = []
+        for i, y in enumerate((70, 180)):
+            teile += [(f"Bodenplatte {i+1}", platziere(pl, 65, y)),
+                      (f"Klemme {i+1} (Stützen im Fenster)", platziere(kl, 160, y - 15)),
+                      (f"Druckschraube {i+1}", platziere(sr, 215, y + 30))]
+        schreibe_3mf(os.path.join(AUS, datei.replace("gelaender_platte", "gelaenderhalter") + ".3mf"),
+                     f"Adventskranz – 2 Geländerhalter, {titel}", teile)
 
 
 if __name__ == "__main__":

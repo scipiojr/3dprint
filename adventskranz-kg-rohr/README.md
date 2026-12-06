@@ -44,6 +44,7 @@ Erzeugt mit `explosion.scad` (vereinfachte Platzhalter für die Bauteile, ungef�
 | `stl/schluessel.stl` | Schlüssel zum Ein- und Ausdrehen der Boxen (1×) | Stiftseite aufs Bett, ohne Stützen |
 | `stl/wachskappe.stl` | Wachsrand (4×, für Unikate `wachs_seed` ändern) | Unterseite aufs Bett |
 | `stl/wachslaeufer.stl` | 6 Wachsläufer auf einer Platte | flach |
+| `stl/gelaender_*.stl` | Geländerhalter: Bodenplatte (Rohrende/Muffe), Klemme, Druckschraube | siehe „Geländerhalter“ |
 | `stl/variante1/` | Alternative: Box mit Innengewinde steckt im Rohr, Deckel mit Außengewinde | |
 | `adventskerze.scad` | Parametrisches Modell aller Teile | |
 | `anleitung_elektronik.md` | Teileliste und Bauanleitung Elektronik | |
@@ -91,6 +92,19 @@ Gleicher Aufbau wie oben, aber für Rohre, die unten mit der **Muffe** auf dem P
 - Dateien: `stl/fussplatte_muffe.stl` (flach), `stl/fussplatte_muffe_anschlag.stl`, je 4 Stück auf `3mf/fussplatten_muffe.3mf` bzw. `3mf/fussplatten_muffe_anschlag.3mf`. In der SCAD: `teil="fussplatte_muffe"`.
 - Pfosten, RJ45-Stecker mit 4 Kabeln und Inbuszugang im CAD geprüft.
 
+## Geländerhalter: Bodenplatte zum Festschrauben an einem Geländerstab
+
+![Geländerhalter](bilder/gelaender.png)
+
+Für runde Geländerstäbe **Ø 3 bis 20 mm** (z. B. Handlauf-Unterzug, Querstab, Drahtseil). Drei Druckteile:
+
+- **Bodenplatte** (`stl/gelaender_platte.stl`, Muffenseite `stl/gelaender_platte_muffe.stl`): Das Rohr steht auf der Platte, eine 25 mm hohe Hülse führt es. Gegen Abheben zwei M3-Einschmelzmuttern von außen in der Hülse (Sacklöcher bei ±X, Kerben am Flansch zeigen die Stelle, 12 mm über der Rohrunterkante Ø 3,4 ins Rohr bohren). Kabeldurchlass hinter der Klemme (−Y), so groß wie die Hülse zulässt: Stecker gehen einzeln durch, Wasser läuft dort ab.
+- **Klemme** (`stl/gelaender_klemme.stl`): C-Bügel, 50 mm breit, 53 mm hoch, mit 4 × M3 × 10 von oben an die Platte geschraubt (Einschmelzmuttern in der Klemme). Oben eine 90°-Rille längs des Stabs, darunter ein Fenster, das zur +Y-Seite offen ist: Den Stab von der Seite einschieben, hochdrücken, festschrauben. Die Klemmkraft bleibt im Bügel, die Schrauben zur Platte tragen nur das Gewicht der Kerze.
+- **Druckschraube** (`stl/gelaender_schraube.stl`): gedruckt, **Ø 16 mm**, Steigung 3, Griffknauf Ø 34. Die kegelige Nase (Ø 6 oben) passt bis in die Spitze der Rille, damit auch ein 3-mm-Draht gefasst wird. Der Knauf stößt an, bevor die Nase ohne Stab in der Rille klemmt.
+- **Drucken:** Platte mit der Unterseite aufs Bett. Klemme kopfüber (Anlagefläche zur Platte aufs Bett): Die Rille zeigt dann nach oben, das Gewinde steht senkrecht. **Nur unter der Brücke im Fenster sind Stützen nötig.** Schraube mit dem Knauf aufs Bett. Je 2 Sätze auf `3mf/gelaenderhalter.3mf` bzw. `3mf/gelaenderhalter_muffe.3mf`. Stützen im Slicer für die Klemme einschalten (das 3MF enthält bewusst kein Profil).
+- **Im CAD geprüft:** Stäbe Ø 3, 6, 10, 16 und 20 mm liegen ohne Überschneidung in der Rille, die Schraube erreicht jeden davon und greift dabei voll ins Gewinde der Brücke (in der passenden Drehlage keine Überschneidung). Ein 20-mm-Stab lässt sich bei herausgedrehter Schraube seitlich einschieben und hochdrücken. Platte und Klemme berühren sich nur an der Anlagefläche.
+- Hält über Reibung: Bei glatten Edelstahlstäben ein Stück Gummi oder Fahrradschlauch in die Rille legen. In der SCAD: `teil="gel_platte"`, `"gel_platte_muffe"`, `"gel_klemme"`, `"gel_schraube"`, Ansicht `"gel_baugruppe"` mit `gel_stab`. Parameter im Abschnitt „Geländerhalter“.
+
 ## Drucken (3MF für Anycubic Slicer Next, weißes PETG)
 
 Im Ordner `3mf/` liegt **ein 3MF pro Druckplatte** für einen ganzen Kranz (1 Master + 3 Slaves). Die Teile sind gedreht und für das 250 × 250-mm-Bett des **Anycubic Kobra S1** platziert:
@@ -105,6 +119,7 @@ Im Ordner `3mf/` liegt **ein 3MF pro Druckplatte** für einen ganzen Kranz (1 Ma
 | `3mf/fussplatten_pfosten.3mf` | 4 Fußplatten für Zaunpfosten, flach ohne Anschlag (optional) |
 | `3mf/fussplatten_pfosten_anschlag.3mf` | 4 Fußplatten mit Höhenanschlag 40 mm (optional) |
 | `3mf/fussplatten_muffe.3mf`, `3mf/fussplatten_muffe_anschlag.3mf` | dasselbe für die Muffenseite (Muffe innen Ø 91,2) |
+| `3mf/gelaenderhalter.3mf`, `3mf/gelaenderhalter_muffe.3mf` | je 2 Geländerhalter (Bodenplatte, Klemme, Druckschraube); Klemme mit Stützen im Fenster |
 | `3mf/kerze_slave.3mf` | **alle Teile für eine Slave-Kerze** auf einer Platte: Deckel, Wachskappe, Slave-Box, Fußplatte (flach), 6 Wachsläufer, Niederhalter |
 
 ![Druckplatten](bilder/druckplatten.png)
@@ -146,7 +161,7 @@ Entschieden am 06.12.2026, RGB-Upgrade vertagt. Jede Kerze ist gleich aufgebaut:
 | Gewinde | Ø 80, Steigung 3, 8 mm lang | `gew_d`, `gew_p`, `gew_l`, `gew_slop` (0,2 = 0,8 mm Durchmesser-Spiel) |
 | Deckelscheibe | Ø 90, 4 mm | `deckel_t` |
 | Stopfen | 17 mm (9 Schraubzone + 8 Gewinde) | `stopf_boss` |
-| Schraubenlöcher im Rohr | 4× Ø 3,4 bei 45/135/225/315°, **4,5 mm unter Rohroberkante** (nah am Rand, vorsichtig bohren) | |
+| Schraubenlöcher im Rohr | 4× Ø 3,4 bei 45/135/225/315°, **5,8 mm unter Rohroberkante**. Die Taschen im Stopfen sitzen so tief, wie das Gewinde zulässt: zwischen Taschenunterkante und Gewindeanfang bleiben 1,2 mm Wand (im CAD geprüft). | `schraub_rest` |
 | Schrauben (Variante 2) | **Sacklöcher von außen, ohne Verbindung nach innen**, damit kein Wasser am Gewinde entlang zur Elektronik kriecht. Standard: M3-Einschmelzmutter (Bohrung Ø 4,0 × 6,7 tief) + M3 × 8 Edelstahl. Alternativ 3er-Blechschraube direkt (Ø 2,6 × 9). | `befestigung`, `einsatz_d`, `einsatz_t` |
 | Kondenswasser-Abläufe | Ø 2 (0 = keine) | `ablauf_d` |
 

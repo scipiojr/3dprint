@@ -104,7 +104,8 @@ anschlag     = false;  // optionaler Höhenanschlag (Nasen oben an den Eckwinkel
 anschlag_tiefe = 40;   // mit Anschlag: so tief geht der Pfosten ins Rohr
 fuss_h_flach = 30;     // ohne Anschlag: Höhe der flachen Fußplatte (Führung + Klemmschraube)
 fuss_h       = anschlag ? anschlag_tiefe + 10.4 : fuss_h_flach;   // Höhe Rahmen/Hülse
-fuss_boden   = false;  // false = nur Flanschring (Rohr unten offen, Hülse trägt); true = geschlossener Boden mit Abflusslöchern
+fuss_boden   = false;  // false = unten offen, Raum zwischen Pfosten und Hülse massiv gefüllt; true = geschlossener Boden mit Abflusslöchern
+kabel_kanal  = 48;     // ohne Boden: Breite des freien Kabelkanals neben dem Pfosten (+Y-Seite)
 kabel_b      = 47;     // nur mit Boden: Kabelaussparung neben dem Pfosten (+Y-Seite): Breite
 kabel_t      = 16.5;   // ... Tiefe ab Pfostenfläche (RJ45-Stecker 16 x 15 + 3 LAN + 1 USB)
 fuss_wand    = 3;      // Wandstärke der Eckwinkel
@@ -573,6 +574,13 @@ module fussplatte() {
                         }
                     }
                     if (klemm) translate([-26, wy0, 0]) cube([52, wy1-wy0, ktop]);
+                    // ohne Boden: Raum zwischen Pfosten und Hülse komplett füllen (maximal steif),
+                    // frei bleiben Pfosten und Kabelkanal (+Y, |x| < kabel_kanal/2)
+                    if (!fuss_boden) difference() {
+                        translate([-rohr_da/2, -rohr_da/2, 0]) cube([rohr_da, rohr_da, fuss_h]);
+                        translate([-px, -py, -1]) cube([2*px, 2*py, fuss_h+2]);
+                        translate([-kabel_kanal/2, py-eps, -1]) cube([kabel_kanal, rohr_da, fuss_h+2]);
+                    }
                 }
             }
         }

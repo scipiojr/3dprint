@@ -38,6 +38,7 @@ Arbeitsanweisung und Projektstand für KI-Agenten. Sprache mit dem Nutzer: **Deu
 - Material: weißes PETG. Drucker: Anycubic Kobra S1 mit ACE, Anycubic Slicer Next, Bett 250 × 250.
 - Strom: USB-C-PD-Trigger 5 V. Verbindungen: RJ45 (Master 1×4 abgewinkelt, Slave vertikal auf Adapterplatine).
 - Steuerung: ESP32-WROOM-Devboard mit ESPHome, Home Assistant.
+- RJ45: nur Pins 1 (+5 V), 2 (SW), 3 (DATA), 6 (GND) belegen, Pins 4/5/7/8 frei lassen, damit normale 100-Mbit- (4 Adern) und Gigabit-Patchkabel funktionieren.
 
 ## Stand (05.12.2026)
 

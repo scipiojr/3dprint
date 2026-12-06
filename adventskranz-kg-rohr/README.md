@@ -128,7 +128,7 @@ Schritt-für-Schritt-Anleitung mit vollständiger Teileliste: [`anleitung_elektr
 - **Strom:** USB-C-PD-Trigger (AliExpress 1005011592024860, Variante „Low-voltage“). Laut Nutzer ab Werk 5 V, bis 5 A. Vor dem ersten Anschließen mit dem Multimeter nachmessen. Bedarf ca. 0,35 A (ESP32 mit WLAN bis 0,25 A, Flammen 4 × 20 mA). Ein 1–2-A-USB-Netzteil reicht.
 - **Verbindungen:** RJ45 und Patchkabel (Outdoor-Netzwerkkabel). Master: RJ45 1×4 abgewinkelt (AliExpress 1005008609600258), Slaves: RJ45-Adapterplatine vertikal (AliExpress 1005011564894097).
 
-**RJ45-Belegung (Vorschlag):**
+**RJ45-Belegung:** nur die Pins 1, 2, 3 und 6. Das sind genau die Adern, die auch 4-adrige 100-Mbit-Kabel haben. Damit funktionieren **normale Patchkabel für 100 Mbit (4 Adern) und Gigabit (8 Adern)**, egal ob nach T568A oder T568B, solange sie 1:1 belegt sind (das sind alle gekauften Patchkabel).
 
 | Pin | Signal |
 |---|---|
@@ -136,10 +136,11 @@ Schritt-für-Schritt-Anleitung mit vollständiger Teileliste: [`anleitung_elektr
 | 2 | SW (geschalteter Minuspol der Flamme) |
 | 3 | DATA (für ein späteres RGB-Upgrade) |
 | 6 | GND |
-| 4, 5 | +5 V zusätzlich |
-| 7, 8 | GND zusätzlich |
+| 4, 5, 7, 8 | **nicht anschließen**, auch nicht brücken |
 
-**Achtung:** An diesen Buchsen liegen 5 V Gleichspannung. Buchsen und Kabel markieren, damit niemand Netzwerkgeräte ansteckt.
+Die Pins 4/5/7/8 bleiben bewusst frei. Bei 20 mA pro Flamme bringen zusätzliche Adern nichts, und bei einem falsch gecrimpten oder gekreuzten Kabel könnte eine Brücke dort +5 V auf GND legen. Spannungsabfall: bei 10 m dünnem Patchkabel (auch CCA) nur einige Hundertstel Volt. **Keine Crossover-Kabel** verwenden. Sie tauschen 1↔3 und 2↔6, dann bleibt die Flamme dunkel; nach einem RGB-Upgrade lägen +5 V an DATA.
+
+**Achtung:** An diesen Buchsen liegen 5 V Gleichspannung. Buchsen und Kabel markieren, damit niemand Netzwerkgeräte ansteckt. Niemals an einen PoE-Switch oder -Injektor anschließen: PoE legt bis zu 57 V auf die Adern.
 
 **Schaltung pro Kerze:**
 

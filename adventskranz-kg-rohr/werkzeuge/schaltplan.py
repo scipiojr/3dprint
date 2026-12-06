@@ -76,7 +76,7 @@ with schemdraw.Drawing(show=False) as d:
     hdr = elm.Header(rows=8, pinsleft=[str(n) for n in range(1, 9)]).anchor("pin1").at((0.4, yr))
     d += hdr
     belegung = {1: "+5V", 2: "SW (Kollektor Q2/Q3/Q4)", 3: "DATA – frei (später RGB)",
-                4: "+5V", 5: "+5V", 6: "GND", 7: "GND", 8: "GND"}
+                4: "nicht anschließen", 5: "nicht anschließen", 6: "GND", 7: "nicht anschließen", 8: "nicht anschließen"}
     for n in range(1, 9):
         d += elm.Line().right(0.8).at(hdr.absanchors[f"pin{n}"])
         d += elm.Label().label(belegung[n], loc="right", halign="left")
@@ -94,10 +94,10 @@ with schemdraw.Drawing(show=False) as d:
     d += elm.Line().at((xr, ybot)).to((p2[0] + 0.8, ybot))
     d += elm.Line().at((p2[0] + 0.8, ybot)).to((p2[0] + 0.8, p2[1]))
     d += elm.Line().at((p2[0] + 0.8, p2[1])).to(p2)
-    d += elm.Label().at((xs + 2.0, yr - 5.0)).label("Pin 3–8 frei (6/7/8 = GND, für später)", halign="left", fontsize=10)
+    d += elm.Label().at((xs + 2.0, yr - 5.0)).label("Pin 3/6 frei (DATA/GND, später), 4/5/7/8 nicht anschließen", halign="left", fontsize=10)
 
     d += elm.Label().at((0, yr - 6.0)).label(
-        "Patchkabel 1:1 (Pin n ↔ Pin n).  Vorwiderstand 100 Ω am Muster nachmessen, Ziel 15–20 mA.  "
+        "Patchkabel 1:1, 100 Mbit (4 Adern) oder Gigabit: nur Pin 1/2/3/6 genutzt.  Vorwiderstand 100 Ω am Muster nachmessen, Ziel 15–20 mA.  "
         "GPIO 0/2/5/12/15 nicht verwenden.", halign="left", fontsize=10)
 
     d.save(os.path.join(ordner, "schaltplan.svg"))

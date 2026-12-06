@@ -68,14 +68,14 @@ Als Vektorgrafik: [`bilder/schaltplan.svg`](bilder/schaltplan.svg). Erzeugt mit 
                                                                   │
  Kanal 1 (GPIO16): eigene Flamme:  +5V ─100Ω─ JST(+) Flamme JST(−) ─ SW1
  Kanal 2–4 (GPIO17/18/19): RJ45-Port 1–3, Pin 2 = SW2…SW4
- jeder RJ45-Port: Pin 1, 4, 5 = +5V   Pin 6, 7, 8 = GND   Pin 3 = frei (DATA, später RGB)
+ jeder RJ45-Port: Pin 1 = +5V   Pin 6 = GND   Pin 3 = frei (DATA, später RGB)   Pin 4/5/7/8 nicht anschließen
 
                  Slave-Box (RJ45-Adapterplatine)
    Pin 1 (+5V) ─100Ω─ JST(+) ── Flamme ── JST(−) ── Pin 2 (SW)
-   Pin 3–8 frei (Pin 6/7/8 = GND, für später)
+   Pin 3 und 6 frei (DATA/GND, für später), Pin 4/5/7/8 nicht anschließen
 ```
 
-Die Patchkabel sind 1:1 belegt (Pin n ↔ Pin n). Deshalb ist es egal, ob T568A oder T568B, solange Master und Slaves dieselbe Pinnummerierung nutzen.
+Die Patchkabel sind 1:1 belegt (Pin n ↔ Pin n). Deshalb ist es egal, ob T568A oder T568B, und ob es ein 4-adriges 100-Mbit- oder ein 8-adriges Gigabit-Kabel ist: Genutzt werden nur die Pins 1, 2, 3 und 6. Keine Crossover-Kabel, nie an PoE anschließen.
 
 ## Bauschritte
 
@@ -107,7 +107,7 @@ Die Platine liegt in der Box **quer**: 40 mm in X, 60 mm in Y (Lochabstand 36 ×
 ### 4. RJ45-Platine Master
 
 1. Die RJ45-1×4-Buchse auf den Lochrasterstreifen (ca. 70 × 24 mm) löten. Die Steckseite muss mit der Unterkante des Streifens bündig sein oder knapp darüber, damit sie im Boden bündig sitzt.
-2. Pro Port Pin 1, 4, 5 an +5 V brücken und Pin 6, 7, 8 an GND. Pin 2 jedes Ports bekommt ein eigenes Kabel (SW2/SW3/SW4). Port 4 bleibt als Reserve unbeschaltet oder wird mitverdrahtet.
+2. Pro Port Pin 1 an +5 V und Pin 6 an GND. Pin 2 jedes Ports bekommt ein eigenes Kabel (SW2/SW3/SW4). Pin 3 bleibt frei (DATA, später RGB). **Pin 4, 5, 7, 8 nicht anschließen und nicht brücken.** So funktionieren 4-adrige 100-Mbit- und 8-adrige Gigabit-Patchkabel gleichermaßen. Port 4 bleibt als Reserve unbeschaltet oder wird mitverdrahtet.
 3. Die Schirmlaschen der Buchse an GND oder frei lassen.
 
 ### 5. Slave-Platinen (3×)

@@ -1,5 +1,5 @@
 """Zeichnet die Schaltpläne der Kerzen-Elektronik:
-bilder/schaltplan.svg/.png (Sternaufbau) und bilder/schaltplan_b.svg/.png (Variante 3, je Kerze).
+bilder/schaltplan.svg/.png (Sternaufbau) und bilder/schaltplan_b.svg/.png (Variante 2, je Kerze).
 
 Braucht Python mit schemdraw und matplotlib (pip install schemdraw matplotlib).
 Aufruf: python3 werkzeuge/schaltplan.py
@@ -105,9 +105,9 @@ with schemdraw.Drawing(show=False) as d:
     d.save(os.path.join(ordner, "schaltplan.png"), dpi=150)
 print("gespeichert:", os.path.join(ordner, "schaltplan.svg/.png"))
 
-# ======================================================================= Variante 3 (je Kerze)
+# ======================================================================= Variante 2 (je Kerze)
 with schemdraw.Drawing(show=False) as d:
-    d += elm.Label().at((0, 9.6)).label("Variante 3: Elektronik jeder Kerze (ESP32-C3, Strang 12 V)", halign="left", fontsize=13)
+    d += elm.Label().at((0, 9.6)).label("Variante 2: Elektronik jeder Kerze (ESP32-C3, Strang 12 V)", halign="left", fontsize=13)
     # Durchgang Eingang -> Ausgang (oben +12 V, unten GND)
     yp, yg = 8.0, 2.0
     d += elm.Dot(open=True).at((0, yp)).label("Eingang +12 V\n(Buchse 5,5/2,1)", loc="left", halign="right")

@@ -28,7 +28,7 @@ Für Agenten und zum Nachvollziehen. Die Beschreibung für den Bau steht in [`RE
 - Klemmung mit M6-Gewindestift und eingelassener Mutter, von außen durchs Rohr bedienbar.
 - Zusätzliche Ausführung für die Muffenseite (Muffe innen Ø 91,2).
 
-### Variante 3 und Geländerhalter (06.12.2026)
+### Variante 2 und Geländerhalter (06.12.2026)
 
 - Serielle Verkabelung, jede Kerze mit eigenem ESP32-C3, ID = MAC. Eine Leitkerze steuert kettenübergreifend per ESP-NOW, Reihenfolge und Muster im Web-Interface, ca. 20 Kerzen je Strang.
 - RGB-Upgrade vertagt (vereinfacht das Design).
@@ -47,7 +47,7 @@ Für Agenten und zum Nachvollziehen. Die Beschreibung für den Bau steht in [`RE
 - **Prüfungen am Modell (trimesh):**
   - Fußplatte und Muffe: Pfosten, RJ45-Stecker mit 4 Kabeln und Inbuszugang frei.
   - Geländerhalter: Stäbe Ø 3, 6, 10, 16, 20 und Flacheisen 40 × 10, 60 × 10, 30 × 4, 50 × 20 liegen ohne Überschneidung an, die Schraube erreicht jeden davon und greift in jeder passenden Drehlage ins Gewinde; ein 20-mm-Stab lässt sich seitlich einschieben; Stecker 14 × 12 geht durch Pfostenöffnung und Schacht; Einschmelzmutter-Löcher haben ≥ 1 mm Wand.
-  - Box der Variante 3: Kabel, Platine und 10 mm Bauraum darüber frei.
+  - Box der Variante 2: Kabel, Platine und 10 mm Bauraum darüber frei.
 
 ## 3MF ohne Slicer-Profil
 
@@ -59,9 +59,9 @@ Die 3MFs sind einfache 3MF-Dateien mit Geometrie, Lage auf dem 250 × 250-Bett u
 - **PD-Trigger:** Das Modul ist ein USB-C-PD-Trigger, laut Nutzer ab Werk auf 5 V bei bis zu 5 A.
 - **Flamme:** Max. 20 mA bei 3 V, 1800 K, Flacker-IC eingebaut, wird nur geschaltet. Dimmen per PWM stört den Flacker-IC. Bei ca. 60 mW je Flamme ist ein Helligkeitstest abends draußen noch offen.
 - **Low-Side-Schaltung:** GPIO → 1 kΩ → Basis, 10 kΩ Basis → GND (Kerzen bleiben beim Booten aus). Der PN2222A im TO-92 hat meist E–B–C, BC337/BC547 umgekehrt.
-- **Wandler Variante 3:** MP1584 von 12 V auf 5 V. Die Minimodule stehen ab Werk oft auf 12 V oder mehr und zerstören den ESP, deshalb vor dem Einlöten ohne Last einstellen. Eingang bis 28 V, bei 24 V Elko ≥ 35 V.
+- **Wandler Variante 2:** MP1584 von 12 V auf 5 V. Die Minimodule stehen ab Werk oft auf 12 V oder mehr und zerstören den ESP, deshalb vor dem Einlöten ohne Last einstellen. Eingang bis 28 V, bei 24 V Elko ≥ 35 V.
 
-## Variante 3: Rechnung und Firmware-Entwurf
+## Variante 2: Rechnung und Firmware-Entwurf
 
 - **Strangrechner:** Rechnet mit konstanten Leistungen, Kupfer 0,0175 Ω·mm²/m und einer gedämpften Fixpunkt-Iteration, die den Zusammenbruch der Spannung erkennt (Schätzwerte: 110 mA im Mittel und 350 mA Spitze je Kerze bei 5 V, Wandlerwirkungsgrad 85 %, Mindesteingang 6,5 V). Netzteilvorschlag: Strom im Mittel × 1,3 plus der Spitzenstrom für bis zu drei gleichzeitig sendende Kerzen. Auch als claude.ai-Artifact veröffentlicht (Stand vor der Umbenennung der Varianten).
 - **Erkenntnis:** Im Mittel reichen 12 V für ca. 20 Kerzen (letzte Kerze ca. 10,3 V bei 5 m Zuleitung, 1 m Abstand, 0,5 mm²). Verbinden sich alle Kerzen gleichzeitig mit dem WLAN, bricht ein so langer Strang ein. Deshalb startet die Firmware das WLAN gestaffelt (0–30 s, aus der ID abgeleitet). Mehr Reserve geben 24 V oder ein dickerer Querschnitt. Für vier Kerzen reicht ein 12-V-Netzteil mit 1 A (Rechnung: ca. 0,22 A im Mittel, ca. 0,65 A mit Spitzen).
@@ -70,19 +70,10 @@ Die 3MFs sind einfache 3MF-Dateien mit Geometrie, Lage auf dem 250 × 250-Bett u
 - **Ohne Leitkerze:** Nach 10 s ohne STATUS-Paket oder wenn die Kerze in keinem Strang steht, gilt „Ohne Leitkerze“ (Werkseinstellung: an).
 - **Prüfstand:** `werkzeuge/teste_kerze_b.cpp` testet die Logik (IDs lesen, Advents-Formel, alle Muster, 130 Kerzen in 3 Paketen, Empfang, Zuordnung, zweite Leitkerze, Ausfall, Verteilung der Startverzögerung). `werkzeuge/pruefe_firmware_host.py` übersetzt die ganze Firmware mit der ESPHome-Plattform `host` und g++ ohne PlatformIO; ESP-NOW, WLAN, Web-Server und OTA fehlen dort. Das Übersetzen für den ESP32-C3 scheiterte in der Arbeitsumgebung, weil `dl.espressif.com` und die PlatformIO-Registry nicht erreichbar waren. Beim ersten `esphome run` können in den ESP-NOW-Teilen noch Übersetzungsfehler auftreten.
 
-## Variante 2: RJ45 Reihe (offen)
-
-Der Nutzer hat die Variante benannt, es gibt aber noch keinen Entwurf. Fragen, die vor einem Entwurf zu klären sind:
-
-- Soll jede Kerze eigene Elektronik bekommen (wie Variante 3, nur mit Netzwerkkabel statt Hohlstecker) oder bleibt ein zentraler ESP32 und die Kerzen werden nur in Reihe verkabelt?
-- Bei zentralem ESP32 stehen auf den Kabeln nur zwei Signaladern zur Verfügung (Pins 1/2/3/6 wegen der 100-Mbit-Kompatibilität: +5 V, GND und zwei weitere). Jede Kerze einzeln zu schalten braucht dann eine Adressierung (Schieberegister, kleiner Mikrocontroller oder Datenprotokoll in jeder Kerze).
-- Zwei RJ45-Buchsen je Kerze (Eingang/Ausgang) bräuchten eine neue Box.
-
 ## Offene Punkte
 
 - Nachmessen (alle Maße aus Produktfotos geschätzt, in `adventskerze.scad`): RJ45 1×4 (`rj4_b` = 64, `rj4_h` = 13,5, `rj4_t` = 21), RJ45 vertikal (`rjv_b`/`rjv_l`/`rjv_h` = 16,2 × 16,4 × 14, Adapterplatine `rjv_pcb_b`/`rjv_pcb_l` = 30 × 26), PD-Trigger (`usbc_pl_d` = 4,4; Länge × Breite ca. 13,5 × 10), Flammenplatine (`pcb_b`, `pcb_d`, `pcb_tiefe`, `flamme_b`, `flamme_d`), Muffen-Außen-Ø (`muffe_da` = 99), Einschmelzmutter-Bohrung.
 - Probedruck des Gewinderings, Test der Boxausschnitte.
 - Helligkeit der Flamme abends draußen.
 - Befestigung an Stabmattenzaun (Doppeldraht 6/5/6 bzw. 8/6/8) ist offen.
-- Variante 3: Build für den ESP32-C3, Hardwaretest, Strom der Kerze nachmessen.
-- Variante 2: Entwurf (siehe oben).
+- Variante 2: Build für den ESP32-C3, Hardwaretest, Strom der Kerze nachmessen.

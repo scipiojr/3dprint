@@ -1,10 +1,10 @@
-# Anleitung Variante 3: jede Kerze mit eigenem ESP32-C3, seriell am 12-V-Strang
+# Anleitung Variante 2: jede Kerze mit eigenem ESP32-C3, seriell am 12-V-Strang
 
 Stand 06.12.2026, **noch nicht nachgebaut**. Die Firmware ist auf dem PC übersetzt und getestet, aber noch nicht auf einem ESP32-C3 gelaufen (siehe „Was geprüft ist“). Werte, die nicht gemessen sind, stehen als „ca.“ oder „nachmessen“ da.
 
 Schaltplan: [`bilder/schaltplan_b.png`](bilder/schaltplan_b.png) (auch als SVG). Firmware: [`esphome/kerze_b.yaml`](esphome/kerze_b.yaml) mit [`esphome/kerze_b.h`](esphome/kerze_b.h). Mengen für einen ganzen Aufbau rechnet der Strangrechner aus: [`werkzeuge/strangrechner.html`](werkzeuge/strangrechner.html).
 
-![Schaltplan Variante 3](bilder/schaltplan_b.png)
+![Schaltplan Variante 2](bilder/schaltplan_b.png)
 
 ## So funktioniert es
 
@@ -15,7 +15,7 @@ Schaltplan: [`bilder/schaltplan_b.png`](bilder/schaltplan_b.png) (auch als SVG).
 - **Gestaffelter Start:** Nach dem Einschalten wartet jede Kerze 0 bis 30 s, bevor sie das WLAN einschaltet. Die Wartezeit steht fest aus der ID, die Kerzen melden sich also immer in derselben, verteilten Reihenfolge an. So ziehen nicht alle gleichzeitig den hohen Anmeldestrom und der Strang bricht nicht ein (siehe Strangrechner).
 - **Ohne Leitkerze** (ausgefallen, noch nicht eingerichtet oder Kerze noch beim Starten) macht jede Kerze, was unter „Ohne Leitkerze“ eingestellt ist: an (Werkseinstellung) oder aus. Nach dem Einschalten leuchten die Kerzen also sofort und ruhig, bis die Leitkerze übernimmt.
 
-Teilebedarf je Kerze und je Strang sowie Werkzeug: siehe [`README.md`](README.md), Abschnitte „Material und Teilebedarf (gemeinsam)“ und „Variante 3“. Die Mengen für einen ganzen Aufbau rechnet [`werkzeuge/strangrechner.html`](werkzeuge/strangrechner.html) aus.
+Teilebedarf je Kerze und je Strang sowie Werkzeug: siehe [`README.md`](README.md), Abschnitte „Material und Teilebedarf (gemeinsam)“ und „Variante 2“. Die Mengen für einen ganzen Aufbau rechnet [`werkzeuge/strangrechner.html`](werkzeuge/strangrechner.html) aus.
 
 ## Aufbau
 

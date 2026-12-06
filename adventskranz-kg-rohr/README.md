@@ -8,24 +8,23 @@ Kerzen aus KG-Rohr DN 90 für einen großen Adventskranz im Freien. Jede Kerze h
 
 ## Übersicht
 
-Alle Kerzen haben dasselbe Außenteil (Deckel, Wachskappe, Wachsläufer, Box mit Gewinde, Fußplatte). Die drei Varianten unterscheiden sich in Box und Elektronik:
+Alle Kerzen haben dasselbe Außenteil (Deckel, Wachskappe, Wachsläufer, Box mit Gewinde, Fußplatte). Die zwei Varianten unterscheiden sich in Box und Elektronik:
 
-| | Variante 1: RJ45 Stern | Variante 2: RJ45 Reihe | Variante 3: ein ESP32 je Kerze |
-|---|---|---|---|
-| Idee | Ein ESP32 in der Master-Kerze, drei Slaves hängen sternförmig am Master | Kerzen per RJ45 hintereinander | Jede Kerze hat ihren eigenen ESP32-C3, alle hängen in Reihe an 12 V |
-| Kerzen | 4 (1 Master + 3 Slaves) | – | bis ca. 20 je Strang, mehrere Stränge |
-| Verbindung | Netzwerk-Patchkabel (5 V, Pins 1/2/3/6) | – | Hohlstecker-Kabel 5,5/2,1 (12 V) |
-| Steuerung | Master-ESP32, Advents-Automatik auf dem ESP | – | Funk (ESP-NOW), eine Leitkerze, Muster und Reihenfolge im Web-Interface |
-| Strom | USB-C-PD-Trigger 5 V | – | zentrales Netzteil 12 V |
-| Status | konstruiert | **noch nicht entworfen** | konstruiert, Firmware am PC getestet |
+| | Variante 1: RJ45 Stern | Variante 2: ein ESP32 je Kerze |
+|---|---|---|
+| Idee | Ein ESP32 in der Master-Kerze, drei Slaves hängen sternförmig am Master | Jede Kerze hat ihren eigenen ESP32-C3, alle hängen in Reihe an 12 V |
+| Kerzen | 4 (1 Master + 3 Slaves) | bis ca. 20 je Strang, mehrere Stränge |
+| Verbindung | Netzwerk-Patchkabel (5 V, Pins 1/2/3/6) | Hohlstecker-Kabel 5,5/2,1 (12 V) |
+| Steuerung | Master-ESP32, Advents-Automatik auf dem ESP | Funk (ESP-NOW), eine Leitkerze, Muster und Reihenfolge im Web-Interface |
+| Strom | USB-C-PD-Trigger 5 V | zentrales Netzteil 12 V |
+| Status | konstruiert | konstruiert, Firmware am PC getestet |
 
 Inhalt dieses Dokuments:
 
 1. [Gemeinsam](#gemeinsam): Kerzenaufbau, gemeinsame Druckteile (Deckel, Wachs, Schlüssel, Fußplatte, Geländerhalter), gemeinsames Material, Maße, Drucken
 2. [Variante 1: RJ45 Stern](#variante-1-rj45-stern)
-3. [Variante 2: RJ45 Reihe](#variante-2-rj45-reihe)
-4. [Variante 3: ein ESP32 je Kerze](#variante-3-ein-esp32-je-kerze)
-5. [Dateien und Werkzeuge](#dateien-und-werkzeuge)
+3. [Variante 2: ein ESP32 je Kerze](#variante-2-ein-esp32-je-kerze)
+4. [Dateien und Werkzeuge](#dateien-und-werkzeuge)
 
 Hintergründe, Entscheidungen und Arbeitsanweisungen für Agenten: [`hintergrund.md`](hintergrund.md) und [`agent.md`](agent.md).
 
@@ -48,7 +47,7 @@ Hintergründe, Entscheidungen und Arbeitsanweisungen für Agenten: [`hintergrund
 ### Druckteile (gemeinsam)
 
 | Datei | Teil | Stück | Druck |
-|---|---|---|---|
+|---|---|---|
 | `stl/deckel_stopfen.stl` | Deckel mit Stopfen und Innengewinde | 1 je Kerze | Oberseite aufs Bett, ohne Stützen |
 | `stl/wachskappe.stl` | Wachsrand (für Unikate `wachs_seed` ändern) | 1 je Kerze | Unterseite aufs Bett |
 | `stl/wachslaeufer.stl` | 6 Wachsläufer auf einer Platte | 1 Satz je Kerze | flach |
@@ -169,7 +168,7 @@ Eine **Master-Kerze** mit ESP32-WROOM-Devboard und vier RJ45-Ports, **drei Slave
 ### Druckteile (zusätzlich zu „Gemeinsam“)
 
 | Datei | Teil | Stück | Druck |
-|---|---|---|---|
+|---|---|---|
 | `stl/box_master.stl` | Master-Box 60 mm | 1 | Boden aufs Bett, ohne Stützen |
 | `stl/box_slave.stl` | Slave-Box 30 mm | 3 | Boden aufs Bett, ohne Stützen |
 | `stl/niederhalter_slave.stl` | Niederhalter für die Slave-Buchse | 3 | flach |
@@ -197,7 +196,7 @@ Druckplatten (3MF, weißes PETG):
 Teilebedarf für 1 Master + 3 Slaves (zusätzlich zu „Material und Teilebedarf (gemeinsam)“, JST-Paare dort je Kerze):
 
 | Anzahl | Teil | Wofür | Bemerkung |
-|---|---|---|---|
+|---|---|---|
 | 1 | ESP32-WROOM-Devboard (30 oder 38 Pins) | Steuerung | kein WROVER, dort sind GPIO 16/17 belegt |
 | 1 | USB-C-PD-Trigger, Variante „Low-voltage“ (AliExpress 1005011592024860) | Stromeingang | ab Werk 5 V, bis 5 A; vor dem Anschließen nachmessen |
 | 1 | USB-Netzteil 5 V, ab 1 A, mit USB-C-Kabel | Strom | Bedarf ca. 0,35 A |
@@ -270,24 +269,18 @@ GPIOs: 16, 17, 18, 19 (Kerze 1–4). Nicht verwenden: 0, 2, 5, 12, 15 (Strapping
 
 ---
 
-## Variante 2: RJ45 Reihe
-
-**Noch nicht entworfen.** Vorgesehen ist, die Kerzen per RJ45-Patchkabel hintereinander statt sternförmig anzuschließen. Es gibt dazu noch keine Druckteile, keine Elektronik und keine Firmware. Offene Fragen sind in [`hintergrund.md`](hintergrund.md) unter „Variante 2“ notiert.
-
----
-
-## Variante 3: ein ESP32 je Kerze
+## Variante 2: ein ESP32 je Kerze
 
 Jede Kerze enthält einen eigenen **ESP32-C3 Super Mini**, einen Step-down-Wandler (12 V → 5 V), eine Schottky-Diode als Verpolschutz und einen 2N2222 für die Flamme. Die Kerzen hängen **in Reihe** an einem zentralen 12-V-Netzteil (Hohlstecker 5,5/2,1): jede Kerze reicht die Spannung an die nächste weiter. Die Steuerung läuft per Funk (ESP-NOW). Eine **Leitkerze** gibt Reihenfolge und Leuchtmuster für alle Stränge vor, eingestellt im Web-Interface. Gedacht für bis ca. 20 Kerzen je Strang und mehrere Stränge.
 
 ### Druckteile (zusätzlich zu „Gemeinsam“)
 
 | Datei | Teil | Stück | Druck |
-|---|---|---|---|
+|---|---|---|
 | `stl/box_b.stl` | Kerzen-Box 32 mm | 1 je Kerze | Boden aufs Bett, ohne Stützen |
 | `3mf/boxen_b.3mf` | 4 Boxen auf einer Platte | | |
 
-![Box der Variante 3](bilder/box_b.png)
+![Box der Variante 2](bilder/box_b.png)
 
 Die Box ist 32 mm hoch (inkl. 7 mm Gewindehals) und schraubt wie bei Variante 1 in den Deckel-Stopfen. Im Boden sitzen zwei Kamine für die Anschlusskabel (Ø 5,5) mit einem Fenster für einen Kabelbinder als Zugentlastung. Die Platine 4×6 cm liegt quer auf 5-mm-Stützen. Schlüssellöcher und Kondenswasser-Abläufe wie bei Variante 1. Wachsläufer und Schlüssel stammen aus den gemeinsamen Teilen (Niederhalter entfallen).
 
@@ -296,7 +289,7 @@ Die Box ist 32 mm hoch (inkl. 7 mm Gewindehals) und schraubt wie bei Variante 1 
 Teilebedarf **je Kerze** (zusätzlich zu „Material und Teilebedarf (gemeinsam)“):
 
 | Anzahl | Teil | Wofür | Bemerkung |
-|---|---|---|---|
+|---|---|---|
 | 1 | ESP32-C3 Super Mini | Steuerung | ca. 22,5 × 18 mm, USB-C zum Flashen |
 | 1 | Step-down MP1584 (Mini-Modul) | 12 V → 5 V | vor dem Einlöten auf 5,0 V einstellen |
 | 1 | Schottky-Diode 1N5819 | Verpolschutz im Abzweig | Strich (Kathode) zum Wandler |
@@ -325,7 +318,7 @@ Teilebedarf **je Strang:**
 
 #### Schaltplan
 
-![Schaltplan Variante 3](bilder/schaltplan_b.png)
+![Schaltplan Variante 2](bilder/schaltplan_b.png)
 
 Vektorgrafik: [`bilder/schaltplan_b.svg`](bilder/schaltplan_b.svg). Durchgang Eingang → Ausgang direkt verlöten (trägt den Strom des ganzen Strangs), nur ein dünner Abzweig geht über D1 und C1 zum MP1584. GPIO4 des ESP32-C3 schaltet über R1 den Transistor Q1. Nicht verwenden: GPIO2, GPIO8, GPIO9 (Strapping).
 
@@ -341,7 +334,7 @@ Eine Firmware für alle Kerzen, ESPHome ab 2025.8.
 - **Wichtig:** Alle Kerzen müssen am selben WLAN-Access-Point bzw. Kanal hängen, sonst hören sie die Leitkerze nicht.
 - Geprüft: Logik per PC-Test, `esphome config` gültig, als PC-Version übersetzt und gelaufen. **Noch nicht für den ESP32-C3 übersetzt und nicht auf Hardware getestet.**
 
-**Bauanleitung** (Wandler einstellen, Kabel, Platine, Flashen, Einrichten, Fehlersuche): [`anleitung_variante3_esp32_je_kerze.md`](anleitung_variante3_esp32_je_kerze.md).
+**Bauanleitung** (Wandler einstellen, Kabel, Platine, Flashen, Einrichten, Fehlersuche): [`anleitung_variante2_esp32_je_kerze.md`](anleitung_variante2_esp32_je_kerze.md).
 
 ---
 
@@ -354,15 +347,15 @@ Eine Firmware für alle Kerzen, ESPHome ab 2025.8.
 | `stl/`, `3mf/`, `bilder/` | Exportierte Druckteile, Druckplatten und Bilder |
 | `stl/variante1/` | Nicht empfohlene Gewindeausführung: Box mit Innengewinde steckt im Rohr, Deckel mit Außengewinde |
 | `esphome/adventskranz.yaml` | Firmware Variante 1 |
-| `esphome/kerze_b.yaml`, `esphome/kerze_b.h` | Firmware Variante 3 |
-| `anleitung_variante1_stern.md`, `anleitung_variante3_esp32_je_kerze.md` | Bauanleitungen der Elektronik |
+| `esphome/kerze_b.yaml`, `esphome/kerze_b.h` | Firmware Variante 2 |
+| `anleitung_variante1_stern.md`, `anleitung_variante2_esp32_je_kerze.md` | Bauanleitungen der Elektronik |
 | `werkzeuge/exportiere.sh` | Erzeugt alle STLs und Bilder neu |
 | `werkzeuge/erzeuge_3mf.py` | Erzeugt die 3MF-Druckplatten |
 | `werkzeuge/schaltplan.py` | Zeichnet die Schaltpläne (`bilder/schaltplan*.svg/.png`, schemdraw) |
-| `werkzeuge/strangrechner.html` | Variante 3: Spannungsabfall, Netzteil, Bauteilliste |
+| `werkzeuge/strangrechner.html` | Variante 2: Spannungsabfall, Netzteil, Bauteilliste |
 | `werkzeuge/pruefe_gewinde.py` | Kollisionsprüfung Gewinde Deckel/Box |
 | `werkzeuge/pruefe_advent.py` | Prüft die Advents-Formel der Firmware (Variante 1) |
-| `werkzeuge/teste_kerze_b.cpp`, `werkzeuge/pruefe_firmware_host.py` | PC-Test der Logik und PC-Build der Firmware (Variante 3) |
+| `werkzeuge/teste_kerze_b.cpp`, `werkzeuge/pruefe_firmware_host.py` | PC-Test der Logik und PC-Build der Firmware (Variante 2) |
 
 ## Vor dem Bau nachmessen
 
@@ -372,6 +365,6 @@ Folgende Maße sind aus Produktfotos geschätzt und stehen in `adventskerze.scad
 - PD-Trigger: Dicke inklusive Buchse (Variante 1)
 - Flammenplatine: Breite, Dicke, Tiefe, Flammenbreite (alle Varianten)
 - Außen-Ø der Muffe `muffe_da` (Fußplatte Muffenseite)
-- Bohrung der Einschmelzmutter (`einsatz_d`), Strom der Flamme und Strom je Kerze (Variante 3)
+- Bohrung der Einschmelzmutter (`einsatz_d`), Strom der Flamme und Strom je Kerze (Variante 2)
 
 Probedruck vor dem ganzen Satz: ein Gewindering (Deckel + kurzer Boxhals) zur Passungsprüfung, `gew_slop` bei Bedarf anpassen; die Boxen nach 3–5 mm abbrechen, um die Ausschnitte im Boden zu testen.

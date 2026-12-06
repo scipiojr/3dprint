@@ -176,7 +176,7 @@ def fussplatten():
 
 def boxen_b():
     bb = lade(os.path.join(STL, "box_b.stl"))
-    schreibe_3mf(os.path.join(AUS, "boxen_b.3mf"), "Adventskranz Variante 3 – 4 Kerzen-Boxen",
+    schreibe_3mf(os.path.join(AUS, "boxen_b.3mf"), "Adventskranz Variante 2 – 4 Kerzen-Boxen",
                  [(f"Box B Kerze {i+1}", platziere(bb, x, y)) for i, (x, y) in enumerate(raster(4, 98))])
 
 

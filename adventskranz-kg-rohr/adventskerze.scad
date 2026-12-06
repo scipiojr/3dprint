@@ -139,7 +139,7 @@ gel_knauf_h  = 12;
 gel_nase_l   = 10;     // kegelige Nase: passt in die Rille bis zum dünnsten Stab
 gel_nase_d   = 6;
 
-/* [Variante 3: Kerzen-Box mit Anschlusskabeln (seriell, 12 V)] */
+/* [Variante 2: Kerzen-Box mit Anschlusskabeln (seriell, 12 V)] */
 b_h          = 32;     // Höhe der Box B (inkl. 7 mm Gewindehals)
 b_kabel_d    = 5.5;    // Kabeldurchführung für die Anschlusskabel (DC-Kabel ca. 3,5–5 mm)
 b_kabel_x    = 29;     // Lage der beiden Durchführungen (±X, neben der quer liegenden Platine)
@@ -719,7 +719,7 @@ module gel_baugruppe(stab=10, flach=0) {
              -gel_unten_z, " mm hoch, Rillenmitte bei Y = ", gel_rille_y));
 }
 
-// Variante 3: eine Box für jede Kerze. ESP32-C3, MP1584, Transistor auf Lochraster 4x6 (quer),
+// Variante 2: eine Box für jede Kerze. ESP32-C3, MP1584, Transistor auf Lochraster 4x6 (quer),
 // zwei Anschlusskabel (Eingang Buchse, Ausgang Stecker) durch Kamine im Boden mit Kabelbinder-Zugentlastung.
 module box_b() {
     kd = b_kabel_d;

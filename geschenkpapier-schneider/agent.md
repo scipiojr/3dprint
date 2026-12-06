@@ -23,6 +23,12 @@ Die gedruckten Abreißzähne (12 Zähne, Raster 2 mm, nur ca. 0,5 mm hoch) an de
 - Varianten sind gegenüber dem Blank nur verschoben (Abweichung ≤ 0,001 mm). Das Skript nimmt den Versatz aus den Bounding-Box-Mitten und prüft ihn an den Blockecken. Keine Verzierung liegt näher als 3,1 mm an der Änderung.
 - Wrap it Up hat schon im Original nicht-mannigfaltige Kanten (398, nach Boolean 271); Bambu repariert beim Laden.
 
+## Klingenclip (Papierschneider)
+
+- Trapezklinge sitzt in einer 3 mm tiefen Tasche in der Fläche y = −52,51, Boden y = −49,49; zwei Bohrungen Ø 2,9 × 5 mm bei (x, z) = (−40,55 | −61,9) und (−35,55 | −65,9), 3,0 mm über der Unterkante der Tasche = Klingenrücken. Beschreibung des Originals nennt „3x4-6mm screws“, also M3 (der Nutzer sprach von M4).
+- Statt Schrauben: Platte 2,36 mm auf dem Klingenrücken (sitzt auf der 0,6-mm-Klinge, außen ~bündig), geschlitzte Stifte (Schlitz 0,8 × 3,6 mm, Spitze gefast). Drei Ø-Varianten wegen Drucktoleranz. Lokales Koordinatensystem (t, v, s) ist gegenüber dem Modell gespiegelt; das Skript dreht in eine echte Bewegung um.
+- Kollisionsprüfung: Überschneidung mit dem Griff nur in den Bohrungen (gewollte Klemmung).
+
 ## Offen
 
 - Echte Klinge nachmessen: Blechdicke, Hütchenhöhe und -abstand, Lage des Mittellochs, Richtung der Abkantung.

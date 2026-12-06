@@ -14,7 +14,9 @@ Anpassung des „Gift Wrap Cutter Deluxe – Wrapping Paper Station“ von **Cry
 | `stl/gift_wrap_cutter_<variante>_klingenaufnahme.stl` | Verzierte Varianten (Gruss vom Krampus, Merry Christmas, Winter Wonderland, Wrap it Up) mit Aufnahme |
 | `stl/klingenaufnahme_teil_verbreiterung.stl` | Korrektur-Teil: Wandstreifen, wird angefügt |
 | `stl/klingenaufnahme_negativteil_ausschnitte.stl` | Korrektur-Negativteil: alte Zähne, Tasche, Mulden, Magnet- und Schraublöcher |
-| `werkzeuge/erzeuge_modell.py` | Erzeugt alle Dateien aus den Originalen in `originale/` (nicht eingecheckt) |
+| `stl/klingenclip_{locker,std,fest}.stl` | Klingenclip für die Trapezklinge des Papierschneiders (siehe unten) |
+| `werkzeuge/erzeuge_modell.py` | Erzeugt Klingenaufnahme und Varianten aus den Originalen in `originale/` (nicht eingecheckt) |
+| `werkzeuge/erzeuge_klingenclip.py` | Erzeugt die drei Klingenclips |
 
 Die beiden Korrektur-STLs liegen im Objekt-Koordinatensystem der Blank-3MF. In Bambu Studio: Rechtsklick auf das Objekt → *Teil hinzufügen → Laden* bzw. *Negativteil hinzufügen → Laden*. Die Varianten-STLs sind gegenüber dem Original nur verschoben; das Skript richtet sie automatisch aus und prüft die Lage des Blocks.
 
@@ -42,6 +44,20 @@ Befestigung: **M3 × 8–10 mm mit Unterlegscheibe** durch das Mittelloch (empfo
 | Nur Reibung ohne Formschluss (μ ≈ 0,3) | ca. 2 N, reicht gegen 5–15 N Abreißkraft **nicht** |
 
 Vorher prüfen, ob die Klinge überhaupt magnetisch ist; austenitischer Edelstahl haftet nicht.
+
+## Klingenclip für den Papierschneider
+
+Die Trapezklinge (Cuttermesser-Ersatzklinge) des Papierschneiders wird im Original mit zwei M3-Schrauben befestigt. Der Clip ersetzt sie: eine Klemmplatte, die auf dem Klingenrücken in der 3 mm tiefen Tasche liegt, mit zwei geschlitzten Federstiften, die durch die Kerben der Klinge in die vorhandenen Bohrungen (Ø 2,9 × 5 mm) gedrückt werden. Zum Lösen mit einem kleinen Schlitzschraubendreher an der Fase heraushebeln.
+
+![Schnitt Klingenclip](bilder/schnitt_klingenclip.png)
+
+| Datei | Stift-Ø | Wann |
+|---|---|---|
+| `klingenclip_std.stl` | 3,1 mm | zuerst probieren |
+| `klingenclip_locker.stl` | 2,9 mm | wenn Std nicht hineingeht |
+| `klingenclip_fest.stl` | 3,3 mm | wenn Std zu leicht herausfällt |
+
+Platte 20,5 × 8,3 × 2,36 mm, Stifte 5,1 mm lang. Druck: Außenseite auf dem Bett, Stifte oben, keine Stützen; PETG, 0,12–0,16 mm Schicht, 100 % Infill.
 
 ## Offen
 

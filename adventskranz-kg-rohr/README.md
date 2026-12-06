@@ -125,7 +125,7 @@ Die Fußplatte ist das universelle Unterteil. Sie hat unten in den vier Eckwinke
 - **Einschmelzmuttern** mit dem Lötkolben (ca. 220 °C) von außen in die Sacklöcher am Stopfen drücken, bündig mit der Oberfläche. Die Sacklöcher haben keine Verbindung nach innen, nicht durchbohren.
 - **Rohr:** vier Löcher Ø 3,4 mm bei 45/135/225/315°, **5,8 mm unter der Oberkante** (Umfang 283 mm, also alle 70,7 mm anzeichnen). Deckel so drehen, dass die Einschmelzmuttern hinter den Löchern liegen, dann verschrauben.
 - **Feuchte:** Platinen mit Schutzlack einsprühen (Steckkontakte, Buchsen, ESP-Antenne abkleben), optional Silicagel in die Box. Zwischen Flamme und Platine einen JST-Stecker vorsehen.
-- **Flammen vergießen:** Flamme von unten durch den Schlitz stecken, bis die LED-Unterkante etwa 0,3 mm über dem späteren Wachsspiegel (5,2 mm über der Deckeloberseite) steht. Die Flamme reicht 6,9 mm unter die LED, direkt darunter schließt der einzige Chip der Platine nahtlos an. Deckel mit der Oberseite nach unten legen und die Tasche mit Epoxid füllen, der Verguss beginnt ca. 0,6 mm über dem ersten Chip (24 h aushärten). Danach die Wachskappe aufkleben.
+- **Flammen vergießen:** Flamme von unten durch den Schlitz stecken, bis die LED-Unterkante etwa 0,5 mm unter dem späteren Wachsspiegel (5,2 mm über der Deckeloberseite) liegt, die LED sitzt also im Wachs. Die Flamme reicht 6,9 mm unter die LED, direkt darunter schließt der einzige Chip der Platine nahtlos an. Deckel mit der Oberseite nach unten legen und die Tasche mit Epoxid füllen, der Verguss beginnt ca. 0,6 mm über dem ersten Chip (24 h aushärten). Danach die Wachskappe aufkleben.
 
 ### Maße
 

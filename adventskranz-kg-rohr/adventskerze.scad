@@ -147,11 +147,11 @@ b_stuetz_h   = 5;      // Abstand Platine 4x6 cm über dem Boden
 
 /* [Deckel] */
 deckel_t     = 4;      // Dicke Deckelscheibe (liegt auf Rohrrand)
-// Flammenplatine (gemessen 07.12.2026): 9 mm breit, höchstens 2 mm dick. Unter der LED ist sie 6,9 mm
-// lang ohne Bauteile, danach beginnt sofort der erste Chip. haut_t folgt weiter unten (nach spiegel_mitte).
+// Flammenplatine (gemessen 07.12.2026): 9 mm breit, höchstens 2 mm dick. Die Flamme reicht 6,9 mm unter die
+// LED, daran schließt nahtlos der einzige Chip der Platine an. haut_t folgt weiter unten (nach spiegel_mitte).
 flpl_b       = 9;      // Breite der Flammenplatine
 flpl_d       = 2;      // Dicke (max.)
-led_h        = 6.9;    // Platine unter der LED ohne Bauteile
+led_h        = 6.9;    // Flamme unter der LED bis zum Chip
 led_ueber    = 0.3;    // LED-Unterkante über dem Wachsspiegel (beim Vergießen einstellen)
 verguss_vor  = 0.6;    // Der Verguss beginnt so viel über dem ersten Chip
 spiel_schlitz= 0.4;    // Spiel im Schlitz um die Platine (gesamt je Maß)

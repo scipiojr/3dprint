@@ -72,7 +72,7 @@ Die 3MFs sind einfache 3MF-Dateien mit Geometrie, Lage auf dem 250 × 250-Bett u
 
 ## Offene Punkte
 
-- Nachmessen (alle Maße aus Produktfotos geschätzt, in `adventskerze.scad`): RJ45 1×4 (`rj4_b` = 64, `rj4_h` = 13,5, `rj4_t` = 21), RJ45 vertikal (`rjv_b`/`rjv_l`/`rjv_h` = 16,2 × 16,4 × 14, Adapterplatine `rjv_pcb_b`/`rjv_pcb_l` = 30 × 26), PD-Trigger (`usbc_pl_d` = 4,4; Länge × Breite ca. 13,5 × 10), Flammenplatine (`pcb_tiefe`; Breite 9, Dicke 2 und 6,9 mm Streifen unter der LED sind gemessen: `flpl_b`, `flpl_d`, `led_h`; daraus `chip_tiefe`, `haut_t` = 0,8 mm), Muffen-Außen-Ø (`muffe_da` = 99), Einschmelzmutter-Bohrung.
+- Nachmessen (alle Maße aus Produktfotos geschätzt, in `adventskerze.scad`): RJ45 1×4 (`rj4_b` = 64, `rj4_h` = 13,5, `rj4_t` = 21), RJ45 vertikal (`rjv_b`/`rjv_l`/`rjv_h` = 16,2 × 16,4 × 14, Adapterplatine `rjv_pcb_b`/`rjv_pcb_l` = 30 × 26), PD-Trigger (`usbc_pl_d` = 4,4; Länge × Breite ca. 13,5 × 10), Flammenplatine (`pcb_tiefe`; Breite 9, Dicke 2 und 6,9 mm Flamme unter der LED bis zum Chip sind gemessen: `flpl_b`, `flpl_d`, `led_h`; daraus `chip_tiefe`, `haut_t` = 0,8 mm), Muffen-Außen-Ø (`muffe_da` = 99), Einschmelzmutter-Bohrung.
 - Probedruck des Gewinderings, Test der Boxausschnitte.
 - Helligkeit der Flamme abends draußen.
 - Befestigung an Stabmattenzaun (Doppeldraht 6/5/6 bzw. 8/6/8) ist offen.

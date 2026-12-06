@@ -118,6 +118,12 @@ mutter6_h    = 5.4;    // M6-Mutter 5 + Spiel
 muffe_di     = 91.2;   // Innen-Ø der Muffe (gemessen; ohne bzw. hinter dem Dichtring)
 muffe_da     = 99;     // Außen-Ø der Muffe = Flansch-Ø (GESCHÄTZT, bitte nachmessen)
 
+/* [Variante B: Kerzen-Box mit Anschlusskabeln (seriell, 12 V)] */
+b_h          = 32;     // Höhe der Box B (inkl. 7 mm Gewindehals)
+b_kabel_d    = 5.5;    // Kabeldurchführung für die Anschlusskabel (DC-Kabel ca. 3,5–5 mm)
+b_kabel_x    = 29;     // Lage der beiden Durchführungen (±X, neben der quer liegenden Platine)
+b_stuetz_h   = 5;      // Abstand Platine 4x6 cm über dem Boden
+
 /* [Deckel] */
 deckel_t     = 4;      // Dicke Deckelscheibe (liegt auf Rohrrand)
 // Flammen-Tasche (unten offen, wird mit Epoxid vergossen) – AN DER FLAMME NACHMESSEN!
@@ -599,6 +605,34 @@ module fussplatte(hd=box_da, fd=rohr_da) {
              klemm_z - fl, " mm über der Rohrunterkante, Ø 7–8 mm"));
 }
 
+// Variante B: eine Box für jede Kerze. ESP32-C3, MP1584, Transistor auf Lochraster 4x6 (quer),
+// zwei Anschlusskabel (Eingang Buchse, Ausgang Stecker) durch Kamine im Boden mit Kabelbinder-Zugentlastung.
+module box_b() {
+    kd = b_kabel_d;
+    kh = kd + 4.5;                 // Kamin-Außen-Ø
+    kz = boden_t + 9;              // Kaminhöhe
+    difference() {
+        union() {
+            box2_rumpf(b_h);
+            schl_verdickung();
+            for (x=[-1,1]) translate([x*b_kabel_x, 0, 0]) cyl(h=kz, d=kh, anchor=BOT, chamfer2=0.6);
+            for (x=[-1,1], y=[-1,1]) translate([x*platine_ly/2, y*platine_lx/2, 0])
+                difference() {
+                    cyl(h=boden_t+b_stuetz_h, d=6.5, anchor=BOT, chamfer2=0.5);
+                    up(boden_t) cyl(h=b_stuetz_h+1, d=stuetz_loch, anchor=BOT, $fn=20);
+                }
+        }
+        schl_loecher();
+        for (x=[-1,1]) translate([x*b_kabel_x, 0, 0]) {
+            down(1) cyl(h=kz+2, d=kd, anchor=BOT, $fn=32);
+            down(1) cyl(h=1.6, d1=kd+1.5, d2=kd, anchor=BOT, $fn=32);            // Fase unten
+            // Fenster für einen Kabelbinder quer durch den Kamin (Zugentlastung)
+            translate([0, 0, kz-4]) cuboid([3.2, kh+2, 1.8], anchor=BOT);
+        }
+        if (ablauf_d>0) for (x=[-1,1]) translate([x*30, -20, -1]) cyl(h=10, d=ablauf_d, anchor=BOT);
+    }
+}
+
 module niederhalter() {
     py = rjv_pcb_b/2 + 4.5;
     difference() {
@@ -619,6 +653,7 @@ if (teil=="laeufer")  laeufer_platte();
 if (teil=="box_master")  box_master();
 if (teil=="box_slave")   box_slave();
 if (teil=="niederhalter") niederhalter();
+if (teil=="box_b")        box_b();
 if (teil=="schluessel")   schluessel();
 if (teil=="fussplatte")   fussplatte();
 if (teil=="fussplatte_muffe") fussplatte(hd=muffe_di-spiel_rohr, fd=muffe_da);

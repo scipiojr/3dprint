@@ -42,7 +42,7 @@ Arbeitsanweisung und Projektstand für KI-Agenten. Sprache mit dem Nutzer: **Deu
 
 ## Vorgemerkt (06.12.2026): Variante B
 
-Nutzer hat entschieden, als Nächstes **Variante B** zu planen: serielle Verkabelung, jede Kerze mit eigenem ESP32-C3, UUID = MAC, Leitkerze steuert kettenübergreifend (ESP-NOW), Reihenfolge und Leuchtmuster in der Weboberfläche, ca. 20 Kerzen pro Strang. RGB-Upgrade ist vertagt. Offen: Kabelart (USB-C zu jeder Kerze oder anderes), zentrale Kleinspannungsquelle soll bleiben. Der Sternaufbau bleibt als Variante im Repo.
+Nutzer hat entschieden, als Nächstes **Variante B** zu planen: serielle Verkabelung, jede Kerze mit eigenem ESP32-C3, UUID = MAC, Leitkerze steuert kettenübergreifend (ESP-NOW), Reihenfolge und Leuchtmuster in der Weboberfläche, ca. 20 Kerzen pro Strang. RGB-Upgrade ist vertagt. Kabel: Hohlstecker 5,5/2,1 seriell mit Anschlusskabeln (Eingang Buchse, Ausgang Stecker, halbierte DC-Verlängerung), zentrale 12-V-Quelle. Erledigt: Box B (`teil="box_b"`), Strangrechner `werkzeuge/strangrechner.html` (auch als claude.ai-Artifact veröffentlicht). Offen: Firmware mit gestaffeltem WLAN-Start, Schaltplan, Bauanleitung. Der Sternaufbau bleibt als Variante im Repo.
 
 ## Stand (05.12.2026)
 

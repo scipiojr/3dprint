@@ -23,6 +23,7 @@ stl wachslaeufer        -D 'teil="laeufer"'
 stl schluessel          -D 'teil="schluessel"'
 stl fussplatte_pfosten  -D 'teil="fussplatte"'
 stl fussplatte_pfosten_anschlag -D 'teil="fussplatte"' -D anschlag=true
+stl box_b              -D 'teil="box_b"'
 stl fussplatte_muffe    -D 'teil="fussplatte_muffe"'
 stl fussplatte_muffe_anschlag -D 'teil="fussplatte_muffe"' -D anschlag=true
 # Variante 1: Box steckt im Rohr, Deckel wird eingeschraubt

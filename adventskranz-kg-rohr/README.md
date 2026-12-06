@@ -115,6 +115,22 @@ Die 3MFs enthalten **bewusst kein Slicer-Profil**. Der Anycubic Slicer Next (Orc
 - **Prozess:** 0,2 mm Schicht, **4 Wände** (die Schrauben schneiden ins Material), 25 % Gyroid, keine Stützen, kein Brim nötig. Für die Gewinde die Option „präzise Wand“ aktivieren und die Maßhaltigkeit am Probering prüfen.
 - Die 3MFs neu erzeugen: `python3 werkzeuge/erzeuge_3mf.py`.
 
+## Variante B (in Planung): seriell, jede Kerze mit eigenem ESP32-C3
+
+Entschieden am 06.12.2026, RGB-Upgrade vertagt. Jede Kerze ist gleich aufgebaut: ESP32-C3 Super Mini (UUID = MAC-Adresse), MP1584 von 12 V auf 5 V, Schottky-Diode als Verpolschutz, 2N2222 für die Flamme. Die Kerzen sind **seriell** an einer zentralen 12-V-Quelle (Netzteil oder USB-C-Ladegerät mit PD-Trigger auf 12 V) angeschlossen. Gesteuert wird per Funk (ESP-NOW): Eine Leitkerze gibt Reihenfolge und Leuchtmuster für alle Stränge vor.
+
+- **Kabel:** Hohlstecker 5,5/2,1. Jede Kerze hat zwei kurze Anschlusskabel: Eingang mit Buchse, Ausgang mit Stecker. Dafür pro Kerze eine kurze DC-Verlängerung halbieren. Zwischen den Kerzen normale Verlängerungen (Stecker auf Buchse).
+- **Box B** (`stl/box_b.stl`, 4 Stück auf `3mf/boxen_b.3mf`): 32 mm hoch, schraubt wie bisher in den Deckel-Stopfen. Im Boden zwei Kamine für die Anschlusskabel (Ø 5,5) mit Fenster für einen Kabelbinder als Zugentlastung, Platine 4×6 cm quer auf 5-mm-Stützen, Schlüssellöcher und Kondenswasser-Abläufe wie bisher. Im CAD geprüft: Kabel, Platine und 10 mm Bauraum darüber frei.
+
+![Box B](bilder/box_b.png)
+
+- **Strangrechner** (`werkzeuge/strangrechner.html`, im Browser öffnen): rechnet für Kerzenzahl, Kabellängen, Querschnitt und Speisespannung den Spannungsabfall bis zur letzten Kerze, schlägt das Netzteil vor und erstellt die Bauteileliste mit Filamentbedarf. Strom- und Wandlerwerte sind Schätzwerte, nach dem Bau der ersten Kerze nachmessen und eintragen.
+- **Erkenntnis aus dem Rechner:** Im Mittel reichen 12 V für ca. 20 Kerzen (letzte Kerze ca. 10,3 V bei 5 m Zuleitung, 1 m Abstand, 0,5 mm²). Wenn sich aber alle Kerzen gleichzeitig mit dem WLAN verbinden (beim Einschalten), bricht ein so langer Strang ein. Die Firmware muss das WLAN deshalb **gestaffelt** starten; mehr Reserve geben 24 V oder ein dickerer Querschnitt.
+
+![Strangrechner](bilder/strangrechner.png)
+
+- **Noch offen:** Firmware (ESP-NOW, Leitkerze, Reihenfolge und Muster in der Weboberfläche, gestaffelter Start), Schaltplan und Bauanleitung für Variante B.
+
 ## Wichtige Maße
 
 | Was | Wert | Parameter |

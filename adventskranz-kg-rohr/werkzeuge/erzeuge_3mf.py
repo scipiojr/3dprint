@@ -114,6 +114,7 @@ def main():
         wachs = wachs_varianten(tmp)
     einzelkerzen(wachs[0][1], wachs[1][1])
     fussplatten()
+    boxen_b()
     schreibe_3mf(os.path.join(AUS, "platte_2_wachskappen.3mf"), "Adventskranz – 4 Wachskappen",
                  [(n, platziere(m, x, y)) for (n, m), (x, y) in zip(wachs, raster(4, 100))])
 
@@ -170,6 +171,12 @@ def fussplatten():
         schreibe_3mf(os.path.join(AUS, datei.replace("fussplatte", "fussplatten") + ".3mf"),
                      f"Adventskranz – 4 Fußplatten für Zaunpfosten, {titel}",
                      [(f"Fußplatte Kerze {i+1}", platziere(fp, x, y)) for i, (x, y) in enumerate(raster(4, abst))])
+
+
+def boxen_b():
+    bb = lade(os.path.join(STL, "box_b.stl"))
+    schreibe_3mf(os.path.join(AUS, "boxen_b.3mf"), "Adventskranz Variante B – 4 Kerzen-Boxen",
+                 [(f"Box B Kerze {i+1}", platziere(bb, x, y)) for i, (x, y) in enumerate(raster(4, 98))])
 
 
 if __name__ == "__main__":

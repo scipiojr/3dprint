@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kerzenstrang-Rechner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, ruhig und genau
+   IDEA ein Strang Adventskerzen an einer Leitung: Spannung fällt von Kerze zu Kerze
+   PICTURE Spannungsprofil entlang des Strangs, jede Kerze als Säule mit Flamme, Grenze als rote Linie
+   COLOUR weiß / Tannengrün #0f3d2e / Flammen-Amber #f2a516, Warnrot #c8202f
+   TYPE Sora 700 + Inter
+   LAYOUT oben Titel + Kennzahlen, darunter Bild breit, dann Eingaben links, Bauteileliste rechts; Handy: gestapelt */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1a15);--ink:light-dark(#10231c,#e8f1ec);--mut:light-dark(#4d6359,#9db3a8);--fir:light-dark(#0f3d2e,#7fd1a8);--firbg:light-dark(#e7f1ec,#13291f);--amb:#f2a516;--red:light-dark(#c8202f,#ff6b6b);--line:light-dark(#d3e0d9,#24392f);--card:light-dark(#f6faf8,#102119)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Sora,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--fir);color:light-dark(#fff,#0c1a15)}
+.top h1{font-size:clamp(30px,4.2vw,46px);text-wrap:balance}
+.top p{margin:.5em 0 0;max-width:62ch;opacity:.9}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:12px;margin-top:22px}
+.kpi{background:color-mix(in srgb,currentColor 9%,transparent);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font:700 clamp(24px,3vw,34px)/1.1 Sora,sans-serif}
+.kpi span{font-size:13.5px;opacity:.88}
+.kpi.warn b{color:#ffd166}
+</style>
+<header class="band top"><div class="wrap">
+  <h1 id="finding">Strang mit 4 Kerzen läuft sicher an 12 V</h1>
+  <p>Rechnet den Spannungsabfall entlang eines seriell verkabelten Strangs (Variante B: ESP32-C3 und MP1584 in jeder Kerze, Hohlstecker 5,5/2,1) und stellt die Bauteileliste zusammen.</p>
+  <div class="kpis" id="kpis"></div>
+</div></header>
+
+<style>
+.pic{border-bottom:1px solid var(--line)}
+.fig{position:relative;height:clamp(260px,34vw,380px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+</style>
+<section class="band pic"><div class="wrap">
+  <h2 style="font-size:22px">Spannung am Eingang jeder Kerze</h2>
+  <div class="fig"><svg id="chart" role="img" aria-label="Spannungsverlauf entlang des Strangs"></svg></div>
+  <div class="legend"><span><i style="background:var(--fir)"></i>im Mittel</span><span><i style="background:var(--amb)"></i>wenn alle gleichzeitig senden, z. B. beim Einschalten</span><span><i style="background:var(--red)"></i>Mindesteingang Wandler</span><span>Kerze rot: reicht im Mittel nicht · gelb: nur beim gleichzeitigen Senden knapp</span></div>
+</div></section>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,44px);align-items:start}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:14px 16px 6px;margin:0 0 14px;background:var(--card)}
+legend{font:600 15px Sora,sans-serif;padding:0 6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 9.5em;gap:10px;align-items:center;margin-bottom:10px}
+label{font-size:15px}
+label small{display:block;color:var(--mut);font-size:13px}
+input,select{font:16px Inter,sans-serif;width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input:focus,select:focus,button:focus{outline:3px solid var(--amb);outline-offset:1px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 18px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--fir);background:var(--fir);color:light-dark(#fff,#0c1a15);cursor:pointer}
+button.ghost{background:transparent;color:var(--fir)}
+.note{font-size:13.5px;color:var(--mut)}
+</style>
+<section class="band"><div class="wrap main">
+<form id="f" autocomplete="off">
+  <fieldset><legend>Strang</legend>
+    <div class="row"><label for="n">Kerzen pro Strang</label><input id="n" type="number" min="1" max="60" value="4"></div>
+    <div class="row"><label for="s">Anzahl Stränge<small>jeder mit eigenem Netzteil</small></label><input id="s" type="number" min="1" max="20" value="1"></div>
+    <div class="row"><label for="v">Speisespannung</label><select id="v"><option value="12" selected>12 V</option><option value="15">15 V</option><option value="20">20 V</option><option value="24">24 V</option><option value="9">9 V</option></select></div>
+  </fieldset>
+  <fieldset><legend>Kabel</legend>
+    <div class="row"><label for="lz">Zuleitung Netzteil → 1. Kerze<small>Meter</small></label><input id="lz" type="number" min="0" step="0.5" value="5"></div>
+    <div class="row"><label for="la">Abstand zwischen zwei Kerzen<small>Meter Verlängerung</small></label><input id="la" type="number" min="0" step="0.1" value="1"></div>
+    <div class="row"><label for="ls">Anschlusskabel je Seite<small>Ein- und Ausgang an der Kerze, Meter</small></label><input id="ls" type="number" min="0" step="0.05" value="0.25"></div>
+    <div class="row"><label for="q">Leiterquerschnitt</label><select id="q"><option value="0.25">0,25 mm² (AWG 24)</option><option value="0.35">0,35 mm² (AWG 22)</option><option value="0.5" selected>0,5 mm² (AWG 20)</option><option value="0.75">0,75 mm²</option><option value="1.0">1,0 mm² (AWG 18)</option></select></div>
+  </fieldset>
+  <fieldset><legend>Je Kerze (Schätzwerte)</legend>
+    <div class="row"><label for="im">Strom im Mittel bei 5 V<small>ESP32-C3 mit WLAN + Flamme, mA</small></label><input id="im" type="number" min="10" step="5" value="110"></div>
+    <div class="row"><label for="ip">Spitzenstrom bei 5 V<small>beim Senden, mA</small></label><input id="ip" type="number" min="10" step="10" value="350"></div>
+    <div class="row"><label for="eta">Wirkungsgrad MP1584<small>%</small></label><input id="eta" type="number" min="50" max="98" value="85"></div>
+    <div class="row"><label for="vmin">Mindesteingang Wandler<small>für sichere 5,0 V, Volt</small></label><input id="vmin" type="number" min="5" step="0.1" value="6.5"></div>
+  </fieldset>
+  <fieldset><legend>Druck</legend>
+    <div class="row"><label for="fp">Fußplatte</label><select id="fp"><option value="0">keine</option><option value="42.3" selected>Pfosten, flach</option><option value="64.0">Pfosten, mit Anschlag</option><option value="55.2">Muffe, flach</option><option value="84.7">Muffe, mit Anschlag</option></select></div>
+    <div class="row"><label for="mf">Materialanteil<small>Wände + Füllung, % des Volumens</small></label><input id="mf" type="number" min="20" max="100" value="60"></div>
+  </fieldset>
+  <div class="btns"><button type="button" id="copy">Liste kopieren</button><button type="button" class="ghost" id="reset">Zurücksetzen</button></div>
+  <p class="note">Strom- und Wandlerwerte sind Schätzwerte aus Datenblättern, nicht gemessen. Am besten eine fertige Kerze mit dem Multimeter messen und hier eintragen. Rechnung: Kupfer 0,0175 Ω·mm²/m, Hin- und Rückleiter, Steckübergänge nicht eingerechnet; jede Kerze als Last mit konstanter Leistung. Netzteil: Mittelwert × 1,3 plus Reserve für drei gleichzeitig sendende Kerzen.</p>
+</form>
+
+<style>
+.res h2{font-size:24px;margin-bottom:6px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:13.5px}
+td.c{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;width:4.5em}
+tr.grp td{background:var(--firbg);font:600 14.5px Sora,sans-serif;color:var(--fir)}
+td small{color:var(--mut)}
+.msgs{margin:0 0 16px;padding:0;list-style:none}
+.msgs li{padding:9px 12px;border-radius:8px;margin-bottom:8px;font-size:15px;background:var(--firbg)}
+.msgs li.w{background:color-mix(in srgb,var(--red) 14%,var(--bg));}
+</style>
+<div class="res">
+  <h2>Bauteileliste</h2>
+  <ul class="msgs" id="msgs"></ul>
+  <div class="scroll"><table id="bom"><thead><tr><th>Anzahl</th><th>Teil</th><th>Hinweis</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" id="copied" aria-live="polite"></p>
+</div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ids=['n','s','v','lz','la','ls','q','im','ip','eta','vmin','fp','mf'];
+const defs={};ids.forEach(i=>defs[i]=$(i).value);
+try{const m=JSON.parse(localStorage.getItem('kerzenstrang')||'{}');ids.forEach(i=>{if(m[i]!=null)$(i).value=m[i]})}catch(e){}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const de=(x,d=1)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const RHO=0.0175, PETG=1.27;
+const VOL={deckel:46.6,wachs:32.0,box:35.8,laeufer:3.5,schluessel:13.2};
+const stdLen=[0.5,1,1.5,2,3,5,10,15,20];
+const stdA=[1,1.5,2,2.5,3,4,5,6,8,10];
+let last=null;
+
+function strang(p,i5){
+  // Spannungen am Eingang jeder Kerze, Fixpunkt-Iteration (Strom hängt von der Spannung ab)
+  const n=p.n,A=p.q;let V=Array(n).fill(p.v),I=[];
+  const seg=k=>(k===0?p.lz+p.ls:p.la+2*p.ls);           // Leitungslänge vor Kerze k
+  // Konstantleistungs-Last: gedämpfte Iteration; konvergiert sie nicht, bricht die Spannung zusammen
+  let ok=false;
+  for(let it=0;it<600;it++){
+    I=V.map(v=>5*i5/(Math.max(v,1)*p.eta));              // Eingangsstrom je Kerze in A
+    let rest=I.reduce((a,b)=>a+b,0),u=p.v,d=0;const nv=[];
+    for(let k=0;k<n;k++){u-=rest*RHO*2*seg(k)/A;nv.push(u);rest-=I[k];}
+    V=V.map((v,k)=>{const w=0.6*v+0.4*Math.max(nv[k],0);d=Math.max(d,Math.abs(w-v));return w;});
+    if(d<1e-5&&Math.min(...nv)>1){ok=true;break;}
+  }
+  return{V,Itot:I.reduce((a,b)=>a+b,0),ok};
+}
+
+function read(){
+  const g=i=>parseFloat(String($(i).value).replace(',','.'));
+  const p={n:Math.max(1,Math.round(g('n')||1)),s:Math.max(1,Math.round(g('s')||1)),v:g('v'),lz:Math.max(0,g('lz')||0),la:Math.max(0,g('la')||0),ls:Math.max(0,g('ls')||0),q:g('q'),im:(g('im')||110)/1000,ip:(g('ip')||350)/1000,eta:(g('eta')||85)/100,vmin:g('vmin')||6.5,fp:g('fp')||0,mf:(g('mf')||60)/100};
+  try{const m={};ids.forEach(i=>m[i]=$(i).value);localStorage.setItem('kerzenstrang',JSON.stringify(m))}catch(e){}
+  return p;
+}
+
+function calc(){
+  const p=read(),a=strang(p,p.im),b=strang(p,p.ip);
+  const vLastA=a.V[p.n-1],vLastP=b.V[p.n-1],ok=b.ok&&vLastP>=p.vmin,okA=a.ok&&vLastA>=p.vmin;
+  // Netzteil: Mittelwert × 1,3 plus Reserve für 3 gleichzeitig sendende Kerzen (bei gestaffeltem WLAN-Start)
+  const need=a.Itot*1.3+Math.min(p.n,3)*5*(p.ip-p.im)/(p.v*p.eta),psuA=stdA.find(x=>x>=need)||Math.ceil(need);
+  last={p,a,b,psuA};
+  const U=`${p.v}\u00a0V`;
+  $('finding').textContent=ok?`Strang mit ${p.n} Kerzen läuft sicher an ${U}`:okA?`Strang mit ${p.n} Kerzen läuft an ${U}, braucht aber gestaffelten Start`:`Strang mit ${p.n} Kerzen braucht mehr Spannung oder Querschnitt`;
+  const k=[[de(Math.max(0,vLastA))+' V','letzte Kerze im Mittel',!okA],[b.ok?de(Math.max(0,vLastP))+' V':'bricht ein','letzte Kerze, alle senden gleichzeitig',!ok],[de(a.Itot,2)+' A','Strom im Mittel ('+de(a.Itot*p.v,0)+' W)'],[`${p.v} V / ${de(psuA,psuA%1?1:0)} A`,'Netzteil je Strang']];
+  $('kpis').innerHTML=k.map(x=>`<div class="kpi${x[2]?' warn':''}"><b class="num">${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('');
+  msgs(p,a,b,psuA,ok,okA);bom(p,psuA);draw();
+}
+
+function msgs(p,a,b,psuA,ok,okA){
+  const m=[];
+  if(!okA)m.push(['w',a.ok?`Die letzte Kerze bekommt schon im Mittel nur ${de(Math.max(0,a.V[p.n-1]))} V. Höhere Speisespannung, dickere Leitung oder den Strang teilen.`:`Schon im Mittel bricht die Spannung im Strang zusammen: Die Leitung kann die Leistung nicht liefern. Höhere Speisespannung, dickere Leitung, kürzere Wege oder den Strang teilen.`]);
+  else if(!ok)m.push(['w',`Wenn alle Kerzen gleichzeitig senden (beim Einschalten verbinden sich alle zugleich mit dem WLAN), ${b.ok?`fällt die letzte auf ${de(b.V[p.n-1])} V`:'bricht die Spannung ein'}. Die Firmware startet das WLAN deshalb je Kerze verzögert (gestaffelt). Mehr Reserve: höhere Speisespannung (z. B. 24 V) oder dickere Leitung.`]);
+  else m.push(['',`Auch wenn alle gleichzeitig senden, bleiben an der letzten Kerze ${de(b.V[p.n-1]-p.vmin)} V Reserve über dem Mindesteingang.`]);
+  const iPk=b.ok?b.Itot:p.n*5*p.ip/(p.v*p.eta);
+  if(iPk>3)m.push(['w',`Im ersten Kabelstück fließen, wenn alle gleichzeitig senden, über ${de(iPk,1)} A. Hohlstecker 5,5/2,1 sind oft nur für 3–5 A ausgelegt; den Strang teilen oder in der Mitte einspeisen.`]);
+  if(p.v>20)m.push(['',`Ein USB-C-PD-Trigger liefert höchstens 20 V (Low-voltage-Version). Für ${p.v} V ein Netzteil nehmen; der MP1584 verträgt bis 28 V.`]);
+  else m.push(['',`Als Netzteil geht auch ein USB-C-Ladegerät mit PD-Trigger auf ${p.v} V, wenn es bei ${p.v} V mindestens ${de(psuA,1)} A liefert.`]);
+  $('msgs').innerHTML=m.map(x=>`<li class="${x[0]}">${esc(x[1])}</li>`).join('');
+}
+
+function bom(p,psuA){
+  const N=p.n*p.s,S=p.s,fuss=p.fp>0;
+  const L=x=>stdLen.find(s=>s>=x)||Math.ceil(x);
+  const g=v=>v*PETG*p.mf;
+  const rows=[
+    ['Elektronik je Kerze'],
+    [N,'Flammen-COB 3 V mit Flacker-IC, „Upward“','+ 1–2 Reserve'],
+    [N,'ESP32-C3 Super Mini','UUID = MAC-Adresse'],
+    [N,'Step-down MP1584 (Mini)','vor dem Anschließen auf 5,0 V einstellen'],
+    [N,'Schottky-Diode 1N5819','Verpolschutz im Abzweig der Kerze'],
+    [N,'Elko 100 µF, ≥ 25 V','am Wandlereingang'],
+    [N,'Transistor 2N2222 + 1 kΩ + 10 kΩ','schaltet die Flamme'],
+    [N,'Widerstand 100 Ω','Vorwiderstand Flamme an 5 V, nachmessen'],
+    [N,'Lochrasterplatine 4×6 cm','quer auf den Stützen der Box'],
+    [N,'JST-XH 2-polig, Stecker + Buchse','Flamme ↔ Box'],
+    ['Kabel und Strom je Strang'],
+    [N,'DC-Verlängerung 5,5/2,1 kurz','je Kerze eine, halbiert: Buchsenende = Eingang, Steckerende = Ausgang'],
+    [S*Math.max(0,p.n-1),`DC-Verlängerung 5,5/2,1, ${de(L(p.la),L(p.la)%1?1:0)} m`,'zwischen zwei Kerzen'],
+    [S,`DC-Verlängerung 5,5/2,1, ${de(L(p.lz),L(p.lz)%1?1:0)} m`,'Zuleitung vom Netzteil'],
+    [S,`Netzteil ${p.v} V, mindestens ${de(psuA,psuA%1?1:0)} A`,'außen IP67, Stecker 5,5/2,1 (Mitte +)'],
+    [S,'Schutzkappe für den freien Stecker','am Ausgang der letzten Kerze'],
+    [2*N,'Kabelbinder 2,5 mm','Zugentlastung in den Kaminen'],
+    ['Mechanik'],
+    [4*N,'Einschmelzmutter M3 + Schraube M3 × 8 Edelstahl','Deckel durchs Rohr'],
+    [4*N,'Blechschraube 2,2 × 6','Platine auf die Stützen'],
+    ...(fuss?[[N,'Gewindestift M6 × 16 + Mutter M6','Klemmung Fußplatte']]:[]),
+    [1,'2 × M3 × 12, Rundstab Ø 16, M4 × 30','für den gedruckten Schlüssel'],
+    ['Druckteile (weißes PETG)'],
+    [N,'Deckel mit Stopfen',`${de(g(VOL.deckel),0)} g je Stück`],
+    [N,'Wachskappe',`${de(g(VOL.wachs),0)} g je Stück`],
+    [N,'Box Variante B',`${de(g(VOL.box),0)} g je Stück`],
+    [N,'Satz Wachsläufer (6 Stück)',`${de(g(VOL.laeufer),0)} g je Satz`],
+    ...(fuss?[[N,$('fp').selectedOptions[0].textContent.replace(/^/,'Fußplatte, '),`${de(g(p.fp),0)} g je Stück`]]:[]),
+    [1,'Schlüssel',`${de(g(VOL.schluessel),0)} g`]
+  ];
+  const tot=N*(g(VOL.deckel)+g(VOL.wachs)+g(VOL.box)+g(VOL.laeufer)+(fuss?g(p.fp):0))+g(VOL.schluessel);
+  rows.push(['','Filament gesamt (Schätzung)',`${de(tot,0)} g ≈ ${de(tot/3.05,0)} m bei 1,75 mm`]);
+  rows.push(['Verbrauchsmaterial'],['','Epoxid-Gießharz, Schutzlack, Heißkleber, Schrumpfschlauch, Litze','']);
+  $('bom').tBodies[0].innerHTML=rows.map(r=>r.length===1?`<tr class="grp"><td colspan="3">${esc(r[0])}</td></tr>`:`<tr><td class="c">${esc(r[0])}</td><td>${esc(r[1])}</td><td><small>${esc(r[2])}</small></td></tr>`).join('');
+  last.rows=rows;
+}
+
+const svg=$('chart');
+function draw(){
+  if(!last)return;
+  const {p,a,b}=last,W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const n=p.n,ml=W<520?38:48,mr=W<520?16:70,mt=34,cw=Math.min(26,(W-ml-mr)/n*0.5),ch=Math.max(16,cw*1.3),mb=ch+58;
+  const lo=Math.max(0,Math.min(p.vmin,...b.V)-0.6),hi=p.v+0.4;
+  const yc=v=>Math.max(v,lo);const x=k=>ml+(W-ml-mr)*(n===1?0.5:(k)/(n))+ (n===1?0:(W-ml-mr)/(2*n)),y=v=>mt+(H-mt-mb)*(hi-v)/(hi-lo);
+  const x0=ml;
+  const step=Math.max(1,Math.ceil(n/(W<520?8:16)));
+  let s='';
+  // Achse und Raster
+  const tick=hi-lo>6?2:hi-lo>3?1:0.5;
+  for(let t=Math.ceil(lo/tick)*tick;t<=hi;t+=tick){s+=`<line x1="${ml}" x2="${W-mr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${ml-8}" y="${y(t)+4}" text-anchor="end">${de(t,tick<1?1:0)}</text>`;}
+  // Grenze
+  s+=`<line x1="${ml}" x2="${W-mr}" y1="${y(p.vmin)}" y2="${y(p.vmin)}" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 5"/>`;
+  if(W>=520)s+=`<text x="${W-mr+6}" y="${y(p.vmin)+4}" style="fill:var(--red)">${de(p.vmin)} V</text>`;
+  // Linien: Netzteil -> Kerzen
+  const path=V=>`M${x0},${y(p.v)} `+V.map((v,k)=>`L${x(k)},${y(yc(v))}`).join(' ');
+  s+=`<path d="${path(b.V)}" fill="none" stroke="var(--amb)" stroke-width="2.5"/><path d="${path(a.V)}" fill="none" stroke="var(--fir)" stroke-width="3"/>`;
+  s+=`<circle cx="${x0}" cy="${y(p.v)}" r="5" fill="var(--fir)"/><text x="${x0+8}" y="${y(p.v)-10}">Netzteil ${p.v} V</text>`;
+  // Kerzen am Boden
+  const base=H-mb+30;
+  a.V.forEach((v,k)=>{
+    const bad=a.V[k]<p.vmin||!a.ok,knapp=!bad&&(b.V[k]<p.vmin||!b.ok),cx=x(k);
+    s+=`<circle cx="${cx}" cy="${y(yc(v))}" r="4" fill="var(--fir)"/><circle cx="${cx}" cy="${y(yc(b.V[k]))}" r="3.5" fill="var(--amb)"/>`;
+    s+=`<rect x="${cx-cw/2}" y="${base}" width="${cw}" height="${ch}" rx="2" fill="${bad?'var(--red)':knapp?'color-mix(in srgb,var(--amb) 45%,var(--bg))':'light-dark(#fffdf6,#e9e3d3)'}" stroke="var(--fir)" stroke-width="1.2"/>`;
+    s+=`<path d="M${cx} ${base-3} q${cw*.22} -${cw*.35} 0 -${cw*.7} q-${cw*.22} ${cw*.35} 0 ${cw*.7}z" fill="var(--amb)"/>`;
+    if(k%step===0||k===n-1)s+=`<text x="${cx}" y="${base+ch+17}" text-anchor="middle">${k+1}</text>`;
+  });
+  if(W>=520){const k=n-1;s+=`<text x="${x(k)+10}" y="${y(yc(a.V[k]))+4}" style="fill:var(--fir);font-weight:600">${de(Math.max(0,a.V[k]))} V</text>`;}
+  svg.innerHTML=s;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+$('f').addEventListener('input',calc);
+$('reset').addEventListener('click',()=>{ids.forEach(i=>$(i).value=defs[i]);calc();});
+$('copy').addEventListener('click',async()=>{
+  if(!last)return;
+  const t=last.rows.map(r=>r.length===1?`\n${r[0]}`:`${r[0]===''?'':r[0]+' × '}${r[1]}${r[2]?' – '+r[2]:''}`).join('\n').trim();
+  try{await navigator.clipboard.writeText(t);$('copied').textContent='Liste kopiert.';}catch(e){$('copied').textContent='Kopieren nicht erlaubt – Liste bitte markieren und kopieren.';}
+});
+calc();
+}
+</script>
+</body>
+</html>

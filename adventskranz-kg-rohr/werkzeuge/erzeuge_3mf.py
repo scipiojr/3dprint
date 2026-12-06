@@ -112,7 +112,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as tmp:
         wachs = wachs_varianten(tmp)
-    einzelkerzen(wachs[0][1], wachs[1][1])
+    einzelkerzen(wachs[0][1], wachs[1][1], wachs[2][1])
     fussplatten()
     boxen_b()
     gelaenderhalter()
@@ -132,7 +132,7 @@ def main():
     schreibe_3mf(os.path.join(AUS, "platte_4_laeufer_niederhalter.3mf"), "Adventskranz – Wachsläufer, Niederhalter, Schlüssel", klein)
 
 
-def einzelkerzen(wachs_master, wachs_slave):
+def einzelkerzen(wachs_master, wachs_slave, wachs_b):
     """Je ein 3MF mit allen Teilen für genau eine Kerze, inkl. flacher Fußplatte.
     4 runde Teile im 2x2-Raster, die 6 Wachsläufer einzeln am oberen und unteren Rand,
     Schlüssel bzw. Niederhalter waagerecht in der Mitte (freie Gasse zwischen den runden Teilen)."""
@@ -161,6 +161,9 @@ def einzelkerzen(wachs_master, wachs_slave):
     schreibe_3mf(os.path.join(AUS, "kerze_slave.3mf"), "Adventskranz – eine Slave-Kerze",
                  gemeinsam(wachs_slave, ("Box Slave", lade(os.path.join(STL, "box_slave.stl")))) +
                  [("Niederhalter", platziere(lade(os.path.join(STL, "niederhalter_slave.stl")), c, c))])
+    schreibe_3mf(os.path.join(AUS, "kerze_variante2.3mf"), "Adventskranz Variante 2 – eine komplette Kerze (ESP32 in der Kerze)",
+                 gemeinsam(wachs_b, ("Box B", lade(os.path.join(STL, "box_b.stl")))) +
+                 [("Schlüssel für die Box", platziere(lade(os.path.join(STL, "schluessel.stl")), c, c))])
 
 
 def fussplatten():

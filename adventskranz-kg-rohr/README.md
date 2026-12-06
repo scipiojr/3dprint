@@ -187,6 +187,7 @@ Druckplatten (3MF, weißes PETG):
 | `3mf/platte_3_boxen.3mf` | 1 Master-Box + 3 Slave-Boxen |
 | `3mf/platte_4_laeufer_niederhalter.3mf` | 12 Wachsläufer (2 Sätze), 3 Niederhalter, 1 Schlüssel |
 | `3mf/kerze_master.3mf` | **alle Teile für eine Master-Kerze**: Deckel, Wachskappe, Master-Box, Fußplatte (flach), 6 Wachsläufer, Schlüssel |
+| `3mf/kerze_variante2.3mf` | **alle Teile für eine Kerze der Variante 2**: Deckel, Wachskappe, Box B, Fußplatte (flach), 6 Wachsläufer, Schlüssel (nur für die erste Kerze nötig) |
 | `3mf/kerze_slave.3mf` | **alle Teile für eine Slave-Kerze**: Deckel, Wachskappe, Slave-Box, Fußplatte (flach), 6 Wachsläufer, Niederhalter |
 
 ![Druckplatten](bilder/druckplatten.png)

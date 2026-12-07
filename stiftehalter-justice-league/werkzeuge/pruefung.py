@@ -1,0 +1,128 @@
+"""Geometrie-Pruefung fuer stiftehalter.scad (Schnitte mit OpenSCAD, Flaechen in Python).
+
+Aufruf (im Projektordner):  python3 -I werkzeuge/pruefung.py
+Prueft fuer beide Varianten in mehreren Hoehen:
+  1. Mindestwand: Ring zwischen Innen-Ø und Innen-Ø + 2*wand liegt ganz im Material.
+  2. Kollisionen: keine zwei Teile (inkl. montiertem Logo) ueberlappen.
+  3. Pins: die Logo-Pins liegen vollstaendig in ihren Loechern.
+Die Gravur wird fuer die Pruefung weggelassen (beruehrt nur die Frontflaeche, 1 mm tief).
+Exit-Code 1 bei Fehlern.
+"""
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+PROJEKT = os.path.dirname(HIER)
+SCAD = os.path.join(PROJEKT, "stiftehalter.scad")
+GRENZE = 0.1   # mm²: kleinere Restflaechen sind Rundungssplitter
+
+# Name: (montiert, lokal fuer Wandpruefung, Innen-Ø)
+TEILE = {
+    "vorne": ("vorne()", "vorne()", "vorne_di"),
+    "mitte": ("platziere(mitte_w, mitte_di) becher_mitte()", "becher_mitte()", "mitte_di"),
+    "rechts": ("platziere(rechts_w, rechts_di) becher_rechts()", "becher_rechts()", "rechts_di"),
+    "links": ("platziere(links_w, links_di) becher_links()", "becher_links()", "links_di"),
+}
+HOEHEN = [2, 15, 40, 64, 90, 110, 122, 140]
+
+
+def flaeche_svg(text):
+    """Summe der Polygonflaechen eines OpenSCAD-SVG-Exports (mit Vorzeichen je Kontur)."""
+    summe = 0.0
+    for d in re.findall(r'd="([^"]+)"', text):
+        for teil in re.split(r"(?=M)", d):
+            p = [tuple(map(float, x.split(","))) for x in re.findall(r"-?[\d.e+-]+,-?[\d.e+-]+", teil)]
+            if len(p) >= 3:
+                summe += 0.5 * sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(p, p[1:] + p[:1]))
+    return abs(summe)
+
+
+def bibliothek(variante):
+    q = open(SCAD).read()
+    q = q.replace('variante = "logo_steckbar";', f'variante = "{variante}";', 1)
+    q = q.replace('part = "alles";', 'part = "keins";', 1)
+    q = q.replace('        if (variante == "logo_graviert") logo_gravur();', "", 1)
+    pfad = os.path.join(PROJEKT, f"_pruefung_{variante}.scad")
+    open(pfad, "w").write(q)
+    return pfad
+
+
+def flaeche(lib, code, tmp, name):
+    scad = os.path.join(PROJEKT, f"_pruefung_{name}.scad")
+    open(scad, "w").write(f"include <{os.path.basename(lib)}>\n{code}\n")
+    ziel = os.path.join(tmp, name + ".svg")
+    r = subprocess.run(["openscad", "-o", ziel, scad], capture_output=True, text=True, cwd=PROJEKT)
+    os.remove(scad)
+    if r.returncode != 0 or "ERROR" in r.stderr:
+        raise RuntimeError(f"OpenSCAD-Fehler bei {name}: {r.stderr[-400:]}")
+    if "empty" in r.stderr or "failed" in r.stderr.lower() or not os.path.exists(ziel):
+        return 0.0
+    return flaeche_svg(open(ziel).read())
+
+
+def schnitt(ausdruck, z):
+    return f"projection(cut=true) translate([0, 0, -{z}]) {ausdruck};"
+
+
+def main():
+    fehler = []
+    aufgaben = []
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            for variante in ["logo_steckbar", "logo_graviert"]:
+                lib = bibliothek(variante)
+                teile = dict(TEILE)
+                if variante == "logo_steckbar":
+                    teile["logo"] = ("logo_montiert() logo_basis()", None, None)
+                for z in HOEHEN:
+                    for name, (_, lokal, di) in TEILE.items():
+                        if di:
+                            code = (f"difference() {{ difference() {{ circle(d = {di} + 2*wand - 0.2); "
+                                    f"circle(d = {di} + 0.05); }} {schnitt(lokal, z)} }}")
+                            hoehe = {"vorne": "vorne_h", "mitte": "mitte_h", "rechts": "rechts_h", "links": "links_h"}[name]
+                            aufgaben.append((f"Wand {variante} {name} z={z}", lib, code, hoehe, z))
+                    namen = list(teile)
+                    for i, a in enumerate(namen):
+                        for b in namen[i + 1:]:
+                            code = f"intersection() {{ {schnitt(teile[a][0], z)} {schnitt(teile[b][0], z)} }}"
+                            aufgaben.append((f"Kollision {variante} {a}-{b} z={z}", lib, code, None, z))
+                if variante == "logo_steckbar":
+                    code = ("difference() { logo_montiert() for (pp = logo_pins) "
+                            "translate([-pp[0], pp[1], logo_t + 0.1]) cylinder(h = pin_h - 0.1, d = pin_d); "
+                            "for (pp = logo_pins) translate([pp[0], -s_front - 0.01, logo_z + pp[1]]) "
+                            "rotate([-90, 0, 0]) linear_extrude(pin_loch_t + 0.01) rotate(180) tropfen_2d(pin_loch_d); }")
+                    aufgaben.append(("Pins im Loch", lib, f"projection() {code}", None, None))
+
+            # Hoehen der Teile fuer die Wandpruefung (oberhalb der Teilhoehe ist der Ring natuerlich leer)
+            hoehen = {}
+            for h in ["vorne_h", "mitte_h", "rechts_h", "links_h"]:
+                m = re.search(rf"\b{h}\s*=\s*([\d.]+)", open(SCAD).read())
+                hoehen[h] = float(m.group(1))
+
+            def lauf(a):
+                titel, lib, code, hoehe, z = a
+                if hoehe and z >= hoehen[hoehe]:
+                    return titel, 0.0
+                name = re.sub(r"\W+", "_", titel)
+                return titel, flaeche(lib, code, tmp, name)
+
+            with ThreadPoolExecutor() as ex:
+                for titel, f in ex.map(lauf, aufgaben):
+                    if f > GRENZE:
+                        fehler.append(f"{titel}: {f:.2f} mm²")
+        finally:
+            for f in os.listdir(PROJEKT):
+                if f.startswith("_pruefung_"):
+                    os.remove(os.path.join(PROJEKT, f))
+    print(f"{len(aufgaben)} Pruefungen, {len(fehler)} Fehler")
+    for f in fehler:
+        print("  FEHLER", f)
+    return 1 if fehler else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

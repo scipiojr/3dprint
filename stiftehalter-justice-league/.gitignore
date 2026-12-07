@@ -1,0 +1,4 @@
+# Temporaere Dateien der Werkzeuge
+_export_*
+_pruefung_*
+__pycache__/

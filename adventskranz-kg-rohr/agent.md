@@ -15,11 +15,11 @@ Das README zählt die Varianten **1 und 2** (Elektronik). Im Code und in Dateina
 
 | Im README | Im Code / in Dateien |
 |---|---|
-| Variante 1: RJ45 Stern | `box_master`, `box_slave`, `niederhalter`, `esphome/adventskranz.yaml`, `bilder/schaltplan.*`, `3mf/platte_3_boxen`, `kerze_master`, `kerze_slave` |
-| Variante 2: ein ESP32 je Kerze | `teil="box_b"`, `esphome/kerze_b.*`, `bilder/schaltplan_b.*`, `3mf/boxen_b`, `werkzeuge/teste_kerze_b.cpp`, Strangrechner (früher „Variante B“) |
+| Variante 1: RJ45 Stern | `box_master`, `box_slave`, `niederhalter`, `esphome/adventskranz.yaml`, `bilder/schaltplan.*`, `3mf/variante1_*` |
+| Variante 2: ein ESP32 je Kerze | `teil="box_b"`, `esphome/kerze_b.*`, `bilder/schaltplan_b.*`, `3mf/variante2_*`, `werkzeuge/teste_kerze_b.cpp`, Strangrechner (früher „Variante B“) |
 | Gewindeausführung (Stopfen im Rohr) | SCAD-Parameter `variante = 2` (Standard); `variante = 1` ist die nicht empfohlene Ausführung mit Innengewinde in der Box (`stl/variante1/`) |
 
-Der SCAD-Parameter `variante` bedeutet also **nicht** die Elektronik-Variante. Neue Dateien mit dem Variantennamen benennen, bestehende Namen nicht ohne Not umbenennen.
+Der SCAD-Parameter `variante` bedeutet also **nicht** die Elektronik-Variante. Neue Dateien mit dem Variantennamen benennen, bestehende Namen nicht ohne Not umbenennen. 3MF-Dateien beginnen mit `variante1_`, `variante2_` oder `beide_varianten_`.
 
 ## Arbeitsweise
 

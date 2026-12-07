@@ -149,11 +149,11 @@ Im Ordner `3mf/` liegt **ein 3MF pro Druckplatte**, gedreht und für das 250 × 
 
 | Datei | Inhalt |
 |---|---|
-| `3mf/platte_1_deckel.3mf` | 4 Deckel mit Stopfen |
-| `3mf/platte_2_wachskappen.3mf` | 4 Wachskappen, jede mit eigener Form |
-| `3mf/fussplatten_pfosten.3mf`, `…_anschlag.3mf` | 4 Fußplatten für Zaunpfosten, flach / mit Höhenanschlag |
-| `3mf/fussplatten_muffe.3mf`, `…_anschlag.3mf` | dasselbe für die Muffenseite |
-| `3mf/gelaenderhalter.3mf` | 2 Geländerhalter (Klemme + Druckschraube) |
+| `3mf/beide_varianten_4_deckel.3mf` | 4 Deckel mit Stopfen |
+| `3mf/beide_varianten_4_wachskappen.3mf` | 4 Wachskappen, jede mit eigener Form |
+| `3mf/beide_varianten_4_fussplatten_pfosten.3mf`, `…_anschlag.3mf` | 4 Fußplatten für Zaunpfosten, flach / mit Höhenanschlag |
+| `3mf/beide_varianten_4_fussplatten_muffe.3mf`, `…_anschlag.3mf` | dasselbe für die Muffenseite |
+| `3mf/beide_varianten_2_gelaenderhalter.3mf` | 2 Geländerhalter (Klemme + Druckschraube) |
 
 Die Platten der Varianten stehen in den jeweiligen Abschnitten. Neu erzeugen: `python3 werkzeuge/erzeuge_3mf.py`.
 
@@ -184,11 +184,11 @@ Druckplatten (3MF, weißes PETG):
 
 | Datei | Inhalt |
 |---|---|
-| `3mf/platte_3_boxen.3mf` | 1 Master-Box + 3 Slave-Boxen |
-| `3mf/platte_4_laeufer_niederhalter.3mf` | 12 Wachsläufer (2 Sätze), 3 Niederhalter, 1 Schlüssel |
-| `3mf/kerze_master.3mf` | **alle Teile für eine Master-Kerze**: Deckel, Wachskappe, Master-Box, Fußplatte (flach), 6 Wachsläufer, Schlüssel |
-| `3mf/kerze_variante2.3mf` | **alle Teile für eine Kerze der Variante 2**: Deckel, Wachskappe, Box B, Fußplatte (flach), 6 Wachsläufer, Schlüssel (nur für die erste Kerze nötig) |
-| `3mf/kerze_slave.3mf` | **alle Teile für eine Slave-Kerze**: Deckel, Wachskappe, Slave-Box, Fußplatte (flach), 6 Wachsläufer, Niederhalter |
+| `3mf/variante1_boxen_master_slave.3mf` | 1 Master-Box + 3 Slave-Boxen |
+| `3mf/variante1_laeufer_niederhalter_schluessel.3mf` | 12 Wachsläufer (2 Sätze), 3 Niederhalter, 1 Schlüssel |
+| `3mf/variante1_kerze_master.3mf` | **alle Teile für eine Master-Kerze**: Deckel, Wachskappe, Master-Box, Fußplatte (flach), 6 Wachsläufer, Schlüssel |
+| `3mf/variante2_kerze.3mf` | **alle Teile für eine Kerze der Variante 2**: Deckel, Wachskappe, Box B, Fußplatte (flach), 6 Wachsläufer, Schlüssel (nur für die erste Kerze nötig) |
+| `3mf/variante1_kerze_slave.3mf` | **alle Teile für eine Slave-Kerze**: Deckel, Wachskappe, Slave-Box, Fußplatte (flach), 6 Wachsläufer, Niederhalter |
 
 ![Druckplatten](bilder/druckplatten.png)
 
@@ -279,7 +279,7 @@ Jede Kerze enthält einen eigenen **ESP32-C3 Super Mini**, einen Step-down-Wandl
 | Datei | Teil | Stück | Druck |
 |---|---|---|
 | `stl/box_b.stl` | Kerzen-Box 32 mm | 1 je Kerze | Boden aufs Bett, ohne Stützen |
-| `3mf/boxen_b.3mf` | 4 Boxen auf einer Platte | | |
+| `3mf/variante2_4_boxen.3mf` | 4 Boxen auf einer Platte | | |
 
 ![Box der Variante 2](bilder/box_b.png)
 

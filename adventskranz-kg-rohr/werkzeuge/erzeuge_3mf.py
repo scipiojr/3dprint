@@ -107,7 +107,7 @@ def main():
     lf = lade(os.path.join(STL, "wachslaeufer.stl"))
     sk = lade(os.path.join(STL, "schluessel.stl"))
 
-    schreibe_3mf(os.path.join(AUS, "platte_1_deckel.3mf"), "Adventskranz – 4 Deckel",
+    schreibe_3mf(os.path.join(AUS, "beide_varianten_4_deckel.3mf"), "Adventskranz – 4 Deckel",
                  [(f"Deckel Kerze {i+1}", platziere(deckel, x, y)) for i, (x, y) in enumerate(raster(4, 100))])
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -116,11 +116,11 @@ def main():
     fussplatten()
     boxen_b()
     gelaenderhalter()
-    schreibe_3mf(os.path.join(AUS, "platte_2_wachskappen.3mf"), "Adventskranz – 4 Wachskappen",
+    schreibe_3mf(os.path.join(AUS, "beide_varianten_4_wachskappen.3mf"), "Adventskranz – 4 Wachskappen",
                  [(n, platziere(m, x, y)) for (n, m), (x, y) in zip(wachs, raster(4, 100))])
 
     p = raster(4, 98)
-    schreibe_3mf(os.path.join(AUS, "platte_3_boxen.3mf"), "Adventskranz – Master- und Slave-Boxen",
+    schreibe_3mf(os.path.join(AUS, "variante1_boxen_master_slave.3mf"), "Adventskranz – Master- und Slave-Boxen",
                  [("Box Master", platziere(master, *p[0]))] +
                  [(f"Box Slave {i}", platziere(slave, *p[i])) for i in (1, 2, 3)])
 
@@ -129,7 +129,7 @@ def main():
              ("Wachsläufer Satz 2", platziere(lf, c + 42, c + 25))]
     klein += [(f"Niederhalter Slave {i+1}", platziere(nh, c - 20, c - 45 - i * 16)) for i in range(3)]
     klein += [("Schlüssel für die Box", platziere(sk, c + 62, c - 62))]
-    schreibe_3mf(os.path.join(AUS, "platte_4_laeufer_niederhalter.3mf"), "Adventskranz – Wachsläufer, Niederhalter, Schlüssel", klein)
+    schreibe_3mf(os.path.join(AUS, "variante1_laeufer_niederhalter_schluessel.3mf"), "Adventskranz – Wachsläufer, Niederhalter, Schlüssel", klein)
 
 
 def einzelkerzen(wachs_master, wachs_slave, wachs_b):
@@ -155,13 +155,13 @@ def einzelkerzen(wachs_master, wachs_slave, wachs_b):
                                      ("Wachskappe", platziere(wachs, *p[1])),
                                      (box[0], platziere(box[1], *p[2])),
                                      ("Fußplatte (flach)", platziere(fuss, *p[3]))] + raender())
-    schreibe_3mf(os.path.join(AUS, "kerze_master.3mf"), "Adventskranz – eine Master-Kerze",
+    schreibe_3mf(os.path.join(AUS, "variante1_kerze_master.3mf"), "Adventskranz – eine Master-Kerze",
                  gemeinsam(wachs_master, ("Box Master", lade(os.path.join(STL, "box_master.stl")))) +
                  [("Schlüssel für die Box", platziere(lade(os.path.join(STL, "schluessel.stl")), c, c))])
-    schreibe_3mf(os.path.join(AUS, "kerze_slave.3mf"), "Adventskranz – eine Slave-Kerze",
+    schreibe_3mf(os.path.join(AUS, "variante1_kerze_slave.3mf"), "Adventskranz – eine Slave-Kerze",
                  gemeinsam(wachs_slave, ("Box Slave", lade(os.path.join(STL, "box_slave.stl")))) +
                  [("Niederhalter", platziere(lade(os.path.join(STL, "niederhalter_slave.stl")), c, c))])
-    schreibe_3mf(os.path.join(AUS, "kerze_variante2.3mf"), "Adventskranz Variante 2 – eine komplette Kerze (ESP32 in der Kerze)",
+    schreibe_3mf(os.path.join(AUS, "variante2_kerze.3mf"), "Adventskranz Variante 2 – eine komplette Kerze (ESP32 in der Kerze)",
                  gemeinsam(wachs_b, ("Box B", lade(os.path.join(STL, "box_b.stl")))) +
                  [("Schlüssel für die Box", platziere(lade(os.path.join(STL, "schluessel.stl")), c, c))])
 
@@ -172,14 +172,14 @@ def fussplatten():
                                ("fussplatte_muffe", "Muffenseite, flach, ohne Höhenanschlag", 105),
                                ("fussplatte_muffe_anschlag", "Muffenseite, mit Höhenanschlag 40 mm", 105)):
         fp = lade(os.path.join(STL, datei + ".stl"))
-        schreibe_3mf(os.path.join(AUS, datei.replace("fussplatte", "fussplatten") + ".3mf"),
+        schreibe_3mf(os.path.join(AUS, "beide_varianten_4_" + datei.replace("fussplatte", "fussplatten") + ".3mf"),
                      f"Adventskranz – 4 Fußplatten für Zaunpfosten, {titel}",
                      [(f"Fußplatte Kerze {i+1}", platziere(fp, x, y)) for i, (x, y) in enumerate(raster(4, abst))])
 
 
 def boxen_b():
     bb = lade(os.path.join(STL, "box_b.stl"))
-    schreibe_3mf(os.path.join(AUS, "boxen_b.3mf"), "Adventskranz Variante 2 – 4 Kerzen-Boxen",
+    schreibe_3mf(os.path.join(AUS, "variante2_4_boxen.3mf"), "Adventskranz Variante 2 – 4 Kerzen-Boxen",
                  [(f"Box B Kerze {i+1}", platziere(bb, x, y)) for i, (x, y) in enumerate(raster(4, 98))])
 
 
@@ -190,7 +190,7 @@ def gelaenderhalter():
     for i, y in enumerate((70, 180)):
         teile += [(f"Klemme {i+1} (Stützen im Fenster)", platziere(kl, 80, y)),
                   (f"Druckschraube {i+1}", platziere(sr, 180, y))]
-    schreibe_3mf(os.path.join(AUS, "gelaenderhalter.3mf"),
+    schreibe_3mf(os.path.join(AUS, "beide_varianten_2_gelaenderhalter.3mf"),
                  "Adventskranz – 2 Geländerhalter (Klemme + Druckschraube, unter die Fußplatte schrauben)", teile)
 
 

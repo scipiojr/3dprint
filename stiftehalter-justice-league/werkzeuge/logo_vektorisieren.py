@@ -5,7 +5,8 @@ Aufruf (im Projektordner):  python3 -I werkzeuge/logo_vektorisieren.py [motiv ..
 Benoetigt: potrace (apt), numpy, scipy, pillow.
 
 Ein Motiv ist ein Ordner mit vorlage.jpg und motiv.json (Palette: Bildfarbe je Druckfarbe
-weiss/hellrosa/pink/dunkel, Anzeigefarben, Groesse des Mehrheitsfilters).
+weiss/hellrosa/pink/dunkel, Anzeigefarben, Groesse des Mehrheitsfilters, optional
+"umfaerben" in Bildpixeln, siehe vektorisiere()).
 Je Motiv entstehen im Motivordner:
   logo_umriss.svg, logo_hellrosa.svg, logo_pink.svg, logo_dunkel.svg   Ebenen fuer OpenSCAD
   <motiv>.svg                                                           Gesamtgrafik in Farbe
@@ -20,7 +21,7 @@ import sys
 import tempfile
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -42,6 +43,35 @@ def vektorisiere(m):
     for i in range(len(EBENEN)):
         onehot[..., i] = ndi.uniform_filter(onehot[..., i], cfg["filter"])
     lab = onehot.argmax(-1)
+
+    # Gezieltes Umfaerben (motiv.json "umfaerben"), z. B. helle Haare -> Pink wie bei den anderen:
+    # im Rechteck werden die zusammenhaengenden Flaechen der Farbe "von" zu "nach", ausser
+    #  - Flaechen, die einen der schutz_punkte enthalten (z. B. Gesicht, Hals),
+    #  - Flaechen, die ganz in schutz_in_ellipse liegen (Augen, Zaehne),
+    #  - Pixel in schutz_polygon (z. B. Stirn, wenn sie farblich mit den Haaren zusammenhaengt).
+    for u in cfg.get("umfaerben", []):
+        x0, y0, x1, y1 = u["rechteck"]
+        von, nach = EBENEN.index(u["von"]), EBENEN.index(u["nach"])
+        teil = lab[y0:y1, x0:x1]
+        flaechen, n = ndi.label(teil == von)
+        aendern = np.zeros(n + 1, bool)
+        aendern[1:] = True
+        for px, py in u.get("schutz_punkte", []):
+            aendern[flaechen[py - y0, px - x0]] = False
+        if "schutz_in_ellipse" in u:
+            cx, cy, rx, ry = u["schutz_in_ellipse"]
+            yy, xx = np.mgrid[y0:y1, x0:x1]
+            draussen = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 > 1
+            hat_draussen = np.zeros(n + 1, bool)
+            hat_draussen[np.unique(flaechen[draussen])] = True
+            aendern &= hat_draussen
+        aendern[0] = False
+        maske = aendern[flaechen]
+        if "schutz_polygon" in u:
+            bild = Image.new("1", (x1 - x0, y1 - y0), 0)
+            ImageDraw.Draw(bild).polygon([(x - x0, y - y0) for x, y in u["schutz_polygon"]], fill=1)
+            maske &= ~np.array(bild, bool)
+        teil[maske] = nach
 
     # Hintergrund = Weiss, das mit dem Bildrand verbunden ist
     cc, _ = ndi.label(lab == 0)

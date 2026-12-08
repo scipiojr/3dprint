@@ -27,9 +27,9 @@ Stiftehalter aus vier Bechern: innen rund, außen facettiert im Low-Poly-Look. D
 | `stiftehalter_logo_pla_becher_petg.3mf` | **Druckfertiges Projekt** für den Anycubic Kobra S1 (Bambu Studio / Anycubic Slicer Next), Variante „Logo steckbar“: Platte 1 Logo in PLA (4 Farben), Platte 2 alle vier Becher in PETG |
 | `stl/gemeinsam/becher_mitte.stl`, `becher_links.stl`, `becher_rechts.stl` | Becher für beide Varianten |
 | `stl/variante_logo_steckbar/vorne_mit_pinloechern.stl` | vorderer Becher mit Pin-Löchern |
-| `stl/variante_logo_steckbar/logo_basis.stl` + `logo_weiss/hellrosa/pink/dunkel.stl` | Logo: Grundplatte mit Pins + 4 Farbschichten (zusammen als **ein** Objekt mit mehreren Teilen laden) |
+| `stl/logos/silhouette/logo_basis.stl` + `logo_weiss/hellrosa/pink/dunkel.stl` | Logo: Grundplatte mit Pins + 4 Farbschichten (zusammen als **ein** Objekt mit mehreren Teilen laden) |
 | `stl/variante_logo_graviert/vorne_logo_graviert.stl` | vorderer Becher mit Logo-Relief |
-| `logo/justice_league_logo.svg` | Logo als Vektorgrafik (4 Farben) |
+| `logo/silhouette/silhouette.svg` | Logo als Vektorgrafik (4 Farben) |
 
 Alle STL-Dateien sind nach dem Neuladen wasserdicht.
 
@@ -51,6 +51,15 @@ Alle STL-Dateien sind nach dem Neuladen wasserdicht.
 - **Drucker- und Prozesseinstellungen** stammen aus dem eigenen Projekt `biomuell-einsatz/biomuell_system.3mf` (Kobra S1 0.4, 0.16mm Standard). Das PETG ist dort übernommen. Die PLA-Werte entstehen aus dem PETG-Slot, wo sich die Kobra-S1-Presets für PLA und PETG unterscheiden: 205/215 °C, Bett 55 °C, Lüfter 100 % u. a. (OrcaSlicer-Profile). Falls die PLA-Slots im Slicer als „geändert“ erscheinen: im Filament-Dropdown das Preset „Anycubic PLA @Anycubic Kobra S1 0.4 nozzle“ neu wählen, dann gelten die eigenen Werte.
 - Spülmengen sind grob vorbelegt (dunkel → hell mehr). Im Slicer über „Spülmengen“ neu berechnen lassen.
 
+## Logo-Motive und private Dateien
+
+Jedes Logo-Motiv ist ein Ordner mit `vorlage.jpg` (Bild) und `motiv.json` (welche Bildfarbe zu welcher der vier Druckfarben gehört). `werkzeuge/logo_vektorisieren.py` erzeugt daraus die SVG-Ebenen. Alle Werkzeuge finden die Motive selbst:
+
+- `logo/<motiv>/` – öffentlich, hier nur `silhouette`.
+- `privat/logo/<motiv>/` – **private Motive** (z. B. Bilder mit Personen). Der Ordner `privat/` steht in `.gitignore` und wird nie ins Repository übernommen. Ausgaben dazu landen ebenfalls in `privat/` (`privat/stl/logos/`, `privat/bilder/`, `privat/stiftehalter_alle_logos_pla_becher_petg.3mf` mit einer Platte je Logo).
+
+Alle Motive nutzen dieselben vier PLA-Farben (Weiß, Hellrosa, Pink, Dunkel), passen also ohne Umstecken in den ACE. In OpenSCAD wählt man ein Motiv mit `logo_motiv` (und für private Motive `logo_ordner = "privat/logo/"`).
+
 ## Zusammenbau
 
 1. Becher mitte, links und rechts jeweils von oben auf die Schienen des vorderen Bechers schieben, bis sie auf dem Tisch stehen.
@@ -67,11 +76,11 @@ Alle STL-Dateien sind nach dem Neuladen wasserdicht.
 ```
 pip install --break-system-packages numpy scipy pillow trimesh manifold3d matplotlib
 apt install openscad potrace xvfb
-python3 -I werkzeuge/logo_vektorisieren.py logo/logo_vorlage.jpg logo   # nur wenn sich das Logo ändert
-python3 -I werkzeuge/export_alle.py      # stl/
-python3 -I werkzeuge/pruefung.py         # Wand, Kollisionen, Pins (ca. 3 Minuten)
-python3 -I werkzeuge/erzeuge_3mf.py      # 3MF
-python3 -I werkzeuge/bilder.py           # bilder/
+python3 -I werkzeuge/logo_vektorisieren.py   # nur wenn sich ein Logo ändert (alle Motive)
+python3 -I werkzeuge/export_alle.py          # stl/ (und privat/stl/)
+python3 -I werkzeuge/pruefung.py             # Wand, Kollisionen, Pins (ca. 3 Minuten je Motiv)
+python3 -I werkzeuge/erzeuge_3mf.py          # 3MF (--privat: zusätzlich die mit allen Logos)
+python3 -I werkzeuge/bilder.py               # bilder/ (--privat: auch privat/bilder/)
 ```
 
 `stiftehalter.scad` ist die Quelle für alle Teile (Parameter am Anfang der Datei, `variante` und `part` wählen die Ausgabe).

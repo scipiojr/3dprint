@@ -16,6 +16,8 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 HIER = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HIER)
+from motive import motive   # noqa: E402
 PROJEKT = os.path.dirname(HIER)
 SCAD = os.path.join(PROJEKT, "stiftehalter.scad")
 GRENZE = 0.1   # mm²: kleinere Restflaechen sind Rundungssplitter
@@ -28,6 +30,7 @@ TEILE = {
     "links": ("platziere(links_w, links_di) becher_links()", "becher_links()", "links_di"),
 }
 HOEHEN = [2, 15, 40, 64, 90, 110, 122, 140]
+MOTIVE = [(m["name"], m["logo_ordner"]) for m in motive()]   # inkl. privat/logo/, falls vorhanden
 
 
 def flaeche_svg(text):
@@ -41,26 +44,35 @@ def flaeche_svg(text):
     return abs(summe)
 
 
-def bibliothek(variante):
+def bibliothek(variante, motiv="silhouette", ordner="logo/"):
     q = open(SCAD).read()
     q = q.replace('variante = "logo_steckbar";', f'variante = "{variante}";', 1)
+    q = q.replace('logo_motiv  = "silhouette";', f'logo_motiv  = "{motiv}";', 1)
+    q = q.replace('logo_ordner = "logo/";', f'logo_ordner = "{ordner}";', 1)
     q = q.replace('part = "alles";', 'part = "keins";', 1)
     q = q.replace('        if (variante == "logo_graviert") logo_gravur();', "", 1)
-    pfad = os.path.join(PROJEKT, f"_pruefung_{variante}.scad")
+    pfad = os.path.join(PROJEKT, f"_pruefung_{variante}_{motiv}.scad")
     open(pfad, "w").write(q)
     return pfad
 
 
 def flaeche(lib, code, tmp, name):
+    drei_d = code.startswith("3D:")          # 3D-Pruefung: Restvolumen (mm³) statt Restflaeche
+    code = code[3:] if drei_d else code
     scad = os.path.join(PROJEKT, f"_pruefung_{name}.scad")
     open(scad, "w").write(f"include <{os.path.basename(lib)}>\n{code}\n")
-    ziel = os.path.join(tmp, name + ".svg")
+    ziel = os.path.join(tmp, name + (".stl" if drei_d else ".svg"))
     r = subprocess.run(["openscad", "-o", ziel, scad], capture_output=True, text=True, cwd=PROJEKT)
     os.remove(scad)
-    if r.returncode != 0 or "ERROR" in r.stderr:
-        raise RuntimeError(f"OpenSCAD-Fehler bei {name}: {r.stderr[-400:]}")
-    if "empty" in r.stderr or "failed" in r.stderr.lower() or not os.path.exists(ziel):
+    # Leeres Ergebnis = nichts ueberlappt / nichts fehlt. "Projection() failed" heisst: das Teil
+    # hat in dieser Hoehe keinen Querschnitt (ueber seiner Oberkante), die Schnittmenge ist leer.
+    if "top level object is empty" in r.stderr or "Projection() failed" in r.stderr:
         return 0.0
+    if r.returncode != 0 or "ERROR" in r.stderr or not os.path.exists(ziel):
+        raise RuntimeError(f"OpenSCAD-Fehler bei {name}: {r.stderr[-400:]}")
+    if drei_d:
+        import trimesh
+        return abs(trimesh.load(ziel, force="mesh").volume)
     return flaeche_svg(open(ziel).read())
 
 
@@ -95,7 +107,24 @@ def main():
                             "translate([-pp[0], pp[1], logo_t + 0.1]) cylinder(h = pin_h - 0.1, d = pin_d); "
                             "for (pp = logo_pins) translate([pp[0], -s_front - 0.01, logo_z + pp[1]]) "
                             "rotate([-90, 0, 0]) linear_extrude(pin_loch_t + 0.01) rotate(180) tropfen_2d(pin_loch_d); }")
-                    aufgaben.append(("Pins im Loch", lib, f"projection() {code}", None, None))
+                    aufgaben.append(("Pins im Loch", lib, f"3D:{code}", None, None))
+
+            for motiv, ordner in MOTIVE:
+                lib = bibliothek("logo_steckbar", motiv, ordner)
+                for z in HOEHEN:
+                    for name, (ausdruck, _, _) in TEILE.items():
+                        code = (f"intersection() {{ {schnitt('logo_montiert() logo_basis()', z)} "
+                                f"{schnitt(ausdruck, z)} }}")
+                        aufgaben.append((f"Kollision logo_{motiv} logo-{name} z={z}", lib, code, None, z))
+                code = ("difference() { logo_montiert() for (pp = logo_pins) "
+                        "translate([-pp[0], pp[1], logo_t + 0.1]) cylinder(h = pin_h - 0.1, d = pin_d); "
+                        "for (pp = logo_pins) translate([pp[0], -s_front - 0.01, logo_z + pp[1]]) "
+                        "rotate([-90, 0, 0]) linear_extrude(pin_loch_t + 0.01) rotate(180) tropfen_2d(pin_loch_d); }")
+                aufgaben.append((f"Pins im Loch {motiv}", lib, f"3D:{code}", None, None))
+                # Pins muessen ganz auf der Logoplatte sitzen
+                code = ("difference() { for (pp = logo_pins) translate([-pp[0], pp[1]]) circle(d = pin_d + 2); "
+                        "mirror([1, 0]) logo_flaeche(\"umriss\", logo_b); }")
+                aufgaben.append((f"Pins auf der Platte {motiv}", lib, code, None, None))
 
             # Hoehen der Teile fuer die Wandpruefung (oberhalb der Teilhoehe ist der Ring natuerlich leer)
             hoehen = {}

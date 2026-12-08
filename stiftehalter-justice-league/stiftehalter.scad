@@ -3,8 +3,8 @@
 // innen rund, außen facettiert · Schwalbenschwanz-Verbindungen
 // Logo steckbar (überstehend, AMS) oder als Relief graviert
 // =====================================================================
-// Benötigt: logo/logo_umriss.svg, logo_hellrosa.svg, logo_pink.svg, logo_dunkel.svg
-// (erzeugt von werkzeuge/logo_vektorisieren.py aus logo/logo_vorlage.jpg)
+// Benötigt: <logo_ordner><motiv>/logo_umriss.svg, logo_hellrosa.svg, logo_pink.svg, logo_dunkel.svg
+// (erzeugt von werkzeuge/logo_vektorisieren.py aus <motiv>/vorlage.jpg)
 // Tipp: OpenSCAD 2024+ mit Feature "manifold" rendert in Sekunden.
 // =====================================================================
 
@@ -12,6 +12,12 @@
 // "logo_steckbar" -> Logo als eigenes Mehrfarbteil, auf 3 verdeckten Pins
 // "logo_graviert" -> Logo als Relief in die Frontfläche graviert
 variante = "logo_steckbar";
+
+// Logo-Motiv = Ordnername unter logo_ordner ("silhouette" = Heldin mit Umhang).
+// Private Motive liegen in privat/logo/ (nicht im öffentlichen Repo):
+//   logo_ordner = "privat/logo/"; logo_motiv = "<name>";
+logo_ordner = "logo/";
+logo_motiv  = "silhouette";
 
 // "alles" | "vorne" | "becher_mitte" | "becher_rechts" | "becher_links"
 // "logo_basis" | "logo_weiss" | "logo_hellrosa" | "logo_pink" | "logo_dunkel" | "logo_komplett"
@@ -70,10 +76,9 @@ s_front         = 62;   // Abstand des Frontfelds (liegt vor allen Facetten)
 function s_becher(di) = di/2 + wand + sw_t + sw_spiel + 2; // Nut im Becher
 
 // ---------------- LOGO ----------------
-logo_svg_b  = 100;
-logo_svg_h  = 96.1165;
+logo_svg_b  = 100;   // alle Logo-SVGs: 100 x 100 mm, Logo mittig
 
-logo_b        = 100;   // steckbares Logo: Breite (verdeckt das 70-mm-Pinfeld komplett)
+logo_b        = 100;   // steckbares Logo: größte Ausdehnung (verdeckt das 70-mm-Pinfeld komplett)
 logo_z        = 64;
 logo_farbe_t  = 0.6;
 logo_basis_t  = 2.6;
@@ -219,7 +224,7 @@ module vorne() {
 // =====================================================================
 module logo_svg(name, breite) {
     scale(breite / logo_svg_b)
-        translate([-logo_svg_b/2, -logo_svg_h/2]) import(str("logo/logo_", name, ".svg"));
+        translate([-logo_svg_b/2, -logo_svg_b/2]) import(str(logo_ordner, logo_motiv, "/logo_", name, ".svg"));
 }
 module logo_flaeche(name, breite) {   // Farbflächen ohne Überlappung
     if (name == "dunkel") logo_svg("dunkel", breite);

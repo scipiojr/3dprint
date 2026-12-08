@@ -1,0 +1,33 @@
+{
+  "quelle": "vorlage.jpg",
+  "titel": "Heldin mit Umhang (Ursprungslogo)",
+  "filter": 5,
+  "palette": [
+    [
+      250,
+      250,
+      250
+    ],
+    [
+      246,
+      168,
+      205
+    ],
+    [
+      222,
+      36,
+      118
+    ],
+    [
+      92,
+      6,
+      50
+    ]
+  ],
+  "anzeige": [
+    "#FFFFFF",
+    "#F6A8CD",
+    "#DE2476",
+    "#5C0632"
+  ]
+}

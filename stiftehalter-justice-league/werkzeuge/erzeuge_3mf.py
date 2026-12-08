@@ -1,12 +1,16 @@
-"""Baut stiftehalter_logo_pla_becher_petg.3mf (Bambu-Studio-/Anycubic-Slicer-Next-Projekt).
+"""Baut die 3MF-Projekte (Bambu-Studio-/Anycubic-Slicer-Next-Format).
 
-Aufruf (im Projektordner, nach export_alle.py):  python3 -I werkzeuge/erzeuge_3mf.py
+Aufruf (im Projektordner, nach export_alle.py):
+  python3 -I werkzeuge/erzeuge_3mf.py           -> stiftehalter_logo_pla_becher_petg.3mf
+                                                   (nur oeffentliche Logo-Motive aus logo/)
+  python3 -I werkzeuge/erzeuge_3mf.py --privat  -> privat/stiftehalter_alle_logos_pla_becher_petg.3mf
+                                                   (zusaetzlich alle Motive aus privat/logo/)
 Benoetigt: numpy, trimesh.
 
 Inhalt:
-  Platte 1 "Logo PLA":    Logo (steckbare Variante) als ein Objekt mit 5 Teilen,
-                          Filament 1 Weiss, 2 Hellrosa, 3 Pink, 4 Dunkel (alle PLA)
-  Platte 2 "Becher PETG": vorderer Becher mit Pin-Loechern, Becher mitte/links/rechts,
+  je Logo-Motiv eine Platte "Logo <Motiv>": Logo (steckbare Variante) als ein Objekt mit
+                          5 Teilen, Filament 1 Weiss, 2 Hellrosa, 3 Pink, 4 Dunkel (alle PLA)
+  letzte Platte "Becher PETG": vorderer Becher mit Pin-Loechern, Becher mitte/links/rechts,
                           Filament 5 (PETG)
 
 Die Druckereinstellungen stammen aus einem echten Projekt der Nutzerin
@@ -17,7 +21,9 @@ Anycubic-Kobra-S1-Presets fuer PLA und PETG unterscheiden (OrcaSlicer-Profile),
 werden auf die PLA-Werte gesetzt (Tabelle PLA_AENDERUNGEN).
 """
 import json
+import math
 import os
+import sys
 import uuid
 import zipfile
 
@@ -26,13 +32,24 @@ import trimesh
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 PROJEKT = os.path.dirname(HIER)
-STL = os.path.join(PROJEKT, "stl")
-ZIEL = os.path.join(PROJEKT, "stiftehalter_logo_pla_becher_petg.3mf")
+sys.path.insert(0, HIER)
+from motive import motive   # noqa: E402
+ZIEL_OEFFENTLICH = os.path.join(PROJEKT, "stiftehalter_logo_pla_becher_petg.3mf")
+ZIEL_PRIVAT = os.path.join(PROJEKT, "privat", "stiftehalter_alle_logos_pla_becher_petg.3mf")
 VORLAGE = os.path.join(HIER, "vorlage", "kobra_s1_project_settings.json")
 APP = "BambuStudio-2.0.0.3"          # Version des Slicers der Nutzerin (aus der Vorlage)
 
 BETT = 250.0                          # Kobra S1: 250 x 250
 PLATTEN_ABSTAND_X = 314.4             # Plattenraster im Slicer (aus biomuell_system.3mf gemessen)
+PLATTEN_ABSTAND_Y = 328.8
+
+
+def platten_ursprung(platte, anzahl):
+    """Lage von Platte (1-basiert) im Raster des Slicers: Spalten = aufgerundete Wurzel."""
+    wurzel = math.sqrt(anzahl)
+    spalten = round(wurzel) + (1 if wurzel > round(wurzel) else 0)
+    i = platte - 1
+    return (i % spalten) * PLATTEN_ABSTAND_X, -(i // spalten) * PLATTEN_ABSTAND_Y
 
 PLA = "Anycubic PLA @Anycubic Kobra S1 0.4 nozzle"
 FILAMENTE = [  # (Name fuer README, Farbe, Typ)
@@ -123,7 +140,7 @@ def helligkeit(hexfarbe):
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
-def projekt_config():
+def projekt_config(logo_platten):
     c = json.load(open(VORLAGE))
     n = len(FILAMENTE)
     for k, v in list(c.items()):
@@ -151,38 +168,48 @@ def projekt_config():
                 matrix.append(str(int(round(150 + 500 * max(0.0, helligkeit(fj) - helligkeit(fi))))))
     c["flush_volumes_matrix"] = matrix
     c["flush_volumes_vector"] = ["140"] * (2 * n)
-    # Spuelturm Platte 1 in die Ecke hinten links (Logo liegt mittig)
-    c["wipe_tower_x"][0] = "20"
-    c["wipe_tower_y"][0] = "200"
+    # Spuelturm auf den Logo-Platten in die Ecke hinten links (Logo liegt mittig)
+    for i in range(logo_platten):
+        c["wipe_tower_x"][i] = "20"
+        c["wipe_tower_y"][i] = "200"
     return c
 
 
 def lade(datei):
-    t = trimesh.load(os.path.join(STL, datei), force="mesh")
+    t = trimesh.load(os.path.join(PROJEKT, datei), force="mesh")
     t.merge_vertices()
     assert t.is_watertight, datei + " ist nicht dicht"
     return t
 
 
 # Objekte: (Name, Platte, Position auf der Platte (Mitte x, y), Einstellungen, [(Teil, Datei, Filament)])
-LOGO_TEILE = [
-    ("Logo Grundplatte", "variante_logo_steckbar/logo_basis.stl", 1),
-    ("Logo Weiss", "variante_logo_steckbar/logo_weiss.stl", 1),
-    ("Logo Hellrosa", "variante_logo_steckbar/logo_hellrosa.stl", 2),
-    ("Logo Pink", "variante_logo_steckbar/logo_pink.stl", 3),
-    ("Logo Dunkel", "variante_logo_steckbar/logo_dunkel.stl", 4),
-]
+LOGO_EINST = {"enable_support": "0", "layer_height": "0.2", "sparse_infill_density": "100%"}
 BECHER_EINST = {"enable_support": "0", "wall_loops": "3"}
-OBJEKTE = [
-    ("Logo (PLA, Sichtseite unten)", 1, (125, 125),
-     {"enable_support": "0", "layer_height": "0.2", "sparse_infill_density": "100%"}, LOGO_TEILE),
-    ("Becher vorne (Logo)", 2, (68, 72), BECHER_EINST,
-     [("Becher vorne", "variante_logo_steckbar/vorne_mit_pinloechern.stl", 5)]),
-    ("Becher mitte", 2, (186, 70), BECHER_EINST, [("Becher mitte", "gemeinsam/becher_mitte.stl", 5)]),
-    ("Becher links", 2, (62, 188), BECHER_EINST, [("Becher links", "gemeinsam/becher_links.stl", 5)]),
-    ("Becher rechts", 2, (172, 188), BECHER_EINST, [("Becher rechts", "gemeinsam/becher_rechts.stl", 5)]),
-]
-PLATTEN = {1: "Logo PLA", 2: "Becher PETG"}
+
+
+def aufbau(privat):
+    """Objekte und Platten: je Logo-Motiv eine Platte, danach die Becher-Platte."""
+    logos = [m for m in motive(nur_oeffentlich=not privat)]
+    objekte, platten = [], {}
+    for nr, m in enumerate(logos, start=1):
+        titel = m["name"].capitalize()
+        d = m["stl_ordner"]
+        teile = [("Logo Grundplatte", f"{d}/logo_basis.stl", 1), ("Logo Weiss", f"{d}/logo_weiss.stl", 1),
+                 ("Logo Hellrosa", f"{d}/logo_hellrosa.stl", 2), ("Logo Pink", f"{d}/logo_pink.stl", 3),
+                 ("Logo Dunkel", f"{d}/logo_dunkel.stl", 4)]
+        name = "Logo (PLA, Sichtseite unten)" if len(logos) == 1 else f"Logo {titel} (PLA, Sichtseite unten)"
+        objekte.append((name, nr, (125, 125), LOGO_EINST, teile))
+        platten[nr] = "Logo PLA" if len(logos) == 1 else f"Logo {titel} PLA"
+    b = len(logos) + 1
+    objekte += [
+        ("Becher vorne (Logo)", b, (68, 72), BECHER_EINST,
+         [("Becher vorne", "stl/variante_logo_steckbar/vorne_mit_pinloechern.stl", 5)]),
+        ("Becher mitte", b, (186, 70), BECHER_EINST, [("Becher mitte", "stl/gemeinsam/becher_mitte.stl", 5)]),
+        ("Becher links", b, (62, 188), BECHER_EINST, [("Becher links", "stl/gemeinsam/becher_links.stl", 5)]),
+        ("Becher rechts", b, (172, 188), BECHER_EINST, [("Becher rechts", "stl/gemeinsam/becher_rechts.stl", 5)]),
+    ]
+    platten[b] = "Becher PETG"
+    return objekte, platten, len(logos)
 
 NS = ('xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" '
       'xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" '
@@ -205,7 +232,9 @@ def mesh_xml(oid, t):
             f'    </vertices>\n    <triangles>\n{f}\n    </triangles>\n   </mesh>\n  </object>\n')
 
 
-def main():
+def main(privat=False):
+    OBJEKTE, PLATTEN, logo_platten = aufbau(privat)
+    ZIEL = ZIEL_PRIVAT if privat else ZIEL_OEFFENTLICH
     dateien = {}
     haupt_objekte, build, rels, einst_xml, platten_inhalt = [], [], [], [], {p: [] for p in PLATTEN}
     naechste_id = 1
@@ -233,9 +262,10 @@ def main():
         oid = naechste_id; naechste_id += 1
         haupt_objekte.append(f'  <object id="{oid}" p:UUID="{neue_uuid()}" type="model">\n   <components>\n'
                              + "\n".join(komponenten) + "\n   </components>\n  </object>\n")
-        x = cx + (platte - 1) * PLATTEN_ABSTAND_X
+        ux, uy = platten_ursprung(platte, len(PLATTEN))
+        x, y = cx + ux, cy + uy
         build.append(f'  <item objectid="{oid}" p:UUID="{neue_uuid()}" '
-                     f'transform="1 0 0 0 1 0 0 0 1 {x:.4f} {cy:.4f} 0" printable="1"/>')
+                     f'transform="1 0 0 0 1 0 0 0 1 {x:.4f} {y:.4f} 0" printable="1"/>')
         e = [f'  <object id="{oid}">', f'    <metadata key="name" value="{name}"/>',
              f'    <metadata key="extruder" value="{teil_ids[0][2]}"/>']
         e += [f'    <metadata key="{k}" value="{v}"/>' for k, v in einst.items()]
@@ -280,7 +310,7 @@ def main():
         platten_xml.append("\n".join(x))
     dateien["Metadata/model_settings.config"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<config>\n'
                                                  + "\n".join(einst_xml) + "\n" + "\n".join(platten_xml) + "\n</config>\n")
-    dateien["Metadata/project_settings.config"] = json.dumps(projekt_config(), indent=4, ensure_ascii=False)
+    dateien["Metadata/project_settings.config"] = json.dumps(projekt_config(logo_platten), indent=4, ensure_ascii=False)
 
     reihenfolge = ["[Content_Types].xml", "_rels/.rels", "3D/3dmodel.model", "3D/_rels/3dmodel.model.rels"] + rels + \
                   ["Metadata/model_settings.config", "Metadata/project_settings.config"]
@@ -293,4 +323,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(privat="--privat" in sys.argv[1:])

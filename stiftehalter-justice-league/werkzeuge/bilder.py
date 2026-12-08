@@ -1,14 +1,18 @@
 """Erzeugt die Bilder in bilder/.
 
-Aufruf (im Projektordner):  python3 -I werkzeuge/bilder.py
+Aufruf (im Projektordner):  python3 -I werkzeuge/bilder.py [--privat]
 Benoetigt: OpenSCAD + xvfb-run, Python mit numpy, matplotlib, pillow.
 
   uebersicht.png   Gesamtansicht beider Varianten und das Vorderteil (OpenSCAD-Vorschau)
   logo_rueckseite.png  Logo-Grundplatte mit den drei Pins
-  3mf_platten.png  Draufsicht der beiden Druckplatten, direkt aus der 3MF gelesen
+  3mf_platten.png  Draufsicht der Druckplatten, direkt aus der 3MF gelesen
                    (Farbe = zugewiesenes Filament)
+Mit --privat zusaetzlich in privat/bilder/: logos.png (alle Motive als Vektorgrafik) und
+3mf_platten.png der privaten 3MF.
 """
+import sys
 import json
+import math
 import os
 import re
 import subprocess
@@ -28,6 +32,9 @@ PROJEKT = os.path.dirname(HIER)
 SCAD = os.path.join(PROJEKT, "stiftehalter.scad")
 BILDER = os.path.join(PROJEKT, "bilder")
 DREI_MF = os.path.join(PROJEKT, "stiftehalter_logo_pla_becher_petg.3mf")
+DREI_MF_PRIVAT = os.path.join(PROJEKT, "privat", "stiftehalter_alle_logos_pla_becher_petg.3mf")
+sys.path.insert(0, HIER)
+from motive import motive   # noqa: E402
 NS = {"m": "http://schemas.microsoft.com/3dmanufacturing/core/2015/02",
       "p": "http://schemas.microsoft.com/3dmanufacturing/production/2015/06"}
 
@@ -70,8 +77,8 @@ def uebersicht(tmp):
     zuschneiden(Image.open(d).convert("RGB")).save(os.path.join(BILDER, "logo_rueckseite.png"))
 
 
-def platten_aus_3mf():
-    z = zipfile.ZipFile(DREI_MF)
+def platten_aus_3mf(datei):
+    z = zipfile.ZipFile(datei)
     cfg = json.loads(z.read("Metadata/project_settings.config"))
     farben = cfg["filament_colour"]
     typen = cfg["filament_type"]
@@ -103,13 +110,19 @@ def platten_aus_3mf():
                    v + lage[o.get("id")], f, farben, typen)
 
 
-def platten_bild():
+def platten_bild(datei, ziel):
     from matplotlib.patches import Rectangle
-    daten = list(platten_aus_3mf())
+    daten = list(platten_aus_3mf(datei))
+    from erzeuge_3mf import platten_ursprung
     platten = sorted({d[0] for d in daten})
-    fig, achsen = plt.subplots(1, len(platten), figsize=(7 * len(platten), 7.4))
+    spalten = min(len(platten), 3)
+    zeilen = math.ceil(len(platten) / spalten)
+    fig, achsen = plt.subplots(zeilen, spalten, figsize=(7 * spalten, 7.4 * zeilen), squeeze=False)
+    achsen = achsen.ravel()
+    for ax in achsen[len(platten):]:
+        ax.axis("off")
     for ax, (pid, pname) in zip(achsen, platten):
-        x0 = (pid - 1) * 314.4
+        x0, y0 = platten_ursprung(pid, len(platten))
         ax.add_patch(Rectangle((0, 0), 250, 250, fill=False, lw=1.5, ec="0.3"))
         genutzt = set()
         # Platte mit Logo von unten zeigen (Sichtseite liegt auf dem Bett): tiefste Flaechen zuletzt,
@@ -119,6 +132,7 @@ def platten_bild():
                 (d for d in daten if d[0][0] == pid), key=lambda d: d[3][:, 2].max(), reverse=von_unten):
             tri = v[f].copy()
             tri[:, :, 0] -= x0
+            tri[:, :, 1] -= y0
             if von_unten:
                 tri[:, :, 0] = 250 - tri[:, :, 0]
             hoehe = tri[:, :, 2].mean(1)
@@ -127,7 +141,7 @@ def platten_bild():
             ax.add_collection(PolyCollection(poly, facecolors=farben[fil - 1], edgecolors="none"))
             genutzt.add(fil)
             if not von_unten:
-                ax.text(v[:, 0].mean() - x0, min(v[:, 1].max() + 3, 247), name, ha="center", va="bottom", fontsize=9)
+                ax.text(v[:, 0].mean() - x0, min(v[:, 1].max() - y0 + 3, 247), name, ha="center", va="bottom", fontsize=9)
         legende = [f"F{i}: {typen[i - 1]} {farben[i - 1]}" for i in sorted(genutzt)]
         sicht = " – von unten (Sichtseite auf dem Bett)" if von_unten else " – Draufsicht"
         ax.set_title(f"Platte {pid} „{pname}“{sicht}\n" + ", ".join(legende), fontsize=10)
@@ -137,18 +151,36 @@ def platten_bild():
         ax.set_facecolor("#E8E8E8")
         ax.set_xlabel("x [mm]")
         ax.set_ylabel("y [mm]")
-    fig.suptitle("stiftehalter_logo_pla_becher_petg.3mf, aus der Datei zurückgelesen (Bett 250 × 250 mm, Farbe = Filament)")
+    fig.suptitle(f"{os.path.basename(datei)}, aus der Datei zurückgelesen (Bett 250 × 250 mm, Farbe = Filament)")
     fig.tight_layout()
-    fig.savefig(os.path.join(BILDER, "3mf_platten.png"), dpi=110)
+    fig.savefig(ziel, dpi=110)
 
 
-def main():
+def logo_bild(ziel):
+    """Alle Motive als Vektorgrafik nebeneinander (Anzeigefarben aus motiv.json)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        pfade = []
+        for m in motive():
+            png = os.path.join(tmp, m["name"] + ".png")
+            subprocess.run(["rsvg-convert", "-w", "700", "-b", "#BBBBBB", "-o", png,
+                            os.path.join(m["ordner"], m["name"] + ".svg")], check=True)
+            pfade.append(png)
+        nebeneinander(pfade, ziel)
+
+
+def main(privat=False):
     os.makedirs(BILDER, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         uebersicht(tmp)
-    platten_bild()
+    platten_bild(DREI_MF, os.path.join(BILDER, "3mf_platten.png"))
     print("Bilder in", BILDER)
+    if privat:
+        ordner = os.path.join(PROJEKT, "privat", "bilder")
+        os.makedirs(ordner, exist_ok=True)
+        logo_bild(os.path.join(ordner, "logos.png"))
+        platten_bild(DREI_MF_PRIVAT, os.path.join(ordner, "3mf_platten.png"))
+        print("Private Bilder in", ordner)
 
 
 if __name__ == "__main__":
-    main()
+    main(privat="--privat" in sys.argv[1:])

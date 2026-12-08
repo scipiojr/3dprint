@@ -1,4 +1,4 @@
-"""Exportiert alle Druckteile aus stiftehalter.scad nach stl/.
+"""Exportiert alle Druckteile aus stiftehalter.scad nach stl/ (private Logos nach privat/stl/).
 
 Aufruf (im Projektordner):  python3 -I werkzeuge/export_alle.py
 Benoetigt: OpenSCAD (2021.01 reicht), Python mit numpy, trimesh, manifold3d.
@@ -19,6 +19,8 @@ import trimesh
 import manifold3d as m
 
 HIER = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HIER)
+from motive import motive   # noqa: E402
 PROJEKT = os.path.dirname(HIER)
 SCAD = os.path.join(PROJEKT, "stiftehalter.scad")
 STL = os.path.join(PROJEKT, "stl")
@@ -29,12 +31,13 @@ TEILE = [
     ("gemeinsam/becher_links.stl", "logo_steckbar", "becher_links"),
     ("gemeinsam/becher_rechts.stl", "logo_steckbar", "becher_rechts"),
     ("variante_logo_steckbar/vorne_mit_pinloechern.stl", "logo_steckbar", "vorne"),
-    ("variante_logo_steckbar/logo_basis.stl", "logo_steckbar", "logo_basis"),
-    ("variante_logo_steckbar/logo_weiss.stl", "logo_steckbar", "logo_weiss"),
-    ("variante_logo_steckbar/logo_hellrosa.stl", "logo_steckbar", "logo_hellrosa"),
-    ("variante_logo_steckbar/logo_pink.stl", "logo_steckbar", "logo_pink"),
-    ("variante_logo_steckbar/logo_dunkel.stl", "logo_steckbar", "logo_dunkel"),
 ]
+# Steckbares Logo: je Motiv (logo/ und privat/logo/) Grundplatte mit Pins + 4 Farbschichten.
+# Ziel relativ zum Projektordner, damit private Motive in privat/stl/ landen.
+LOGO_TEILE = ["logo_basis", "logo_weiss", "logo_hellrosa", "logo_pink", "logo_dunkel"]
+TEILE = [("stl/" + t[0],) + t[1:] for t in TEILE]
+TEILE += [(f"{mo['stl_ordner']}/{t}.stl", "logo_steckbar", t, mo["name"], mo["logo_ordner"])
+          for mo in motive() for t in LOGO_TEILE]
 
 
 def openscad(scad, ziel, defs=()):
@@ -57,9 +60,12 @@ def manifold_aus(pfad):
 
 
 def exportiere_teil(eintrag):
-    datei, variante, part = eintrag
-    ziel = os.path.join(STL, datei)
-    openscad(SCAD, ziel, [f'variante="{variante}"', f'part="{part}"'])
+    datei, variante, part = eintrag[:3]
+    motiv, ordner = eintrag[3:5] if len(eintrag) > 3 else ("silhouette", "logo/")
+    ziel = os.path.join(PROJEKT, datei)
+    os.makedirs(os.path.dirname(ziel), exist_ok=True)
+    openscad(SCAD, ziel, [f'variante="{variante}"', f'part="{part}"', f'logo_motiv="{motiv}"',
+                          f'logo_ordner="{ordner}"'])
     return datei
 
 

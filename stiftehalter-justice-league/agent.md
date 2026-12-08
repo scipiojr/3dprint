@@ -10,6 +10,12 @@ Arbeitsanweisung und Projektstand für KI-Agenten. Sprache mit dem Nutzer: **Deu
 - **`stiftehalter.scad` ist die Quelle.** Nach jeder Geometrieänderung: `werkzeuge/export_alle.py`, `werkzeuge/pruefung.py` (muss 0 Fehler melden), `werkzeuge/erzeuge_3mf.py`, `werkzeuge/bilder.py`, alles mitcommitten.
 - Werkzeuge: OpenSCAD 2021.01 (CGAL), Python mit numpy, scipy, pillow, trimesh, manifold3d, matplotlib; potrace für das Logo.
 
+## Private Dateien – wichtig
+
+- Die Nutzerin will Logos mit Personen **nicht öffentlich** haben (08.12.2026: „diesen Part aber bitte privat ablegen“). Diese Motive liegen in `privat/` (in `.gitignore`) und dürfen **nie** in `scipiojr/3dprint` (öffentlich) committet, in README/agent.md beschrieben oder als Bild eingecheckt werden.
+- Ein privates Repo ließ sich aus der Sitzung nicht anlegen (GitHub-API nur für verbundene Repos). Der Inhalt von `privat/` wurde der Nutzerin als Zip übergeben. Für eine neue Sitzung muss sie `privat/` wieder in den Projektordner legen (Zip entpacken) oder ein privates Repo bereitstellen.
+- Werkzeuge finden Motive über `werkzeuge/motive.py` (Ordner mit `motiv.json` in `logo/` und `privat/logo/`), Ausgaben für private Motive gehen nach `privat/`.
+
 ## Drucker und Slicer
 
 - **Anycubic Kobra S1** (Bett 250 × 250 × 250) mit **ACE (4 Filamente)**, Slicer schreibt Bambu-Studio-Format (`Application` = `BambuStudio-2.0.0.3`, Profil „Anycubic Kobra S1 0.4 nozzle“, „0.16mm Standard“). Quelle: `biomuell-einsatz/biomuell_system.3mf`.
@@ -19,7 +25,7 @@ Arbeitsanweisung und Projektstand für KI-Agenten. Sprache mit dem Nutzer: **Deu
 
 - `lowpoly()`: je Ring ein `hull()` aus zwei zufällig gejitterten n-Ecken (`lp_scheibe`) plus planen Streifen für die Anlageflächen (`flaechen_streifen`, optional mit z-Bereich), danach alles jenseits der Anlageebenen plan abgeschnitten. Vorderteil hat eigene Ringe (`vorne_lp_*`), damit das Frontfeld oben und unten angeschrägt ausläuft.
 - Becher werden lokal mit Anlage bei −Y gebaut und mit `platziere(w, di)` an die Richtung `w` des vorderen Bechers gesetzt. Abstände: `s_vorne_kontakt` (Schienen), `s_becher(di)` (Nut + 2 mm Material), `s_front` (Frontfeld, liegt vor allen Facetten).
-- Logo: `logo/logo_*.svg` (100 mm breit importiert), Farbflächen ohne Überlappung in `logo_flaeche()` (Priorität dunkel > pink > hellrosa > weiß; weiß = Umriss minus Rest, 0,02 mm geschrumpft gegen Eck-Berührungen). Steckbar: Druckorientierung Sichtseite unten und gespiegelt, `logo_montiert()` setzt es vor die Front. Graviert: `logo_gravur_ebene()` (0,02 mm aufgeweitet, sonst nicht-mannigfaltige Kanten).
+- Logo: `<logo_ordner><logo_motiv>/logo_*.svg` (quadratisch 100 × 100 mm, Logo mittig, größere Ausdehnung = `logo_b`), Farbflächen ohne Überlappung in `logo_flaeche()` (Priorität dunkel > pink > hellrosa > weiß; weiß = Umriss minus Rest, 0,02 mm geschrumpft gegen Eck-Berührungen). Steckbar: Druckorientierung Sichtseite unten und gespiegelt, `logo_montiert()` setzt es vor die Front. Graviert: `logo_gravur_ebene()` (0,02 mm aufgeweitet, sonst nicht-mannigfaltige Kanten).
 - OpenSCAD 2021: `mirror()` vor einem Teardrop im `difference()` führte zu „mesh not closed“ und fehlenden Löchern → `rotate(180)` verwenden.
 - Die gravierte Front rendert in CGAL > 20 min; `export_alle.py` zieht die Relief-Ebenen deshalb mit manifold3d ab und vereinfacht mit `simplify(0.001)`.
 
@@ -32,7 +38,12 @@ Arbeitsanweisung und Projektstand für KI-Agenten. Sprache mit dem Nutzer: **Deu
 - Feste UUIDs (uuid5) und Zeitstempel → bytegleich reproduzierbar.
 - Geprüft: XML, ID-Konsistenz, lib3mf (nicht strikt; strikt scheitert auch das echte Bambu-Projekt), Rücklesen als Bild (`bilder/3mf_platten.png`). **Nicht** im echten Slicer geöffnet.
 
+## Prüfskript
+
+- `pruefung.py`: leeres OpenSCAD-Ergebnis („top level object is empty“, „Projection() failed“ = Teil hat in der Höhe keinen Querschnitt) zählt als bestanden, jeder andere Fehler bricht ab. Pins werden als 3D-Restvolumen geprüft (`3D:`-Präfix). Prüft je Motiv Kollisionen des Logos, Pins im Loch und Pins auf der Logoplatte.
+
 ## Stand (07.12.2026)
 
 - Verlauf mit dem Nutzer: erst Original-Code geprüft (Pins/Löcher passten nicht), dann Sechseck mit Schwalbenschwänzen, dann Low-Poly-Version (Wunsch: innen rund, außen eckig, futuristisch, **ohne** Stern-/§-Gravur), Logo auf verdeckten Pins statt eingeschoben, Frontfeld oben/unten angeschrägt, Logo-Becher vergrößert (Innen-Ø 96, Höhe 125), damit das 100-mm-Logo in die Silhouette passt.
+- 08.12.2026: drei weitere, private Logo-Motive (Bilder der Nutzerin) in `privat/`; private 3MF mit einer Platte je Logo + Becher-Platte. Feinheiten: in den Gesichtern sind 2–7 % der Farbflächen schmaler als 0,4 mm und gehen mit 0,4er-Düse verloren.
 - Nichts gedruckt. Offen: Passung der Schwalbenschwänze (`sw_spiel`) und Pins (`pin_loch_d`), Rückmeldung, ob der Slicer Platten/Filamente aus der 3MF korrekt übernimmt.

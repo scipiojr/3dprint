@@ -2,3 +2,5 @@
 _export_*
 _pruefung_*
 __pycache__/
+# Private Motive (Personen) - nie ins oeffentliche Repo
+privat/

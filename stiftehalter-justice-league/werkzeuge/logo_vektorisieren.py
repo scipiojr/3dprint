@@ -1,102 +1,101 @@
-"""Logo -> 4-Farb-Vektor (SVG) fuer OpenSCAD und als Gesamtgrafik.
+"""Logo-Bilder -> 4-Farb-Vektoren (SVG) fuer OpenSCAD und als Gesamtgrafik.
 
-Aufruf (im Projektordner):  python3 -I werkzeuge/logo_vektorisieren.py logo/logo_vorlage.jpg logo
+Aufruf (im Projektordner):  python3 -I werkzeuge/logo_vektorisieren.py [motiv ...]
+                            (ohne Angabe: alle Motive in logo/ und privat/logo/)
 Benoetigt: potrace (apt), numpy, scipy, pillow.
-Erzeugt logo_umriss/hellrosa/pink/dunkel.svg (je 100 mm breit) und justice_league_logo.svg.
+
+Ein Motiv ist ein Ordner mit vorlage.jpg und motiv.json (Palette: Bildfarbe je Druckfarbe
+weiss/hellrosa/pink/dunkel, Anzeigefarben, Groesse des Mehrheitsfilters).
+Je Motiv entstehen im Motivordner:
+  logo_umriss.svg, logo_hellrosa.svg, logo_pink.svg, logo_dunkel.svg   Ebenen fuer OpenSCAD
+  <motiv>.svg                                                           Gesamtgrafik in Farbe
+Alle SVGs haben eine quadratische Flaeche von 100 x 100 mm, das Logo sitzt mittig und
+fuellt sie in seiner groesseren Ausdehnung (OpenSCAD skaliert auf logo_b).
+Weiss wird nicht gespeichert: in OpenSCAD ist Weiss = Umriss minus die drei Farben.
 """
-import subprocess, re, sys, os
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 
-SRC = sys.argv[1]
-OUT = sys.argv[2]
-os.makedirs(OUT, exist_ok=True)
+HIER = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HIER)
+from motive import motive   # noqa: E402
 
-im = np.array(Image.open(SRC).convert("RGB")).astype(float)
-H, W, _ = im.shape
+EBENEN = ["weiss", "hellrosa", "pink", "dunkel"]
+SVG_MM = 100.0
 
-# Palette (Reihenfolge = Label)
-PAL = {
-    "weiss":     (250, 250, 250),
-    "hellrosa":  (246, 168, 205),
-    "pink":      (222, 36, 118),
-    "dunkel":    (92, 6, 50),
-}
-HEX = {"weiss": "#FFFFFF", "hellrosa": "#F6A8CD", "pink": "#DE2476", "dunkel": "#5C0632"}
-names = list(PAL)
-pal = np.array([PAL[n] for n in names], float)
-d = ((im[:, :, None, :] - pal[None, None]) ** 2).sum(-1)
-lab = d.argmin(-1)
 
-# JPEG-Rauschen glaetten: Mehrheitsfilter
-onehot = np.stack([(lab == i).astype(float) for i in range(len(names))], -1)
-for i in range(len(names)):
-    onehot[..., i] = ndi.uniform_filter(onehot[..., i], 5)
-lab = onehot.argmax(-1)
+def vektorisiere(m):
+    motiv, cfg, ordner = m["name"], m["cfg"], m["ordner"]
+    im = np.array(Image.open(os.path.join(ordner, cfg["quelle"])).convert("RGB")).astype(float)
+    pal = np.array(cfg["palette"], float)
+    lab = ((im[:, :, None, :] - pal[None, None]) ** 2).sum(-1).argmin(-1)
 
-# Hintergrund = Weiss, das mit dem Bildrand verbunden ist
-white = lab == 0
-cc, _ = ndi.label(white)
-border = set(np.unique(np.concatenate([cc[0], cc[-1], cc[:, 0], cc[:, -1]]))) - {0}
-bg = np.isin(cc, list(border))
-foot = ndi.binary_fill_holes(~bg)
-# kleine Fremdinseln entfernen, nur groesste Komponente
-cf, n = ndi.label(foot)
-sizes = ndi.sum(foot, cf, range(1, n + 1))
-foot = cf == (1 + int(np.argmax(sizes)))
-# Rand ("Sticker-Kante") + Glaettung
-r = 14
-yy, xx = np.ogrid[-r:r + 1, -r:r + 1]
-disk = xx**2 + yy**2 <= r * r
-foot = ndi.binary_closing(foot, disk, iterations=2)
-foot = ndi.binary_dilation(foot, disk)
-foot = ndi.binary_fill_holes(foot)
+    # JPEG-Rauschen glaetten: Mehrheitsfilter
+    onehot = np.stack([(lab == i).astype(float) for i in range(len(EBENEN))], -1)
+    for i in range(len(EBENEN)):
+        onehot[..., i] = ndi.uniform_filter(onehot[..., i], cfg["filter"])
+    lab = onehot.argmax(-1)
 
-ys, xs = np.nonzero(foot)
-pad = 4
-x0, x1, y0, y1 = xs.min() - pad, xs.max() + pad, ys.min() - pad, ys.max() + pad
-crop = lambda a: a[y0:y1 + 1, x0:x1 + 1]
-foot = crop(foot); lab = crop(lab)
-h, w = foot.shape
-print("crop", w, h)
+    # Hintergrund = Weiss, das mit dem Bildrand verbunden ist
+    cc, _ = ndi.label(lab == 0)
+    rand = set(np.unique(np.concatenate([cc[0], cc[-1], cc[:, 0], cc[:, -1]]))) - {0}
+    fuss = ndi.binary_fill_holes(~np.isin(cc, list(rand)))
+    cf, n = ndi.label(fuss)                                  # nur die groesste Flaeche
+    fuss = cf == (1 + int(np.argmax(ndi.sum(fuss, cf, range(1, n + 1)))))
+    r = 14                                                   # Sticker-Kante + Glaettung
+    yy, xx = np.ogrid[-r:r + 1, -r:r + 1]
+    scheibe = xx**2 + yy**2 <= r * r
+    fuss = ndi.binary_closing(fuss, scheibe, iterations=2)
+    fuss = ndi.binary_fill_holes(ndi.binary_dilation(fuss, scheibe))
 
-masks = {}
-for i, n_ in enumerate(names):
-    m = (lab == i) & foot
-    m = ndi.binary_opening(m, iterations=1)
-    masks[n_] = m
-masks["umriss"] = foot
+    # quadratischer Ausschnitt, Logo mittig
+    ys, xs = np.nonzero(fuss)
+    seite = max(xs.max() - xs.min(), ys.max() - ys.min()) + 9
+    cx, cy = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2
+    x0, y0 = int(round(cx - seite / 2)), int(round(cy - seite / 2))
+    rahmen = lambda a: np.pad(a, seite)[y0 + seite:y0 + 2 * seite, x0 + seite:x0 + 2 * seite]
+    fuss, lab = rahmen(fuss), rahmen(lab)
 
-MM_W = 100.0  # SVG-Breite in mm (OpenSCAD skaliert spaeter)
-MM_H = MM_W * h / w
+    masken = {n_: ndi.binary_opening((lab == i) & fuss, iterations=1) for i, n_ in enumerate(EBENEN)}
+    masken["umriss"] = fuss
 
-def trace(mask, name):
-    pbm = f"/tmp/{name}.pbm"
-    Image.fromarray(((~mask) * 255).astype(np.uint8)).convert("1").save(pbm)
-    svg = subprocess.run(["potrace", "-s", "--flat", "-t", "25", "-a", "1.0", "-O", "0.3",
-                          "-o", "-", pbm], capture_output=True, text=True, check=True).stdout
-    g = re.search(r'<g transform="([^"]+)"[^>]*>(.*?)</g>', svg, re.S)
-    return g.group(1), g.group(2).strip()
+    def trace(maske):
+        with tempfile.NamedTemporaryFile(suffix=".pbm") as f:
+            Image.fromarray(((~maske) * 255).astype(np.uint8)).convert("1").save(f.name)
+            svg = subprocess.run(["potrace", "-s", "--flat", "-t", "25", "-a", "1.0", "-O", "0.3",
+                                  "-o", "-", f.name], capture_output=True, text=True, check=True).stdout
+        g = re.search(r'<g transform="([^"]+)"[^>]*>(.*?)</g>', svg, re.S)
+        return g.group(1), g.group(2).strip()
 
-paths = {k: trace(v, k) for k, v in masks.items()}
+    pfade = {k: trace(m) for k, m in masken.items() if k != "weiss"}
 
-def svg_doc(body):
-    return (f'<?xml version="1.0" encoding="UTF-8"?>\n'
-            f'<svg xmlns="http://www.w3.org/2000/svg" width="{MM_W:.3f}mm" height="{MM_H:.3f}mm" '
-            f'viewBox="0 0 {w} {h}">\n{body}\n</svg>\n')
+    def dokument(inhalt):
+        return (f'<?xml version="1.0" encoding="UTF-8"?>\n'
+                f'<svg xmlns="http://www.w3.org/2000/svg" width="{SVG_MM:.3f}mm" height="{SVG_MM:.3f}mm" '
+                f'viewBox="0 0 {seite} {seite}">\n{inhalt}\n</svg>\n')
 
-def grp(name, fill):
-    tr, p = paths[name]
-    p = re.sub(r"<path ", f'<path fill="{fill}" fill-rule="evenodd" ', p)
-    return f'<g id="{name}" transform="{tr}">{p}</g>'
+    def gruppe(name, farbe):
+        tr, p = pfade[name]
+        p = re.sub(r"<path ", f'<path fill="{farbe}" fill-rule="evenodd" ', p)
+        return f'<g id="{name}" transform="{tr}">{p}</g>'
 
-# Einzel-Layer fuer OpenSCAD
-for k in ["umriss", "hellrosa", "pink", "dunkel"]:   # Weiss ergibt sich in OpenSCAD als Rest
-    open(f"{OUT}/logo_{k}.svg", "w").write(svg_doc(grp(k, "#000000")))
+    for k in ["umriss", "hellrosa", "pink", "dunkel"]:
+        open(os.path.join(ordner, f"logo_{k}.svg"), "w").write(dokument(gruppe(k, "#000000")))
+    farben = dict(zip(EBENEN, cfg["anzeige"]))
+    inhalt = "\n".join([gruppe("umriss", farben["weiss"])] + [gruppe(k, farben[k]) for k in ["hellrosa", "pink", "dunkel"]])
+    open(os.path.join(ordner, f"{motiv}.svg"), "w").write(dokument(inhalt))
+    breite, hoehe = (xs.max() - xs.min()) / seite * SVG_MM, (ys.max() - ys.min()) / seite * SVG_MM
+    print(f"{motiv}: Logo {breite:.1f} x {hoehe:.1f} mm von {SVG_MM:.0f} mm Flaeche")
 
-# Gesamtgrafik (Ebenen von hinten nach vorn)
-body = "\n".join([grp("umriss", HEX["weiss"]), grp("hellrosa", HEX["hellrosa"]),
-                  grp("pink", HEX["pink"]), grp("dunkel", HEX["dunkel"])])
-open(f"{OUT}/justice_league_logo.svg", "w").write(svg_doc(body))
-print("MM_H", MM_H)
+
+if __name__ == "__main__":
+    for m in motive():
+        if not sys.argv[1:] or m["name"] in sys.argv[1:]:
+            vektorisiere(m)

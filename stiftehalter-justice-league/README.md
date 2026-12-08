@@ -78,7 +78,7 @@ pip install --break-system-packages numpy scipy pillow trimesh manifold3d matplo
 apt install openscad potrace xvfb
 python3 -I werkzeuge/logo_vektorisieren.py   # nur wenn sich ein Logo ändert (alle Motive)
 python3 -I werkzeuge/export_alle.py          # stl/ (und privat/stl/)
-python3 -I werkzeuge/pruefung.py             # Wand, Kollisionen, Pins (ca. 3 Minuten je Motiv)
+python3 -I werkzeuge/pruefung.py             # Wand, Kollisionen, Pins (pruefung.py <motiv>: nur ein Logo)
 python3 -I werkzeuge/erzeuge_3mf.py          # 3MF (--privat: zusätzlich die mit allen Logos)
 python3 -I werkzeuge/bilder.py               # bilder/ (--privat: auch privat/bilder/)
 ```

@@ -4,8 +4,8 @@ Aufruf (im Projektordner):  python3 -I werkzeuge/logo_vektorisieren.py [motiv ..
                             (ohne Angabe: alle Motive in logo/ und privat/logo/)
 Benoetigt: potrace (apt), numpy, scipy, pillow.
 
-Ein Motiv ist ein Ordner mit vorlage.jpg und motiv.json (Palette: Bildfarbe je Druckfarbe
-weiss/hellrosa/pink/dunkel, Anzeigefarben, Groesse des Mehrheitsfilters, optional
+Ein Motiv ist ein Ordner mit vorlage.jpg und motiv.json (Palette: Bildfarbe(n) je Druckfarbe
+weiss/hellrosa/pink/dunkel, z. B. Hauttoene zusaetzlich bei hellrosa, Anzeigefarben, Groesse des Mehrheitsfilters, optional
 "umfaerben" in Bildpixeln, siehe vektorisiere()).
 Je Motiv entstehen im Motivordner:
   logo_umriss.svg, logo_hellrosa.svg, logo_pink.svg, logo_dunkel.svg   Ebenen fuer OpenSCAD
@@ -35,8 +35,14 @@ SVG_MM = 100.0
 def vektorisiere(m):
     motiv, cfg, ordner = m["name"], m["cfg"], m["ordner"]
     im = np.array(Image.open(os.path.join(ordner, cfg["quelle"])).convert("RGB")).astype(float)
-    pal = np.array(cfg["palette"], float)
-    lab = ((im[:, :, None, :] - pal[None, None]) ** 2).sum(-1).argmin(-1)
+    # Palette: je Druckfarbe eine Bildfarbe [r, g, b] oder mehrere [[r, g, b], ...]
+    farben, ziel = [], []
+    for i, eintrag in enumerate(cfg["palette"]):
+        for f in (eintrag if isinstance(eintrag[0], list) else [eintrag]):
+            farben.append(f)
+            ziel.append(i)
+    pal = np.array(farben, float)
+    lab = np.array(ziel)[((im[:, :, None, :] - pal[None, None]) ** 2).sum(-1).argmin(-1)]
 
     # JPEG-Rauschen glaetten: Mehrheitsfilter
     onehot = np.stack([(lab == i).astype(float) for i in range(len(EBENEN))], -1)

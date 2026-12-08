@@ -1,6 +1,8 @@
 """Geometrie-Pruefung fuer stiftehalter.scad (Schnitte mit OpenSCAD, Flaechen in Python).
 
-Aufruf (im Projektordner):  python3 -I werkzeuge/pruefung.py
+Aufruf (im Projektordner):  python3 -I werkzeuge/pruefung.py [motiv ...]
+  ohne Angabe: alles; mit Motivnamen: nur die Logo-Pruefungen dieser Motive (schnell,
+  z. B. nach einem neuen Logo - Becher und Grundgeometrie bleiben dann unberuehrt).
 Prueft fuer beide Varianten in mehreren Hoehen:
   1. Mindestwand: Ring zwischen Innen-Ø und Innen-Ø + 2*wand liegt ganz im Material.
   2. Kollisionen: keine zwei Teile (inkl. montiertem Logo) ueberlappen.
@@ -85,7 +87,8 @@ def main():
     aufgaben = []
     with tempfile.TemporaryDirectory() as tmp:
         try:
-            for variante in ["logo_steckbar", "logo_graviert"]:
+            nur = sys.argv[1:]
+            for variante in ([] if nur else ["logo_steckbar", "logo_graviert"]):
                 lib = bibliothek(variante)
                 teile = dict(TEILE)
                 if variante == "logo_steckbar":
@@ -109,7 +112,7 @@ def main():
                             "rotate([-90, 0, 0]) linear_extrude(pin_loch_t + 0.01) rotate(180) tropfen_2d(pin_loch_d); }")
                     aufgaben.append(("Pins im Loch", lib, f"3D:{code}", None, None))
 
-            for motiv, ordner in MOTIVE:
+            for motiv, ordner in [mo for mo in MOTIVE if not nur or mo[0] in nur]:
                 lib = bibliothek("logo_steckbar", motiv, ordner)
                 for z in HOEHEN:
                     for name, (ausdruck, _, _) in TEILE.items():

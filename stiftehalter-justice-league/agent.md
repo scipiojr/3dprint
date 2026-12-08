@@ -14,6 +14,7 @@ Arbeitsanweisung und Projektstand für KI-Agenten. Sprache mit dem Nutzer: **Deu
 
 - Die Nutzerin will Logos mit Personen **nicht öffentlich** haben (08.12.2026: „diesen Part aber bitte privat ablegen“). Diese Motive liegen in `privat/` (in `.gitignore`) und dürfen **nie** in `scipiojr/3dprint` (öffentlich) committet, in README/agent.md beschrieben oder als Bild eingecheckt werden.
 - Ein privates Repo ließ sich aus der Sitzung nicht anlegen (GitHub-API nur für verbundene Repos). Der Inhalt von `privat/` wurde der Nutzerin als Zip übergeben. Für eine neue Sitzung muss sie `privat/` wieder in den Projektordner legen (Zip entpacken) oder ein privates Repo bereitstellen.
+- Vektorisierung: Farbinseln unter 0,12 mm² (`min_tupfer_mm2`) bekommen die Umgebungsfarbe; jede Farbebene reicht 2 px (0,1 mm) unter die höheren Farben, nie ins Weiß. Vorher entstanden zwischen getrennt vektorisierten Ebenen tausende weiße Spalten/Pünktchen (Weiß = Rest).
 - `motiv.json` kann mit `umfaerben` gezielt Flächen einer Druckfarbe umfärben (Rechteck, Schutzpunkte, Schutz-Ellipse, Schutz-Polygon in Bildpixeln), z. B. damit Haare in einem Motiv einheitlich aussehen. Die Regeln der privaten Motive stehen nur in deren `motiv.json`.
 - Werkzeuge finden Motive über `werkzeuge/motive.py` (Ordner mit `motiv.json` in `logo/` und `privat/logo/`), Ausgaben für private Motive gehen nach `privat/`.
 

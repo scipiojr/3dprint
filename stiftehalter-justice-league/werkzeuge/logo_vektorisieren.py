@@ -13,6 +13,9 @@ Je Motiv entstehen im Motivordner:
 Alle SVGs haben eine quadratische Flaeche von 100 x 100 mm, das Logo sitzt mittig und
 fuellt sie in seiner groesseren Ausdehnung (OpenSCAD skaliert auf logo_b).
 Weiss wird nicht gespeichert: in OpenSCAD ist Weiss = Umriss minus die drei Farben.
+Farbinseln unter min_tupfer_mm2 (Standard 0,12 mm²) werden vorher der Umgebung angeglichen;
+jede Farbe reicht 0,1 mm unter die hoeheren Farben (nie ins Weiss), damit zwischen zwei Farben
+keine weissen Spalten und an Kanten zu Weiss keine Splitter entstehen.
 """
 import os
 import re
@@ -27,6 +30,44 @@ from scipy import ndimage as ndi
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
 from motive import motive   # noqa: E402
+
+UNTERLAPP = 2           # Pixel (ca. 0,1 mm), die eine Farbe unter die hoeheren Farben reicht
+MIN_TUPFER_MM2 = 0.12   # kleinere Farbinseln (Punkt < ca. 0,4 mm) uebernehmen die Umgebungsfarbe
+
+
+def tupfer_entfernen(lab, min_mm2, px_je_mm):
+    """Farbinseln (8er-Nachbarschaft) unter min_mm2 bekommen die haeufigste Farbe ihres Randes.
+
+    Duenne Linien bleiben, weil sie als Ganzes zusammenhaengen und groesser sind; erkennbare
+    Tupfer bleiben, solange sie min_mm2 erreichen. Wiederholt, bis sich nichts mehr aendert."""
+    min_px = max(1, int(round(min_mm2 * px_je_mm ** 2)))
+    acht = np.ones((3, 3), bool)
+    for _ in range(6):
+        geaendert = 0
+        for farbe in range(len(EBENEN)):
+            inseln, n = ndi.label(lab == farbe, acht)
+            if n == 0:
+                continue
+            groesse = np.bincount(inseln.ravel())
+            if not (groesse[1:] < min_px).any():
+                continue
+            for nr, sl in zip(range(1, n + 1), ndi.find_objects(inseln)):
+                if groesse[nr] >= min_px or sl is None:
+                    continue
+                y0, y1 = max(sl[0].start - 1, 0), sl[0].stop + 1
+                x0, x1 = max(sl[1].start - 1, 0), sl[1].stop + 1
+                fenster = lab[y0:y1, x0:x1]
+                insel = inseln[y0:y1, x0:x1] == nr
+                rand = ndi.binary_dilation(insel, acht) & ~insel
+                werte = fenster[rand]
+                werte = werte[werte != farbe]
+                if len(werte):
+                    fenster[insel] = np.bincount(werte).argmax()
+                    geaendert += 1
+        if not geaendert:
+            break
+    return lab
+
 
 EBENEN = ["weiss", "hellrosa", "pink", "dunkel"]
 SVG_MM = 100.0
@@ -99,13 +140,26 @@ def vektorisiere(m):
     rahmen = lambda a: np.pad(a, seite)[y0 + seite:y0 + 2 * seite, x0 + seite:x0 + 2 * seite]
     fuss, lab = rahmen(fuss), rahmen(lab)
 
-    masken = {n_: ndi.binary_opening((lab == i) & fuss, iterations=1) for i, n_ in enumerate(EBENEN)}
+    # Kleine Farbeinsprengsel entfernen (nach dem Zuschnitt: seite Pixel = 100 mm).
+    # Der Umriss (fuss) ist schon fest und bleibt dadurch unveraendert.
+    lab = tupfer_entfernen(lab, cfg.get("min_tupfer_mm2", MIN_TUPFER_MM2), seite / SVG_MM)
+
+    # Untergreifen: jede Farbe reicht UNTERLAPP Pixel unter die Farben, die in OpenSCAD ueber ihr
+    # liegen (Prioritaet dunkel > pink > hellrosa), aber nie ins Weiss. OpenSCAD zieht die
+    # hoeheren Ebenen wieder ab: zwischen zwei Farben bleibt kein weisser Spalt, und jede Kante
+    # zu Weiss stammt aus genau einer Kontur (keine Splitter).
+    acht = np.ones((3, 3), bool)
+    masken = {"weiss": (lab == 0) & fuss}
+    for i, n_ in enumerate(EBENEN[1:], start=1):
+        eigen = lab == i
+        darueber = lab > i
+        masken[n_] = (eigen | (ndi.binary_dilation(eigen, acht, iterations=UNTERLAPP) & darueber)) & fuss
     masken["umriss"] = fuss
 
     def trace(maske):
         with tempfile.NamedTemporaryFile(suffix=".pbm") as f:
             Image.fromarray(((~maske) * 255).astype(np.uint8)).convert("1").save(f.name)
-            svg = subprocess.run(["potrace", "-s", "--flat", "-t", "25", "-a", "1.0", "-O", "0.3",
+            svg = subprocess.run(["potrace", "-s", "--flat", "-t", "2", "-a", "1.0", "-O", "0.3",
                                   "-o", "-", f.name], capture_output=True, text=True, check=True).stdout
         g = re.search(r'<g transform="([^"]+)"[^>]*>(.*?)</g>', svg, re.S)
         return g.group(1), g.group(2).strip()

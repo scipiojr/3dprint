@@ -46,6 +46,8 @@ Alle STL-Dateien sind nach dem Neuladen wasserdicht.
 | 5 | Pink `#E8559A` | PETG | Anycubic PETG @Kobra S1 0.4 | alle Becher |
 
 - **Platte 1 „Logo PLA“:** Logo mit der Sichtseite auf dem Bett, Pins zeigen nach oben, keine Stützen. Objekt-Einstellungen: Schichthöhe 0,2 mm (die erste Schicht ist 0,2 mm, damit liegen die 0,6 mm Farbschicht genau in 3 Schichten), Füllung 100 % (steife Platte), Spülturm hinten links.
+  - Für die vielen kleinen Farbflächen auf der Sichtseite außerdem: **Elefantenfuß-Kompensation 0** (sonst schrumpft jede Farbfläche in Schicht 1 um 0,1 mm, durch die Spalten scheint die Grundplatte – beim ersten Druck rund 14 % der Fläche), **Wandgenerator Arachne** (füllt schmale Stellen mit angepasster Linienbreite) und **Linienbreite erste Schicht 0,42 mm** statt 0,5 mm. Falls der Slicer eine dieser Objekt-Einstellungen nicht übernimmt: beim Logo im Prozess von Hand setzen.
+  - Silk-PLA fließt schlechter: eher 10–15 °C wärmer (ca. 220–225 °C) und die erste Schicht langsam (≤ 30 mm/s).
 - **Platte 2 „Becher PETG“:** alle vier Becher aufrecht, keine Stützen, 3 Wandlinien.
 - PLA und PETG liegen auf **getrennten Platten**, jede Platte ist ein eigener Druckauftrag. Für Platte 1 die vier PLA-Farben im ACE, für Platte 2 das PETG.
 - **Drucker- und Prozesseinstellungen** stammen aus dem eigenen Projekt `biomuell-einsatz/biomuell_system.3mf` (Kobra S1 0.4, 0.16mm Standard). Das PETG ist dort übernommen. Die PLA-Werte entstehen aus dem PETG-Slot, wo sich die Kobra-S1-Presets für PLA und PETG unterscheiden: 205/215 °C, Bett 55 °C, Lüfter 100 % u. a. (OrcaSlicer-Profile). Falls die PLA-Slots im Slicer als „geändert“ erscheinen: im Filament-Dropdown das Preset „Anycubic PLA @Anycubic Kobra S1 0.4 nozzle“ neu wählen, dann gelten die eigenen Werte.

@@ -183,7 +183,12 @@ def lade(datei):
 
 
 # Objekte: (Name, Platte, Position auf der Platte (Mitte x, y), Einstellungen, [(Teil, Datei, Filament)])
-LOGO_EINST = {"enable_support": "0", "layer_height": "0.2", "sparse_infill_density": "100%"}
+# Logo: Sichtseite = erste Schicht mit vielen kleinen Farbflaechen. Ohne Elefantenfuss-Kompensation
+# (sonst schrumpft jede Farbflaeche um 0,1 mm -> Spalten/Loecher), mit Arachne (fuellt schmale
+# Stellen mit angepasster Linienbreite) und normaler Linienbreite in Schicht 1 (statt 0,5 mm).
+LOGO_EINST = {"enable_support": "0", "layer_height": "0.2", "sparse_infill_density": "100%",
+              "elefant_foot_compensation": "0", "wall_generator": "arachne",
+              "initial_layer_line_width": "0.42"}
 BECHER_EINST = {"enable_support": "0", "wall_loops": "3"}
 
 

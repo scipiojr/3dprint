@@ -3,7 +3,7 @@ Ordner (private Motive, z. B. Bilder mit Personen).
 
 Privater Ordner, erster vorhandener:
   1. <projekt>/privat/                         (Ordner oder Link, in .gitignore)
-  2. ../../3ddruck-privat/<projektname>/       (privates Repository neben 3dprint geklont)
+  2. ../../3dprint-privat/<projektname>/       (privates Repository neben 3dprint geklont)
 
 Jedes Motiv: name, ordner (absolut), logo_ordner (fuer OpenSCAD, relativ zum Projekt,
 mit Schraegstrich), stl_ordner (relativ zum Projekt), privat (bool), cfg (motiv.json).
@@ -13,9 +13,9 @@ import os
 
 PROJEKT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _KANDIDATEN = [os.path.join(PROJEKT, "privat"),
-               os.path.join(PROJEKT, "..", "..", "3ddruck-privat", os.path.basename(PROJEKT))]
+               os.path.join(PROJEKT, "..", "..", "3dprint-privat", os.path.basename(PROJEKT))]
 PRIVAT = next((os.path.normpath(k) for k in _KANDIDATEN if os.path.isdir(k)), None)   # absolut oder None
-PRIVAT_REL = os.path.relpath(PRIVAT, PROJEKT) if PRIVAT else None                     # z. B. ../../3ddruck-privat/...
+PRIVAT_REL = os.path.relpath(PRIVAT, PROJEKT) if PRIVAT else None                     # z. B. ../../3dprint-privat/...
 
 
 def motive(nur_oeffentlich=False):

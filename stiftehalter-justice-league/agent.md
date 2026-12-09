@@ -13,10 +13,10 @@ Arbeitsanweisung und Projektstand für KI-Agenten. Sprache mit dem Nutzer: **Deu
 ## Private Dateien – wichtig
 
 - Die Nutzerin will Logos mit Personen **nicht öffentlich** haben (08.12.2026: „diesen Part aber bitte privat ablegen“). Diese Motive liegen in `privat/` (in `.gitignore`) und dürfen **nie** in `scipiojr/3dprint` (öffentlich) committet, in README/agent.md beschrieben oder als Bild eingecheckt werden.
-- Private Motive liegen seit 09.12.2026 im **privaten Repository `scipiojr/3ddruck-privat`**, Ordner `stiftehalter-justice-league/` (dort eigene README/agent.md). Es neben `3dprint` klonen; Commits mit privaten Motiven nur dorthin, im öffentlichen Repository nur Werkzeuge/Doku ohne Personenbezug. Neue Repositories kann die Sitzung nicht anlegen (GitHub-API nur für verbundene Repos) – das macht die Nutzerin.
+- Private Motive liegen seit 09.12.2026 im **privaten Repository `scipiojr/3dprint-privat`**, Ordner `stiftehalter-justice-league/` (dort eigene README/agent.md). Es neben `3dprint` klonen; Commits mit privaten Motiven nur dorthin, im öffentlichen Repository nur Werkzeuge/Doku ohne Personenbezug. Neue Repositories kann die Sitzung nicht anlegen (GitHub-API nur für verbundene Repos) – das macht die Nutzerin.
 - Vektorisierung: Farbinseln unter 0,12 mm² (`min_tupfer_mm2`) bekommen die Umgebungsfarbe; jede Farbebene reicht 2 px (0,1 mm) unter die höheren Farben, nie ins Weiß. Vorher entstanden zwischen getrennt vektorisierten Ebenen tausende weiße Spalten/Pünktchen (Weiß = Rest).
 - `motiv.json` kann mit `umfaerben` gezielt Flächen einer Druckfarbe umfärben (Rechteck, Schutzpunkte, Schutz-Ellipse, Schutz-Polygon in Bildpixeln), z. B. damit Haare in einem Motiv einheitlich aussehen. Die Regeln der privaten Motive stehen nur in deren `motiv.json`.
-- Werkzeuge finden Motive über `werkzeuge/motive.py`: `logo/` und der private Ordner – erst `privat/` im Projekt (gitignored), sonst `../../3ddruck-privat/<projekt>/`. Ausgaben privater Motive (STL, 3MF, Bilder) gehen dorthin.
+- Werkzeuge finden Motive über `werkzeuge/motive.py`: `logo/` und der private Ordner – erst `privat/` im Projekt (gitignored), sonst `../../3dprint-privat/<projekt>/`. Ausgaben privater Motive (STL, 3MF, Bilder) gehen dorthin.
 
 ## Drucker und Slicer
 

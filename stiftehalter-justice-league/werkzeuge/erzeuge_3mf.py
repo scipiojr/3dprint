@@ -239,7 +239,7 @@ def mesh_xml(oid, t):
 
 def main(privat=False):
     if privat and not PRIVAT:
-        sys.exit("Kein privater Ordner gefunden (privat/ oder ../../3ddruck-privat/<projekt>/).")
+        sys.exit("Kein privater Ordner gefunden (privat/ oder ../../3dprint-privat/<projekt>/).")
     OBJEKTE, PLATTEN, logo_platten = aufbau(privat)
     ZIEL = ZIEL_PRIVAT if privat else ZIEL_OEFFENTLICH
     dateien = {}

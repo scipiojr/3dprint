@@ -228,7 +228,12 @@ def aufbau_becher_schnell():
         ("Becher links", 1, (62, 188), einst, [("Becher links", "stl/gemeinsam/becher_links.stl", 1)]),
         ("Becher rechts", 1, (172, 188), einst, [("Becher rechts", "stl/gemeinsam/becher_rechts.stl", 1)]),
     ]
-    return objekte, {1: "Becher PETG schnell"}, 0
+    objekte += [
+        ("Deckel Sandkammer (Muenzschlitz unten)", 2, (62, 125), einst,
+         [("Deckel", "stl/gemeinsam/deckel_sandkammer.stl", 1)]),
+        ("Bajonett-Test", 2, (180, 125), einst, [("Bajonett-Test", "stl/gemeinsam/bajonett_test.stl", 1)]),
+    ]
+    return objekte, {1: "Becher PETG schnell", 2: "Deckel + Bajonett-Test PETG"}, 0
 
 
 def aufbau(privat):
@@ -253,6 +258,13 @@ def aufbau(privat):
         ("Becher rechts", b, (172, 188), BECHER_EINST, [("Becher rechts", "stl/gemeinsam/becher_rechts.stl", 5)]),
     ]
     platten[b] = "Becher PETG"
+    d = b + 1
+    objekte += [
+        ("Deckel Sandkammer (Muenzschlitz unten)", d, (62, 125), BECHER_EINST,
+         [("Deckel", "stl/gemeinsam/deckel_sandkammer.stl", 5)]),
+        ("Bajonett-Test", d, (180, 125), BECHER_EINST, [("Bajonett-Test", "stl/gemeinsam/bajonett_test.stl", 5)]),
+    ]
+    platten[d] = "Deckel + Bajonett-Test PETG"
     return objekte, platten, len(logos)
 
 NS = ('xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" '

@@ -105,6 +105,11 @@ def main():
                         for b in namen[i + 1:]:
                             code = f"intersection() {{ {schnitt(teile[a][0], z)} {schnitt(teile[b][0], z)} }}"
                             aufgaben.append((f"Kollision {variante} {a}-{b} z={z}", lib, code, None, z))
+                # Sandkammer-Deckel: frei beim Einsetzen (0°) und geschlossen (-bj_dreh)
+                for w, name in [("0", "eingesetzt"), ("-bj_dreh", "geschlossen")]:
+                    code = ("3D:intersection() { vorne(); translate([0, 0, boden + kammer_h]) "
+                            f"rotate([0, 0, {w}]) deckel(); }}")
+                    aufgaben.append((f"Deckel {name} {variante}", lib, code, None, None))
                 if variante == "logo_steckbar":
                     code = ("difference() { logo_montiert() for (pp = logo_pins) "
                             "translate([-pp[0], pp[1], logo_t + 0.1]) cylinder(h = pin_h - 0.1, d = pin_d); "

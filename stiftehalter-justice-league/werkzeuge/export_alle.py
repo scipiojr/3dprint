@@ -30,6 +30,8 @@ TEILE = [
     ("gemeinsam/becher_mitte.stl", "logo_steckbar", "becher_mitte"),
     ("gemeinsam/becher_links.stl", "logo_steckbar", "becher_links"),
     ("gemeinsam/becher_rechts.stl", "logo_steckbar", "becher_rechts"),
+    ("gemeinsam/deckel_sandkammer.stl", "logo_steckbar", "deckel"),
+    ("gemeinsam/bajonett_test.stl", "logo_steckbar", "bajonett_test"),
     ("variante_logo_steckbar/vorne_mit_pinloechern.stl", "logo_steckbar", "vorne"),
 ]
 # Steckbares Logo: je Motiv (logo/ und privat/logo/) Grundplatte mit Pins + 4 Farbschichten.

@@ -14,12 +14,14 @@
 variante = "logo_steckbar";
 
 // Logo-Motiv = Ordnername unter logo_ordner ("silhouette" = Heldin mit Umhang).
-// Private Motive liegen in privat/logo/ (nicht im öffentlichen Repo):
-//   logo_ordner = "privat/logo/"; logo_motiv = "<name>";
+// Private Motive liegen im privaten Repo 3dprint-privat (nicht im öffentlichen Repo):
+//   logo_ordner = "../../3dprint-privat/stiftehalter-justice-league/logo/"; logo_motiv = "<name>";
 logo_ordner = "logo/";
 logo_motiv  = "silhouette";
 
 // "alles" | "vorne" | "becher_mitte" | "becher_rechts" | "becher_links"
+// "deckel"          -> Bajonett-Deckel der Sandkammer (Druck: kopfüber, Münzschlitz unten)
+// "bajonett_test"   -> kurzer Ring mit Bajonett zum Testen der Passung (wenige Minuten Druck)
 // "logo_basis" | "logo_weiss" | "logo_hellrosa" | "logo_pink" | "logo_dunkel" | "logo_komplett"
 part = "alles";
 
@@ -75,6 +77,25 @@ s_vorne_kontakt = vorne_di/2 + wand + 0.8;               // Schienen sitzen hier
 s_front         = 62;   // Abstand des Frontfelds (liegt vor allen Facetten)
 function s_becher(di) = di/2 + wand + sw_t + sw_spiel + 2; // Nut im Becher
 
+// ---------------- SANDKAMMER (vorderer Becher) ----------------
+// Unten im vorderen Becher eine Kammer für Sand o. Ä., innen verschlossen mit einem
+// Bajonett-Deckel: 3 Nasen durch 3 Schlitze einsetzen, mit einer Münze im Schlitz
+// rechtsherum (im Uhrzeigersinn) drehen, bis er hinter der Rastnase einrastet.
+ballast      = true;
+kammer_h     = 26;     // Nutboden über dem Becherboden innen (Kammerhöhe bis Ring ≈ kammer_h - 5)
+bj_ring      = 4;      // Ring nach innen: Bohrung = vorne_di - 2*bj_ring
+bj_n         = 3;      // Anzahl Nasen
+bj_breite    = 20;     // Winkelbreite einer Nase (°)
+bj_dreh      = 35;     // Drehweg zum Schließen (°)
+bj_nut_h     = 3.5;    // Nuthöhe außen (Decke steigt nach innen mit 45°)
+bj_spiel     = 0.35;   // Spiel Deckel–Bohrung und Nase–Nut radial
+bj_spiel_z   = 0.3;    // Spiel Nase–Nutdecke senkrecht
+bj_rast_h    = 0.45;   // Höhe der Rastnase im Nutboden (> bj_spiel_z -> rastet)
+deckel_t     = 6.5;    // Deckeldicke
+muenze_l     = 27;     // Münzschlitz: Länge (2 € = 25,75 mm Ø)
+muenze_b     = 2.7;    // Breite (1 € = 2,33 mm, 2 € = 2,2 mm dick)
+muenze_t     = 3;      // Tiefe
+
 // ---------------- LOGO ----------------
 logo_svg_b  = 100;   // alle Logo-SVGs: 100 x 100 mm, Logo mittig
 
@@ -107,8 +128,11 @@ if (part == "alles") {
     color("Orchid")   platziere(rechts_w, rechts_di) becher_rechts();
     if (mit_links) color("MediumVioletRed") platziere(links_w, links_di) becher_links();
     if (variante == "logo_steckbar") logo_montiert() logo_komplett();
+    if (ballast) color("Gold") translate([0, 0, boden + kammer_h]) rotate([0, 0, -bj_dreh]) deckel();
 }
 else if (part == "vorne")         vorne();
+else if (part == "deckel")        rotate([180, 0, 0]) translate([0, 0, -deckel_oben]) deckel();
+else if (part == "bajonett_test") bajonett_test();
 else if (part == "becher_mitte")  becher_mitte();
 else if (part == "becher_rechts") becher_rechts();
 else if (part == "becher_links")  becher_links();
@@ -216,6 +240,74 @@ module vorne() {
                 translate([pp[0], -s_front - 0.01, logo_z + pp[1]]) rotate([-90, 0, 0])
                     linear_extrude(pin_loch_t + 0.01) rotate(180) tropfen_2d(pin_loch_d); // Spitze oben
         if (variante == "logo_graviert") logo_gravur();
+    }
+    if (ballast) translate([0, 0, boden + kammer_h]) bajonett_ring();
+}
+
+// =====================================================================
+// SANDKAMMER: Bajonett-Ring (im vorderen Becher) und Deckel
+// Koordinaten: z = 0 auf dem Nutboden; Nase k sitzt beim Einsetzen bei bj_winkel(k)
+// und nach dem Schließen bei bj_winkel(k) - bj_dreh (rechtsherum von oben gesehen).
+// =====================================================================
+bj_rw = vorne_di / 2;            // Becherwand innen
+bj_rb = bj_rw - bj_ring;         // Bohrung des Rings
+bj_rn = bj_rw - 1;               // Nut-/Schlitzgrund
+bj_oben = bj_nut_h + (bj_rn - bj_rb) + 3;   // Ringoberkante über Nutboden
+deckel_oben = deckel_t - 1.5;               // Deckel: z von -1,5 bis deckel_oben
+function bj_winkel(k) = 90 + k * 360 / bj_n;
+
+module bajonett_ring() {
+    difference() {
+        // Ring mit 45°-Fasen oben und unten (stützenfrei)
+        rotate_extrude($fn = 180) polygon([
+            [bj_rw + 0.5, -bj_ring - 1.5], [bj_rw, -bj_ring - 1], [bj_rb, -1],
+            [bj_rb, bj_oben], [bj_rw, bj_oben + bj_ring], [bj_rw + 0.5, bj_oben + bj_ring]]);
+        for (k = [0 : bj_n - 1]) {
+            // senkrechter Einführschlitz, oben offen
+            rotate([0, 0, bj_winkel(k) - (bj_breite + 2) / 2])
+                rotate_extrude(angle = bj_breite + 2, $fn = 180)
+                    polygon([[bj_rb - 1, 0], [bj_rn, 0], [bj_rn, bj_oben + bj_ring + 1], [bj_rb - 1, bj_oben + bj_ring + 1]]);
+            // waagerechte Nut, Decke steigt nach innen mit 45°
+            rotate([0, 0, bj_winkel(k) - bj_dreh - bj_breite / 2 - 1])
+                rotate_extrude(angle = bj_dreh + bj_breite + 2, $fn = 180)
+                    polygon([[bj_rb - 1, 0], [bj_rn, 0], [bj_rn, bj_nut_h],
+                             [bj_rb, bj_nut_h + (bj_rn - bj_rb)], [bj_rb - 1, bj_nut_h + (bj_rn - bj_rb)]]);
+        }
+    }
+    // Rastnasen auf dem Nutboden: hinter der Nase in Endstellung
+    for (k = [0 : bj_n - 1])
+        rotate([0, 0, bj_winkel(k) - bj_dreh + bj_breite / 2 + 1.5])
+            translate([bj_rb, 0, 0]) rotate([90, 0, 90])     // von der Bohrung bis zum Nutgrund
+                linear_extrude(bj_rn - bj_rb + 0.01) polygon([[-0.9, -0.01], [0.9, -0.01], [0, bj_rast_h]]);
+}
+
+module deckel() {
+    rd = bj_rb - bj_spiel;
+    difference() {
+        union() {
+            translate([0, 0, -1.5]) cylinder(h = deckel_t, r = rd, $fn = 180);
+            // Nasen: Unterseite flach (liegt auf dem Nutboden), Oberseite 45° parallel zur Nutdecke
+            for (k = [0 : bj_n - 1])
+                rotate([0, 0, bj_winkel(k) - bj_breite / 2])
+                    rotate_extrude(angle = bj_breite, $fn = 120) polygon([
+                        [rd - 1, 0], [bj_rn - bj_spiel, 0],
+                        [bj_rn - bj_spiel, bj_nut_h + bj_spiel - bj_spiel_z],
+                        [bj_rn - (deckel_oben - bj_nut_h + bj_spiel_z), deckel_oben],
+                        [rd - 1, deckel_oben]]);
+        }
+        // Münzschlitz (Sackloch von oben)
+        translate([0, 0, deckel_oben - muenze_t + muenze_l]) cube([muenze_l, muenze_b, 2 * muenze_l], center = true);
+    }
+}
+
+// Testring: Bajonett-Ring in einem kurzen Rohr mit Boden-Flansch, zum Prüfen der Passung
+module bajonett_test() {
+    translate([0, 0, bj_ring + 1.5]) {
+        bajonett_ring();
+        difference() {
+            translate([0, 0, -bj_ring - 1.5]) cylinder(h = bj_oben + 2 * bj_ring + 1.5, r = bj_rw + 2.4, $fn = 180);
+            translate([0, 0, -bj_ring - 2]) cylinder(h = bj_oben + 2 * bj_ring + 3, r = bj_rw, $fn = 180);
+        }
     }
 }
 

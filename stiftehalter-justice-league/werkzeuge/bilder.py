@@ -158,6 +158,53 @@ def platten_bild(datei, ziel):
     fig.savefig(ziel, dpi=110)
 
 
+def sandkammer_schnitt(ziel):
+    """Senkrechter Schnitt durch eine Bajonett-Nase in Endstellung (Becher + Deckel)."""
+    from matplotlib.patches import PathPatch
+    from matplotlib.path import Path
+    quelle = open(SCAD).read().replace('part = "alles";', 'part = "keins";', 1)
+    lib = os.path.join(PROJEKT, "_bilder_schnitt_lib.scad")
+    open(lib, "w").write(quelle)
+    teile = {"becher": "vorne();",
+             "deckel": "translate([0, 0, boden + kammer_h]) rotate([0, 0, -bj_dreh]) deckel();"}
+    fig, ax = plt.subplots(figsize=(11, 7))
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, farbe, beschr in [("becher", "#E8559A", "Becherwand + Ring"), ("deckel", "#E0B000", "Deckel mit Nase")]:
+                scad = os.path.join(PROJEKT, f"_bilder_schnitt_{name}.scad")
+                open(scad, "w").write(
+                    f"include <{os.path.basename(lib)}>\nw = bj_winkel(0) - bj_dreh;\n"
+                    "projection(cut = true) rotate([90, 0, 0]) rotate([0, 0, -w]) intersection() {\n"
+                    f"  {teile[name]}\n  translate([0, -100, 0]) cube([200, 200, 60]);\n}}\n")
+                svg = os.path.join(tmp, name + ".svg")
+                subprocess.run(["openscad", "-o", svg, scad], check=True, capture_output=True, cwd=PROJEKT)
+                os.remove(scad)
+                for d in re.findall(r'd="([^"]+)"', open(svg).read()):
+                    punkte, codes = [], []
+                    for teil in re.split(r"(?=M)", d):
+                        p = [tuple(map(float, x.split(","))) for x in re.findall(r"-?[\d.e+-]+,-?[\d.e+-]+", teil)]
+                        if len(p) < 3:
+                            continue
+                        punkte += p + [p[0]]
+                        codes += [Path.MOVETO] + [Path.LINETO] * (len(p) - 1) + [Path.CLOSEPOLY]
+                    ax.add_patch(PathPatch(Path(punkte, codes), facecolor=farbe, edgecolor="k", lw=0.4, label=beschr))
+                    beschr = None
+    finally:
+        os.remove(lib)
+    ax.set_xlim(25, 62)
+    ax.set_ylim(0, 45)
+    ax.set_aspect("equal")
+    ax.grid(alpha=0.3)
+    ax.legend(loc="upper left")
+    ax.annotate("Sandkammer", (35, 14), fontsize=11)
+    ax.annotate("Stifte", (35, 40), fontsize=11)
+    ax.set_xlabel("Abstand von der Bechermitte [mm]")
+    ax.set_ylabel("Höhe über Tisch [mm]")
+    ax.set_title("Sandkammer: Schnitt durch eine Bajonett-Nase in Endstellung")
+    fig.tight_layout()
+    fig.savefig(ziel, dpi=110)
+
+
 def logo_bild(ziel):
     """Alle Motive als Vektorgrafik nebeneinander (Anzeigefarben aus motiv.json)."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -175,6 +222,7 @@ def main(privat=False):
     with tempfile.TemporaryDirectory() as tmp:
         uebersicht(tmp)
     platten_bild(DREI_MF, os.path.join(BILDER, "3mf_platten.png"))
+    sandkammer_schnitt(os.path.join(BILDER, "sandkammer_schnitt.png"))
     platten_bild(os.path.join(PROJEKT, "stiftehalter_becher_petg_schnell.3mf"),
                  os.path.join(BILDER, "3mf_becher_schnell.png"))
     print("Bilder in", BILDER)

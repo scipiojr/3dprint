@@ -27,12 +27,30 @@ Stiftehalter aus vier Bechern: innen rund, außen facettiert im Low-Poly-Look. D
 | `stiftehalter_logo_pla_becher_petg.3mf` | **Druckfertiges Projekt** für den Anycubic Kobra S1 (Bambu Studio / Anycubic Slicer Next), Variante „Logo steckbar“: Platte 1 Logo in PLA (4 Farben), Platte 2 alle vier Becher in PETG |
 | `stiftehalter_becher_petg_schnell.3mf` | **Nur die vier Becher** in PETG, auf Druckzeit optimiert (siehe unten) |
 | `stl/gemeinsam/becher_mitte.stl`, `becher_links.stl`, `becher_rechts.stl` | Becher für beide Varianten |
+| `stl/gemeinsam/deckel_sandkammer.stl` | Bajonett-Deckel der Sandkammer im vorderen Becher (kopfüber, Münzschlitz unten) |
+| `stl/gemeinsam/bajonett_test.stl` | kurzer Ring mit dem Bajonett, um die Passung vorab zu testen |
 | `stl/variante_logo_steckbar/vorne_mit_pinloechern.stl` | vorderer Becher mit Pin-Löchern |
 | `stl/logos/silhouette/logo_basis.stl` + `logo_weiss/hellrosa/pink/dunkel.stl` | Logo: Grundplatte mit Pins + 4 Farbschichten (zusammen als **ein** Objekt mit mehreren Teilen laden) |
 | `stl/variante_logo_graviert/vorne_logo_graviert.stl` | vorderer Becher mit Logo-Relief |
 | `logo/silhouette/silhouette.svg` | Logo als Vektorgrafik (4 Farben) |
 
 Alle STL-Dateien sind nach dem Neuladen wasserdicht.
+
+## Sandkammer im vorderen Becher
+
+Damit der Halter nicht rutscht, hat der vordere Becher unten eine Kammer für Ballast: **ca. 150 cm³**, also rund **230 g trockener Sand** (mit Stahlkugeln ca. 700 g). Verschlossen wird sie von innen mit einem **Bajonett-Deckel ohne Gewinde**:
+
+![Schnitt](bilder/sandkammer_schnitt.png)
+
+1. Ballast einfüllen (Deckel offen, Bohrung Ø 88 mm).
+2. Deckel mit dem Münzschlitz nach oben so einsetzen, dass die drei Nasen in die drei Schlitze des Rings fallen.
+3. Mit einer Münze (1 € oder 2 €) im Schlitz **rechtsherum** drehen (ca. 35°), bis er hinter den Rastnasen hörbar einrastet. Öffnen: kräftig linksherum.
+
+- Ring mit 45°-Fasen, Nutdecke 45°, Deckel wird kopfüber gedruckt: alles **ohne Stützen**.
+- Rastung: Die Rastnasen sind 0,45 mm hoch, das Spiel über der Nase 0,3 mm. Der Deckel muss also 0,15 mm federn. Zu schwer: `bj_rast_h` kleiner oder `bj_spiel_z` größer. Rastet nicht: umgekehrt.
+- Erst **`bajonett_test.stl`** mit dem Deckel drucken (beide auf der Platte „Deckel + Bajonett-Test“) und die Passung prüfen, bevor der große Becher läuft.
+- Feiner Sand kann durch den Spalt am Deckel (0,35 mm) rieseln, wenn der Halter gekippt wird: Sand in einen kleinen Beutel füllen, groben Quarzsand (1–2 mm) oder Stahlkugeln nehmen.
+- Ohne Kammer: `ballast = false`.
 
 ## Die 3MF (Logo PLA, Becher PETG)
 
@@ -50,6 +68,7 @@ Alle STL-Dateien sind nach dem Neuladen wasserdicht.
   - Für die vielen kleinen Farbflächen auf der Sichtseite außerdem: **Elefantenfuß-Kompensation 0** (sonst schrumpft jede Farbfläche in Schicht 1 um 0,1 mm, durch die Spalten scheint die Grundplatte – beim ersten Druck rund 14 % der Fläche), **Wandgenerator Arachne** (füllt schmale Stellen mit angepasster Linienbreite) und **Linienbreite erste Schicht 0,42 mm** statt 0,5 mm. Falls der Slicer eine dieser Objekt-Einstellungen nicht übernimmt: beim Logo im Prozess von Hand setzen.
   - Silk-PLA fließt schlechter: eher 10–15 °C wärmer (ca. 220–225 °C) und die erste Schicht langsam (≤ 30 mm/s).
 - **Platte 2 „Becher PETG“:** alle vier Becher aufrecht, keine Stützen, 3 Wandlinien.
+- **Platte 3 „Deckel + Bajonett-Test PETG“:** Deckel der Sandkammer (kopfüber) und der Testring.
 - PLA und PETG liegen auf **getrennten Platten**, jede Platte ist ein eigener Druckauftrag. Für Platte 1 die vier PLA-Farben im ACE, für Platte 2 das PETG.
 - **Drucker- und Prozesseinstellungen** stammen aus dem eigenen Projekt `biomuell-einsatz/biomuell_system.3mf` (Kobra S1 0.4, 0.16mm Standard). Das PETG ist dort übernommen. Die PLA-Werte entstehen aus dem PETG-Slot, wo sich die Kobra-S1-Presets für PLA und PETG unterscheiden: 205/215 °C, Bett 55 °C, Lüfter 100 % u. a. (OrcaSlicer-Profile). Falls die PLA-Slots im Slicer als „geändert“ erscheinen: im Filament-Dropdown das Preset „Anycubic PLA @Anycubic Kobra S1 0.4 nozzle“ neu wählen, dann gelten die eigenen Werte.
 - Spülmengen sind grob vorbelegt (dunkel → hell mehr). Im Slicer über „Spülmengen“ neu berechnen lassen.
@@ -65,7 +84,7 @@ Alle Motive nutzen dieselben vier PLA-Farben (Weiß, Hellrosa, Pink, Dunkel), pa
 
 ## Die schnelle Becher-3MF
 
-`stiftehalter_becher_petg_schnell.3mf`: eine Platte mit den vier Bechern, ein Filament (dein Anycubic-PETG-Preset unverändert), Prozess gegenüber 0.16mm Standard geändert:
+`stiftehalter_becher_petg_schnell.3mf`: eine Platte mit den vier Bechern (zweite Platte: Deckel + Bajonett-Test), ein Filament (dein Anycubic-PETG-Preset unverändert), Prozess gegenüber 0.16mm Standard geändert:
 
 | Einstellung | Standard-3MF | schnell |
 |---|---|---|

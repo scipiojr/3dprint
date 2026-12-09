@@ -3,8 +3,8 @@
 Aufruf (im Projektordner, nach export_alle.py):
   python3 -I werkzeuge/erzeuge_3mf.py           -> stiftehalter_logo_pla_becher_petg.3mf
                                                    (nur oeffentliche Logo-Motive aus logo/)
-  python3 -I werkzeuge/erzeuge_3mf.py --privat  -> privat/stiftehalter_alle_logos_pla_becher_petg.3mf
-                                                   (zusaetzlich alle Motive aus privat/logo/)
+  python3 -I werkzeuge/erzeuge_3mf.py --privat  -> <privater Ordner>/stiftehalter_alle_logos_pla_becher_petg.3mf
+                                                   (zusaetzlich alle privaten Motive, siehe motive.py)
 Benoetigt: numpy, trimesh.
 
 Inhalt:
@@ -33,9 +33,9 @@ import trimesh
 HIER = os.path.dirname(os.path.abspath(__file__))
 PROJEKT = os.path.dirname(HIER)
 sys.path.insert(0, HIER)
-from motive import motive   # noqa: E402
+from motive import motive, PRIVAT   # noqa: E402
 ZIEL_OEFFENTLICH = os.path.join(PROJEKT, "stiftehalter_logo_pla_becher_petg.3mf")
-ZIEL_PRIVAT = os.path.join(PROJEKT, "privat", "stiftehalter_alle_logos_pla_becher_petg.3mf")
+ZIEL_PRIVAT = os.path.join(PRIVAT, "stiftehalter_alle_logos_pla_becher_petg.3mf") if PRIVAT else None
 VORLAGE = os.path.join(HIER, "vorlage", "kobra_s1_project_settings.json")
 APP = "BambuStudio-2.0.0.3"          # Version des Slicers der Nutzerin (aus der Vorlage)
 
@@ -238,6 +238,8 @@ def mesh_xml(oid, t):
 
 
 def main(privat=False):
+    if privat and not PRIVAT:
+        sys.exit("Kein privater Ordner gefunden (privat/ oder ../../3ddruck-privat/<projekt>/).")
     OBJEKTE, PLATTEN, logo_platten = aufbau(privat)
     ZIEL = ZIEL_PRIVAT if privat else ZIEL_OEFFENTLICH
     dateien = {}

@@ -7,7 +7,7 @@ Benoetigt: OpenSCAD + xvfb-run, Python mit numpy, matplotlib, pillow.
   logo_rueckseite.png  Logo-Grundplatte mit den drei Pins
   3mf_platten.png  Draufsicht der Druckplatten, direkt aus der 3MF gelesen
                    (Farbe = zugewiesenes Filament)
-Mit --privat zusaetzlich in privat/bilder/: logos.png (alle Motive als Vektorgrafik) und
+Mit --privat zusaetzlich in <privater Ordner>/bilder/ (siehe motive.py): logos.png (alle Motive als Vektorgrafik) und
 3mf_platten.png der privaten 3MF.
 """
 import sys
@@ -32,9 +32,9 @@ PROJEKT = os.path.dirname(HIER)
 SCAD = os.path.join(PROJEKT, "stiftehalter.scad")
 BILDER = os.path.join(PROJEKT, "bilder")
 DREI_MF = os.path.join(PROJEKT, "stiftehalter_logo_pla_becher_petg.3mf")
-DREI_MF_PRIVAT = os.path.join(PROJEKT, "privat", "stiftehalter_alle_logos_pla_becher_petg.3mf")
 sys.path.insert(0, HIER)
-from motive import motive   # noqa: E402
+from motive import motive, PRIVAT   # noqa: E402
+DREI_MF_PRIVAT = os.path.join(PRIVAT, "stiftehalter_alle_logos_pla_becher_petg.3mf") if PRIVAT else None
 NS = {"m": "http://schemas.microsoft.com/3dmanufacturing/core/2015/02",
       "p": "http://schemas.microsoft.com/3dmanufacturing/production/2015/06"}
 
@@ -175,7 +175,7 @@ def main(privat=False):
     platten_bild(DREI_MF, os.path.join(BILDER, "3mf_platten.png"))
     print("Bilder in", BILDER)
     if privat:
-        ordner = os.path.join(PROJEKT, "privat", "bilder")
+        ordner = os.path.join(PRIVAT, "bilder")
         os.makedirs(ordner, exist_ok=True)
         logo_bild(os.path.join(ordner, "logos.png"))
         platten_bild(DREI_MF_PRIVAT, os.path.join(ordner, "3mf_platten.png"))

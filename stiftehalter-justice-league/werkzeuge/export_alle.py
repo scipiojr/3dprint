@@ -1,4 +1,4 @@
-"""Exportiert alle Druckteile aus stiftehalter.scad nach stl/ (private Logos nach privat/stl/).
+"""Exportiert alle Druckteile aus stiftehalter.scad nach stl/ (private Logos in den privaten Ordner, siehe motive.py).
 
 Aufruf (im Projektordner):  python3 -I werkzeuge/export_alle.py
 Benoetigt: OpenSCAD (2021.01 reicht), Python mit numpy, trimesh, manifold3d.

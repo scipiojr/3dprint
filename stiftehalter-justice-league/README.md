@@ -58,9 +58,9 @@ Alle STL-Dateien sind nach dem Neuladen wasserdicht.
 Jedes Logo-Motiv ist ein Ordner mit `vorlage.jpg` (Bild) und `motiv.json` (welche Bildfarbe zu welcher der vier Druckfarben gehört). `werkzeuge/logo_vektorisieren.py` erzeugt daraus die SVG-Ebenen. Alle Werkzeuge finden die Motive selbst:
 
 - `logo/<motiv>/` – öffentlich, hier nur `silhouette`.
-- `privat/logo/<motiv>/` – **private Motive** (z. B. Bilder mit Personen). Der Ordner `privat/` steht in `.gitignore` und wird nie ins Repository übernommen. Ausgaben dazu landen ebenfalls in `privat/` (`privat/stl/logos/`, `privat/bilder/`, `privat/stiftehalter_alle_logos_pla_becher_petg.3mf` mit einer Platte je Logo).
+- **Private Motive** (z. B. Bilder mit Personen) liegen im privaten Repository `scipiojr/3ddruck-privat`, Ordner `stiftehalter-justice-league/`. Beide Repositories nebeneinander klonen, dann finden die Werkzeuge die privaten Motive selbst (`../../3ddruck-privat/stiftehalter-justice-league/`) und schreiben die Ausgaben dorthin (`stl/logos/`, `bilder/`, `stiftehalter_alle_logos_pla_becher_petg.3mf` mit einer Platte je Logo). Alternativ geht ein Ordner oder Link `privat/` hier im Projekt; er steht in `.gitignore`.
 
-Alle Motive nutzen dieselben vier PLA-Farben (Weiß, Hellrosa, Pink, Dunkel), passen also ohne Umstecken in den ACE. In OpenSCAD wählt man ein Motiv mit `logo_motiv` (und für private Motive `logo_ordner = "privat/logo/"`).
+Alle Motive nutzen dieselben vier PLA-Farben (Weiß, Hellrosa, Pink, Dunkel), passen also ohne Umstecken in den ACE. In OpenSCAD wählt man ein Motiv mit `logo_motiv` (und für private Motive `logo_ordner = "../../3ddruck-privat/stiftehalter-justice-league/logo/"`).
 
 ## Zusammenbau
 

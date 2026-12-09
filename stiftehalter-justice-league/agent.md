@@ -44,6 +44,8 @@ Arbeitsanweisung und Projektstand für KI-Agenten. Sprache mit dem Nutzer: **Deu
 
 - 09.12.2026, erster Logo-Druck (privates Motiv, Silk-PLA dabei): Löcher in Gesichtern/Dekolletés, Grundplatte scheint durch. Ursache laut Messung: Elefantenfuß-Kompensation 0,1 mm (Profil) legt in Schicht 1 ca. 14 % der Logofläche frei; dazu viele Flächen schmaler als die 0,5-mm-Erstschichtlinie, klassischer Wandgenerator. → Logo-Objekt in der 3MF: `elefant_foot_compensation` 0, `wall_generator` arachne, `initial_layer_line_width` 0.42. Nicht im Slicer verifiziert, ob alle drei als Objekt-Einstellung greifen.
 
+- 09.12.2026: eigene 3MF nur für die Becher, auf Zeit optimiert (`erzeuge_3mf.py --becher-schnell`, `SCHNELL_PROZESS`): 0,28 mm, 2 Wände, 8 %, Deckschichten 4/3. PETG-Preset: max. 12 mm³/s → Volumen und Schichtzahl bestimmen die Zeit. Schätzung (eigenes Skript aus Querschnitten, nicht im Slicer): 13,6 h → 9,4 h; mit 16 mm³/s ca. 7,3 h (nicht gesetzt, Nutzerin müsste testen).
+
 ## Prüfskript
 
 - `pruefung.py`: leeres OpenSCAD-Ergebnis („top level object is empty“, „Projection() failed“ = Teil hat in der Höhe keinen Querschnitt) zählt als bestanden, jeder andere Fehler bricht ab. Pins werden als 3D-Restvolumen geprüft (`3D:`-Präfix). Prüft je Motiv Kollisionen des Logos, Pins im Loch und Pins auf der Logoplatte.

@@ -5,6 +5,9 @@ Aufruf (im Projektordner, nach export_alle.py):
                                                    (nur oeffentliche Logo-Motive aus logo/)
   python3 -I werkzeuge/erzeuge_3mf.py --privat  -> <privater Ordner>/stiftehalter_alle_logos_pla_becher_petg.3mf
                                                    (zusaetzlich alle privaten Motive, siehe motive.py)
+  python3 -I werkzeuge/erzeuge_3mf.py --becher-schnell -> stiftehalter_becher_petg_schnell.3mf
+                                                   (nur die vier Becher, ein Filament PETG,
+                                                   Prozess auf Druckzeit optimiert: SCHNELL_PROZESS)
 Benoetigt: numpy, trimesh.
 
 Inhalt:
@@ -36,6 +39,7 @@ sys.path.insert(0, HIER)
 from motive import motive, PRIVAT   # noqa: E402
 ZIEL_OEFFENTLICH = os.path.join(PROJEKT, "stiftehalter_logo_pla_becher_petg.3mf")
 ZIEL_PRIVAT = os.path.join(PRIVAT, "stiftehalter_alle_logos_pla_becher_petg.3mf") if PRIVAT else None
+ZIEL_BECHER_SCHNELL = os.path.join(PROJEKT, "stiftehalter_becher_petg_schnell.3mf")
 VORLAGE = os.path.join(HIER, "vorlage", "kobra_s1_project_settings.json")
 APP = "BambuStudio-2.0.0.3"          # Version des Slicers der Nutzerin (aus der Vorlage)
 
@@ -140,26 +144,27 @@ def helligkeit(hexfarbe):
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
-def projekt_config(logo_platten):
+def projekt_config(logo_platten, filamente=None, prozess=None):
+    FILAMENTE_ = filamente or FILAMENTE
     c = json.load(open(VORLAGE))
-    n = len(FILAMENTE)
+    n = len(FILAMENTE_)
     for k, v in list(c.items()):
         if ist_filament_schluessel(k, v):
             werte = []
-            for _, farbe, typ in FILAMENTE:
+            for _, farbe, typ in FILAMENTE_:
                 w = v[0]
                 if typ == "PLA" and k in PLA_AENDERUNGEN:
                     w = PLA_AENDERUNGEN[k]
                 werte.append(w)
             c[k] = werte
-    c["filament_colour"] = [f[1] for f in FILAMENTE]
-    c["filament_type"] = [f[2] for f in FILAMENTE]
+    c["filament_colour"] = [f[1] for f in FILAMENTE_]
+    c["filament_type"] = [f[2] for f in FILAMENTE_]
     c["filament_map"] = ["1"] * n
     c["different_settings_to_system"] = [c["different_settings_to_system"][0]] + [""] * n + [c["different_settings_to_system"][-1]]
     # Spuelmengen: von dunkel nach hell mehr; PLA <-> PETG nie auf derselben Platte
     matrix = []
-    for i, (_, fi, ti) in enumerate(FILAMENTE):
-        for j, (_, fj, tj) in enumerate(FILAMENTE):
+    for i, (_, fi, ti) in enumerate(FILAMENTE_):
+        for j, (_, fj, tj) in enumerate(FILAMENTE_):
             if i == j:
                 matrix.append("0")
             elif ti != tj:
@@ -172,6 +177,10 @@ def projekt_config(logo_platten):
     for i in range(logo_platten):
         c["wipe_tower_x"][i] = "20"
         c["wipe_tower_y"][i] = "200"
+    if prozess:   # Prozess-Aenderungen; im Slicer als "geaendert" gegenueber dem Preset markiert
+        c.update(prozess)
+        alt = [k for k in c["different_settings_to_system"][0].split(";") if k]
+        c["different_settings_to_system"][0] = ";".join(sorted(set(alt) | set(prozess)))
     return c
 
 
@@ -190,6 +199,36 @@ LOGO_EINST = {"enable_support": "0", "layer_height": "0.2", "sparse_infill_densi
               "elefant_foot_compensation": "0", "wall_generator": "arachne",
               "initial_layer_line_width": "0.42"}
 BECHER_EINST = {"enable_support": "0", "wall_loops": "3"}
+
+
+# Becher auf Druckzeit optimiert. Das PETG-Preset begrenzt den Durchfluss auf 12 mm³/s; die
+# Druckzeit haengt deshalb vor allem an der Materialmenge, der Zahl der Schichten (Beschleunigen,
+# Lagenwechsel, Mindest-Schichtzeit 12 s beim hohen Becher allein oben) und nicht an den
+# eingestellten Geschwindigkeiten. Wandstaerke (>= 3,2 mm) bleibt durch die Geometrie erhalten.
+SCHNELL_PROZESS = {
+    "layer_height": "0.28",            # max. fuer die 0,4er-Duese laut Druckerprofil (0.16 Standard)
+    "wall_loops": "2",                 # statt 3 in der Standard-3MF
+    "sparse_infill_density": "8%",     # Wandinneres / Boden; Becher tragen nur Stifte
+    "sparse_infill_pattern": "grid",
+    "sparse_infill_line_width": "0.5",
+    "top_shell_layers": "4",           # 4 x 0,28 = 1,12 mm >= top_shell_thickness 1 mm
+    "bottom_shell_layers": "3",
+    "enable_support": "0",
+    "enable_prime_tower": "0",
+}
+SCHNELL_FILAMENTE = [("Becher", "#E8559A", "PETG")]
+
+
+def aufbau_becher_schnell():
+    einst = {"enable_support": "0"}
+    objekte = [
+        ("Becher vorne (Logo)", 1, (68, 72), einst,
+         [("Becher vorne", "stl/variante_logo_steckbar/vorne_mit_pinloechern.stl", 1)]),
+        ("Becher mitte", 1, (186, 70), einst, [("Becher mitte", "stl/gemeinsam/becher_mitte.stl", 1)]),
+        ("Becher links", 1, (62, 188), einst, [("Becher links", "stl/gemeinsam/becher_links.stl", 1)]),
+        ("Becher rechts", 1, (172, 188), einst, [("Becher rechts", "stl/gemeinsam/becher_rechts.stl", 1)]),
+    ]
+    return objekte, {1: "Becher PETG schnell"}, 0
 
 
 def aufbau(privat):
@@ -237,11 +276,15 @@ def mesh_xml(oid, t):
             f'    </vertices>\n    <triangles>\n{f}\n    </triangles>\n   </mesh>\n  </object>\n')
 
 
-def main(privat=False):
+def main(privat=False, becher_schnell=False):
     if privat and not PRIVAT:
         sys.exit("Kein privater Ordner gefunden (privat/ oder ../../3dprint-privat/<projekt>/).")
-    OBJEKTE, PLATTEN, logo_platten = aufbau(privat)
-    ZIEL = ZIEL_PRIVAT if privat else ZIEL_OEFFENTLICH
+    if becher_schnell:
+        OBJEKTE, PLATTEN, logo_platten = aufbau_becher_schnell()
+        ZIEL, filamente, prozess = ZIEL_BECHER_SCHNELL, SCHNELL_FILAMENTE, SCHNELL_PROZESS
+    else:
+        OBJEKTE, PLATTEN, logo_platten = aufbau(privat)
+        ZIEL, filamente, prozess = (ZIEL_PRIVAT if privat else ZIEL_OEFFENTLICH), FILAMENTE, None
     dateien = {}
     haupt_objekte, build, rels, einst_xml, platten_inhalt = [], [], [], [], {p: [] for p in PLATTEN}
     naechste_id = 1
@@ -284,7 +327,8 @@ def main(privat=False):
         einst_xml.append("\n".join(e))
         platten_inhalt[platte].append(oid)
 
-    titel = "Justice League Stiftehalter: Logo PLA, Becher PETG"
+    titel = ("Justice League Stiftehalter: Becher PETG (schnell)" if becher_schnell
+             else "Justice League Stiftehalter: Logo PLA, Becher PETG")
     dateien["3D/3dmodel.model"] = (
         f'<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" {NS}>\n'
         f' <metadata name="Application">{APP}</metadata>\n <metadata name="BambuStudio:3mfVersion">1</metadata>\n'
@@ -307,7 +351,7 @@ def main(privat=False):
     for p, pname in PLATTEN.items():
         x = [f'  <plate>', f'    <metadata key="plater_id" value="{p}"/>', f'    <metadata key="plater_name" value="{pname}"/>',
              '    <metadata key="locked" value="false"/>', '    <metadata key="filament_map_mode" value="Auto For Flush"/>',
-             f'    <metadata key="filament_maps" value="{" ".join(["1"] * len(FILAMENTE))}"/>']
+             f'    <metadata key="filament_maps" value="{" ".join(["1"] * len(filamente))}"/>']
         for oid in platten_inhalt[p]:
             ident += 1
             x += ['    <model_instance>', f'      <metadata key="object_id" value="{oid}"/>',
@@ -317,7 +361,7 @@ def main(privat=False):
         platten_xml.append("\n".join(x))
     dateien["Metadata/model_settings.config"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<config>\n'
                                                  + "\n".join(einst_xml) + "\n" + "\n".join(platten_xml) + "\n</config>\n")
-    dateien["Metadata/project_settings.config"] = json.dumps(projekt_config(logo_platten), indent=4, ensure_ascii=False)
+    dateien["Metadata/project_settings.config"] = json.dumps(projekt_config(logo_platten, filamente, prozess), indent=4, ensure_ascii=False)
 
     reihenfolge = ["[Content_Types].xml", "_rels/.rels", "3D/3dmodel.model", "3D/_rels/3dmodel.model.rels"] + rels + \
                   ["Metadata/model_settings.config", "Metadata/project_settings.config"]
@@ -330,4 +374,4 @@ def main(privat=False):
 
 
 if __name__ == "__main__":
-    main(privat="--privat" in sys.argv[1:])
+    main(privat="--privat" in sys.argv[1:], becher_schnell="--becher-schnell" in sys.argv[1:])

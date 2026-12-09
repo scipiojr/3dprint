@@ -151,7 +151,9 @@ def platten_bild(datei, ziel):
         ax.set_facecolor("#E8E8E8")
         ax.set_xlabel("x [mm]")
         ax.set_ylabel("y [mm]")
-    fig.suptitle(f"{os.path.basename(datei)}, aus der Datei zurückgelesen (Bett 250 × 250 mm, Farbe = Filament)")
+    trenner = "\n" if spalten == 1 else ", "
+    fig.suptitle(f"{os.path.basename(datei)}{trenner}aus der Datei zurückgelesen (Bett 250 × 250 mm, Farbe = Filament)",
+                 fontsize=11 if spalten == 1 else 12)
     fig.tight_layout()
     fig.savefig(ziel, dpi=110)
 
@@ -173,6 +175,8 @@ def main(privat=False):
     with tempfile.TemporaryDirectory() as tmp:
         uebersicht(tmp)
     platten_bild(DREI_MF, os.path.join(BILDER, "3mf_platten.png"))
+    platten_bild(os.path.join(PROJEKT, "stiftehalter_becher_petg_schnell.3mf"),
+                 os.path.join(BILDER, "3mf_becher_schnell.png"))
     print("Bilder in", BILDER)
     if privat:
         ordner = os.path.join(PRIVAT, "bilder")

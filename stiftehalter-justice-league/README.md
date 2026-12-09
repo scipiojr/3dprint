@@ -25,6 +25,7 @@ Stiftehalter aus vier Bechern: innen rund, außen facettiert im Low-Poly-Look. D
 | Datei | Inhalt |
 |---|---|
 | `stiftehalter_logo_pla_becher_petg.3mf` | **Druckfertiges Projekt** für den Anycubic Kobra S1 (Bambu Studio / Anycubic Slicer Next), Variante „Logo steckbar“: Platte 1 Logo in PLA (4 Farben), Platte 2 alle vier Becher in PETG |
+| `stiftehalter_becher_petg_schnell.3mf` | **Nur die vier Becher** in PETG, auf Druckzeit optimiert (siehe unten) |
 | `stl/gemeinsam/becher_mitte.stl`, `becher_links.stl`, `becher_rechts.stl` | Becher für beide Varianten |
 | `stl/variante_logo_steckbar/vorne_mit_pinloechern.stl` | vorderer Becher mit Pin-Löchern |
 | `stl/logos/silhouette/logo_basis.stl` + `logo_weiss/hellrosa/pink/dunkel.stl` | Logo: Grundplatte mit Pins + 4 Farbschichten (zusammen als **ein** Objekt mit mehreren Teilen laden) |
@@ -62,6 +63,24 @@ Jedes Logo-Motiv ist ein Ordner mit `vorlage.jpg` (Bild) und `motiv.json` (welch
 
 Alle Motive nutzen dieselben vier PLA-Farben (Weiß, Hellrosa, Pink, Dunkel), passen also ohne Umstecken in den ACE. In OpenSCAD wählt man ein Motiv mit `logo_motiv` (und für private Motive `logo_ordner = "../../3dprint-privat/stiftehalter-justice-league/logo/"`).
 
+## Die schnelle Becher-3MF
+
+`stiftehalter_becher_petg_schnell.3mf`: eine Platte mit den vier Bechern, ein Filament (dein Anycubic-PETG-Preset unverändert), Prozess gegenüber 0.16mm Standard geändert:
+
+| Einstellung | Standard-3MF | schnell |
+|---|---|---|
+| Schichthöhe | 0,16 mm | **0,28 mm** (Maximum der 0,4er-Düse im Druckerprofil) |
+| Wandlinien | 3 | **2** |
+| Füllung | 15 % | **8 %** Gitter, Linienbreite 0,5 mm |
+| Deckschichten oben / unten | 6 / 4 | **4 / 3** (oben 1,12 mm) |
+| Spülturm, Stützen | – | aus |
+
+Die Wand bleibt durch die Geometrie mindestens 3,2 mm dick. Geschätzt (aus den Schichtquerschnitten, nicht im Slicer): **ca. 9,4 h statt 13,6 h** und ca. 460 g statt 660 g PETG. Das PETG-Preset begrenzt den Durchfluss auf 12 mm³/s – das bremst stärker als die eingestellten Geschwindigkeiten. Wer sein PETG bei ca. 240–245 °C mit 16 mm³/s sauber drucken kann (vorher testen), kommt auf ca. 7,3 h.
+
+Bei 0,28 mm sind die Schichtlinien auf den Facetten deutlicher sichtbar als bei 0,16 mm.
+
+![Schnelle Becher-Platte](bilder/3mf_becher_schnell.png)
+
 ## Zusammenbau
 
 1. Becher mitte, links und rechts jeweils von oben auf die Schienen des vorderen Bechers schieben, bis sie auf dem Tisch stehen.
@@ -81,7 +100,7 @@ apt install openscad potrace xvfb
 python3 -I werkzeuge/logo_vektorisieren.py   # nur wenn sich ein Logo ändert (alle Motive)
 python3 -I werkzeuge/export_alle.py          # stl/ (und privat/stl/)
 python3 -I werkzeuge/pruefung.py             # Wand, Kollisionen, Pins (pruefung.py <motiv>: nur ein Logo)
-python3 -I werkzeuge/erzeuge_3mf.py          # 3MF (--privat: zusätzlich die mit allen Logos)
+python3 -I werkzeuge/erzeuge_3mf.py          # 3MF (--privat: mit allen Logos; --becher-schnell: nur Becher, schnell)
 python3 -I werkzeuge/bilder.py               # bilder/ (--privat: auch privat/bilder/)
 ```
 

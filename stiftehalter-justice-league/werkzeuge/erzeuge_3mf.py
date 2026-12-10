@@ -13,7 +13,8 @@ Benoetigt: numpy, trimesh.
 Inhalt:
   je Logo-Motiv eine Platte "Logo <Motiv>": Logo (steckbare Variante) als ein Objekt mit
                           5 Teilen, Filament 1 Weiss, 2 Hellrosa, 3 Pink, 4 Dunkel (alle PLA)
-  letzte Platte "Becher PETG": vorderer Becher mit Pin-Loechern, Becher mitte/links/rechts,
+  Platte "Becher + Deckel PETG": vorderer Becher mit Pin-Loechern, Becher links/rechts, Deckel;
+  letzte Platte "Bajonett-Test PETG": Testring fuer die Deckelpassung;
                           Filament 5 (PETG)
 
 Die Druckereinstellungen stammen aus einem echten Projekt der Nutzerin
@@ -222,18 +223,15 @@ SCHNELL_FILAMENTE = [("Becher", "#E8559A", "PETG")]
 def aufbau_becher_schnell():
     einst = {"enable_support": "0"}
     objekte = [
-        ("Becher vorne (Logo)", 1, (68, 72), einst,
+        ("Becher vorne (Logo)", 1, (62, 62), einst,
          [("Becher vorne", "stl/variante_logo_steckbar/vorne_mit_pinloechern.stl", 1)]),
-        ("Becher mitte", 1, (186, 70), einst, [("Becher mitte", "stl/gemeinsam/becher_mitte.stl", 1)]),
-        ("Becher links", 1, (62, 188), einst, [("Becher links", "stl/gemeinsam/becher_links.stl", 1)]),
-        ("Becher rechts", 1, (172, 188), einst, [("Becher rechts", "stl/gemeinsam/becher_rechts.stl", 1)]),
-    ]
-    objekte += [
-        ("Deckel Sandkammer (Muenzschlitz unten)", 2, (62, 125), einst,
+        ("Becher links", 1, (190, 64), einst, [("Becher links", "stl/gemeinsam/becher_links.stl", 1)]),
+        ("Becher rechts", 1, (62, 186), einst, [("Becher rechts", "stl/gemeinsam/becher_rechts.stl", 1)]),
+        ("Deckel Sandkammer (Muenzschlitz unten)", 1, (188, 186), einst,
          [("Deckel", "stl/gemeinsam/deckel_sandkammer.stl", 1)]),
-        ("Bajonett-Test", 2, (180, 125), einst, [("Bajonett-Test", "stl/gemeinsam/bajonett_test.stl", 1)]),
+        ("Bajonett-Test", 2, (125, 125), einst, [("Bajonett-Test", "stl/gemeinsam/bajonett_test.stl", 1)]),
     ]
-    return objekte, {1: "Becher PETG schnell", 2: "Deckel + Bajonett-Test PETG"}, 0
+    return objekte, {1: "Becher + Deckel PETG schnell", 2: "Bajonett-Test PETG"}, 0
 
 
 def aufbau(privat):
@@ -251,20 +249,17 @@ def aufbau(privat):
         platten[nr] = "Logo PLA" if len(logos) == 1 else f"Logo {titel} PLA"
     b = len(logos) + 1
     objekte += [
-        ("Becher vorne (Logo)", b, (68, 72), BECHER_EINST,
+        ("Becher vorne (Logo)", b, (62, 62), BECHER_EINST,
          [("Becher vorne", "stl/variante_logo_steckbar/vorne_mit_pinloechern.stl", 5)]),
-        ("Becher mitte", b, (186, 70), BECHER_EINST, [("Becher mitte", "stl/gemeinsam/becher_mitte.stl", 5)]),
-        ("Becher links", b, (62, 188), BECHER_EINST, [("Becher links", "stl/gemeinsam/becher_links.stl", 5)]),
-        ("Becher rechts", b, (172, 188), BECHER_EINST, [("Becher rechts", "stl/gemeinsam/becher_rechts.stl", 5)]),
-    ]
-    platten[b] = "Becher PETG"
-    d = b + 1
-    objekte += [
-        ("Deckel Sandkammer (Muenzschlitz unten)", d, (62, 125), BECHER_EINST,
+        ("Becher links", b, (190, 64), BECHER_EINST, [("Becher links", "stl/gemeinsam/becher_links.stl", 5)]),
+        ("Becher rechts", b, (62, 186), BECHER_EINST, [("Becher rechts", "stl/gemeinsam/becher_rechts.stl", 5)]),
+        ("Deckel Sandkammer (Muenzschlitz unten)", b, (188, 186), BECHER_EINST,
          [("Deckel", "stl/gemeinsam/deckel_sandkammer.stl", 5)]),
-        ("Bajonett-Test", d, (180, 125), BECHER_EINST, [("Bajonett-Test", "stl/gemeinsam/bajonett_test.stl", 5)]),
     ]
-    platten[d] = "Deckel + Bajonett-Test PETG"
+    platten[b] = "Becher + Deckel PETG"
+    objekte.append(("Bajonett-Test", b + 1, (125, 125), BECHER_EINST,
+                    [("Bajonett-Test", "stl/gemeinsam/bajonett_test.stl", 5)]))
+    platten[b + 1] = "Bajonett-Test PETG"
     return objekte, platten, len(logos)
 
 NS = ('xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" '

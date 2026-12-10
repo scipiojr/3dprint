@@ -48,6 +48,8 @@ Arbeitsanweisung und Projektstand für KI-Agenten. Sprache mit dem Nutzer: **Deu
 
 - 09.12.2026: Sandkammer im vorderen Becher (`ballast`), Bajonett-Deckel mit Münzschlitz und Rastnasen (Parameter `bj_*`, `kammer_h`, `deckel_*`). Geprüft: Deckel frei bei 0° und -bj_dreh, Rastnase greift dazwischen (Federweg bj_rast_h - bj_spiel_z = 0,15 mm). Noch nicht gedruckt; Testring `bajonett_test` dafür.
 
+- 10.12.2026: nach dem ersten Druck „zu wuchtig“: hinterer Becher weg (`mit_mitte = false`), vorderer Becher Ø 96×125 → Ø 80×110 (Logo bleibt 100 mm), Seitenbecher auf 45°/135°. Anlagefelder an beiden Teilen gleich groß (34 mm × Höhe des niedrigeren Teils, Ebenen vor allen Facetten: `lp_rmax`, `s_becher(di, r)`). `lowpoly`: je Feld eigene Hülle mit dem Ring (eine gemeinsame Hülle spannte eine große Ebene zwischen den Feldern). Schätzung schnell 6,4 h (Standard 9,2 h).
+
 ## Prüfskript
 
 - `pruefung.py`: leeres OpenSCAD-Ergebnis („top level object is empty“, „Projection() failed“ = Teil hat in der Höhe keinen Querschnitt) zählt als bestanden, jeder andere Fehler bricht ab. Pins werden als 3D-Restvolumen geprüft (`3D:`-Präfix). Prüft je Motiv Kollisionen des Logos, Pins im Loch und Pins auf der Logoplatte.

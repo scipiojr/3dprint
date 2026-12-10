@@ -1,6 +1,6 @@
 # Justice-League-Stiftehalter (Low-Poly, modular)
 
-Stiftehalter aus vier Bechern: innen rund, außen facettiert im Low-Poly-Look. Die Becher werden über Schwalbenschwänze zusammengesteckt. Vorne sitzt das Logo, wahlweise als eigenes Mehrfarbteil auf verdeckten Pins oder als Relief in die Front graviert.
+Stiftehalter aus drei Bechern: innen rund, außen facettiert im Low-Poly-Look. Die Becher werden über Schwalbenschwänze zusammengesteckt. Vorne sitzt das Logo, wahlweise als eigenes Mehrfarbteil auf verdeckten Pins oder als Relief in die Front graviert.
 
 ![Übersicht](bilder/uebersicht.png)
 
@@ -10,23 +10,26 @@ Stiftehalter aus vier Bechern: innen rund, außen facettiert im Low-Poly-Look. D
 
 | Teil | Innen-Ø | Höhe | Facetten | Sitzt am vorderen Becher |
 |---|---|---|---|---|
-| Becher vorne (Logo) | 96 mm | 125 mm | 9 | – (außen ca. 117 mm breit) |
-| Becher mitte | 80 mm | 150 mm | 9 | hinten (90°) |
-| Becher links | 62 mm | 115 mm | 8 | hinten links (165°) |
-| Becher rechts | 56 mm | 90 mm | 7 | hinten rechts (15°) |
+| Becher vorne (Logo) | 80 mm | 110 mm | 9 | – (außen ca. 103 mm breit, so breit wie das Logo) |
+| Becher links | 62 mm | 115 mm | 8 | schräg hinten links (135°) |
+| Becher rechts | 56 mm | 90 mm | 7 | schräg hinten rechts (45°) |
+
+Grundfläche mit Logo ca. 212 × 166 mm. Bis 09.12.2026 gab es zusätzlich einen hohen Becher hinten (Ø 80 × 150 mm) und einen größeren vorderen Becher (Ø 96 × 125 mm); nach dem ersten Druck war das zu wuchtig. Wieder einschalten: `mit_mitte = true` (dann `rechts_w`/`links_w` z. B. 15/165).
+
+- **Anlageflächen:** An jeder Verbindung haben beide Becher ein gleich großes, planes Feld (34 mm breit, so hoch wie der niedrigere Becher). Beide Körper bleiben hinter dieser Ebene und laufen ringsum schräg auf das Feld zu, so dass die Übergänge auf beiden Seiten gleich aussehen.
 
 - **Wand:** mindestens 3,2 mm (geprüft), Boden 4 mm.
 - **Schwalbenschwanz:** 4 mm tief, 10 → 13 mm breit (Flanken ca. 20°), Spiel 0,2 mm pro Seite. Die Schienen sitzen am vorderen Becher, die Nuten in den anderen Bechern. Die Nuten sind unten offen und oben geschlossen: Becher von oben aufschieben.
 - **Logo steckbar:** 100 × 96 mm, 3,2 mm dick (0,6 mm Farbschicht + 2,6 mm Grundplatte). Drei Pins Ø 5 × 6 mm auf der Rückseite, Löcher Ø 5,3 mm tropfenförmig (Spitze oben, druckt ohne Stützen). Das plane Pinfeld (70 × 70 mm) liegt komplett hinter dem Logo und ist ringsum angeschrägt.
-- **Logo graviert:** 82 mm breit, Relief in drei Tiefen (Dunkel 1,0 / Pink 0,6 / Hellrosa 0,3 mm) auf einem 88 × 86 mm großen, angeschrägten Frontfeld.
+- **Logo graviert:** 72 mm breit, Relief in drei Tiefen (Dunkel 1,0 / Pink 0,6 / Hellrosa 0,3 mm) auf einem 78 × 76 mm großen, angeschrägten Frontfeld.
 
 ## Druckdateien
 
 | Datei | Inhalt |
 |---|---|
-| `stiftehalter_logo_pla_becher_petg.3mf` | **Druckfertiges Projekt** für den Anycubic Kobra S1 (Bambu Studio / Anycubic Slicer Next), Variante „Logo steckbar“: Platte 1 Logo in PLA (4 Farben), Platte 2 alle vier Becher in PETG |
-| `stiftehalter_becher_petg_schnell.3mf` | **Nur die vier Becher** in PETG, auf Druckzeit optimiert (siehe unten) |
-| `stl/gemeinsam/becher_mitte.stl`, `becher_links.stl`, `becher_rechts.stl` | Becher für beide Varianten |
+| `stiftehalter_logo_pla_becher_petg.3mf` | **Druckfertiges Projekt** für den Anycubic Kobra S1 (Bambu Studio / Anycubic Slicer Next), Variante „Logo steckbar“: Platte 1 Logo in PLA (4 Farben), Platte 2 die drei Becher und der Deckel in PETG, Platte 3 Bajonett-Testring |
+| `stiftehalter_becher_petg_schnell.3mf` | **Nur die Becher** (mit Deckel) in PETG, auf Druckzeit optimiert (siehe unten) |
+| `stl/gemeinsam/becher_links.stl`, `becher_rechts.stl` | seitliche Becher (beide Varianten) |
 | `stl/gemeinsam/deckel_sandkammer.stl` | Bajonett-Deckel der Sandkammer im vorderen Becher (kopfüber, Münzschlitz unten) |
 | `stl/gemeinsam/bajonett_test.stl` | kurzer Ring mit dem Bajonett, um die Passung vorab zu testen |
 | `stl/variante_logo_steckbar/vorne_mit_pinloechern.stl` | vorderer Becher mit Pin-Löchern |
@@ -38,11 +41,11 @@ Alle STL-Dateien sind nach dem Neuladen wasserdicht.
 
 ## Sandkammer im vorderen Becher
 
-Damit der Halter nicht rutscht, hat der vordere Becher unten eine Kammer für Ballast: **ca. 150 cm³**, also rund **230 g trockener Sand** (mit Stahlkugeln ca. 700 g). Verschlossen wird sie von innen mit einem **Bajonett-Deckel ohne Gewinde**:
+Damit der Halter nicht rutscht, hat der vordere Becher unten eine Kammer für Ballast: **ca. 105 cm³**, also rund **160 g trockener Sand** (mit Stahlkugeln ca. 490 g). Verschlossen wird sie von innen mit einem **Bajonett-Deckel ohne Gewinde**:
 
 ![Schnitt](bilder/sandkammer_schnitt.png)
 
-1. Ballast einfüllen (Deckel offen, Bohrung Ø 88 mm).
+1. Ballast einfüllen (Deckel offen, Bohrung Ø 72 mm).
 2. Deckel mit dem Münzschlitz nach oben so einsetzen, dass die drei Nasen in die drei Schlitze des Rings fallen.
 3. Mit einer Münze (1 € oder 2 €) im Schlitz **rechtsherum** drehen (ca. 35°), bis er hinter den Rastnasen hörbar einrastet. Öffnen: kräftig linksherum.
 
@@ -67,8 +70,8 @@ Damit der Halter nicht rutscht, hat der vordere Becher unten eine Kammer für Ba
 - **Platte 1 „Logo PLA“:** Logo mit der Sichtseite auf dem Bett, Pins zeigen nach oben, keine Stützen. Objekt-Einstellungen: Schichthöhe 0,2 mm (die erste Schicht ist 0,2 mm, damit liegen die 0,6 mm Farbschicht genau in 3 Schichten), Füllung 100 % (steife Platte), Spülturm hinten links.
   - Für die vielen kleinen Farbflächen auf der Sichtseite außerdem: **Elefantenfuß-Kompensation 0** (sonst schrumpft jede Farbfläche in Schicht 1 um 0,1 mm, durch die Spalten scheint die Grundplatte – beim ersten Druck rund 14 % der Fläche), **Wandgenerator Arachne** (füllt schmale Stellen mit angepasster Linienbreite) und **Linienbreite erste Schicht 0,42 mm** statt 0,5 mm. Falls der Slicer eine dieser Objekt-Einstellungen nicht übernimmt: beim Logo im Prozess von Hand setzen.
   - Silk-PLA fließt schlechter: eher 10–15 °C wärmer (ca. 220–225 °C) und die erste Schicht langsam (≤ 30 mm/s).
-- **Platte 2 „Becher PETG“:** alle vier Becher aufrecht, keine Stützen, 3 Wandlinien.
-- **Platte 3 „Deckel + Bajonett-Test PETG“:** Deckel der Sandkammer (kopfüber) und der Testring.
+- **Platte 2 „Becher + Deckel PETG“:** die drei Becher aufrecht und der Deckel der Sandkammer (kopfüber), keine Stützen, 3 Wandlinien.
+- **Platte 3 „Bajonett-Test PETG“:** der Testring – zuerst drucken.
 - PLA und PETG liegen auf **getrennten Platten**, jede Platte ist ein eigener Druckauftrag. Für Platte 1 die vier PLA-Farben im ACE, für Platte 2 das PETG.
 - **Drucker- und Prozesseinstellungen** stammen aus dem eigenen Projekt `biomuell-einsatz/biomuell_system.3mf` (Kobra S1 0.4, 0.16mm Standard). Das PETG ist dort übernommen. Die PLA-Werte entstehen aus dem PETG-Slot, wo sich die Kobra-S1-Presets für PLA und PETG unterscheiden: 205/215 °C, Bett 55 °C, Lüfter 100 % u. a. (OrcaSlicer-Profile). Falls die PLA-Slots im Slicer als „geändert“ erscheinen: im Filament-Dropdown das Preset „Anycubic PLA @Anycubic Kobra S1 0.4 nozzle“ neu wählen, dann gelten die eigenen Werte.
 - Spülmengen sind grob vorbelegt (dunkel → hell mehr). Im Slicer über „Spülmengen“ neu berechnen lassen.
@@ -84,7 +87,7 @@ Alle Motive nutzen dieselben vier PLA-Farben (Weiß, Hellrosa, Pink, Dunkel), pa
 
 ## Die schnelle Becher-3MF
 
-`stiftehalter_becher_petg_schnell.3mf`: eine Platte mit den vier Bechern (zweite Platte: Deckel + Bajonett-Test), ein Filament (dein Anycubic-PETG-Preset unverändert), Prozess gegenüber 0.16mm Standard geändert:
+`stiftehalter_becher_petg_schnell.3mf`: eine Platte mit den drei Bechern und dem Deckel (zweite Platte: Bajonett-Test), ein Filament (dein Anycubic-PETG-Preset unverändert), Prozess gegenüber 0.16mm Standard geändert:
 
 | Einstellung | Standard-3MF | schnell |
 |---|---|---|
@@ -94,7 +97,7 @@ Alle Motive nutzen dieselben vier PLA-Farben (Weiß, Hellrosa, Pink, Dunkel), pa
 | Deckschichten oben / unten | 6 / 4 | **4 / 3** (oben 1,12 mm) |
 | Spülturm, Stützen | – | aus |
 
-Die Wand bleibt durch die Geometrie mindestens 3,2 mm dick. Geschätzt (aus den Schichtquerschnitten, nicht im Slicer): **ca. 9,4 h statt 13,6 h** und ca. 460 g statt 660 g PETG. Das PETG-Preset begrenzt den Durchfluss auf 12 mm³/s – das bremst stärker als die eingestellten Geschwindigkeiten. Wer sein PETG bei ca. 240–245 °C mit 16 mm³/s sauber drucken kann (vorher testen), kommt auf ca. 7,3 h.
+Die Wand bleibt durch die Geometrie mindestens 3,2 mm dick. Geschätzt (aus den Schichtquerschnitten, nicht im Slicer): **ca. 6,4 h statt 9,2 h** und ca. 310 g statt 445 g PETG. Das PETG-Preset begrenzt den Durchfluss auf 12 mm³/s – das bremst stärker als die eingestellten Geschwindigkeiten. Wer sein PETG bei ca. 240–245 °C mit 16 mm³/s sauber drucken kann (vorher testen), kommt auf ca. 5,0 h.
 
 Bei 0,28 mm sind die Schichtlinien auf den Facetten deutlicher sichtbar als bei 0,16 mm.
 
@@ -102,7 +105,7 @@ Bei 0,28 mm sind die Schichtlinien auf den Facetten deutlicher sichtbar als bei 
 
 ## Zusammenbau
 
-1. Becher mitte, links und rechts jeweils von oben auf die Schienen des vorderen Bechers schieben, bis sie auf dem Tisch stehen.
+1. Becher links und rechts jeweils von oben auf die Schienen des vorderen Bechers schieben, bis sie auf dem Tisch stehen.
 2. Logo gerade auf das Pinfeld drücken. Zu locker: ein Tropfen Sekundenkleber ins Loch. Zu stramm: `pin_loch_d` auf 5.4 erhöhen.
 
 ## Hinweise

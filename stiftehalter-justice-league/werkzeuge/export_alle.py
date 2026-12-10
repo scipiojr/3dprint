@@ -27,7 +27,6 @@ STL = os.path.join(PROJEKT, "stl")
 
 TEILE = [
     # (Zieldatei, variante, part)
-    ("gemeinsam/becher_mitte.stl", "logo_steckbar", "becher_mitte"),
     ("gemeinsam/becher_links.stl", "logo_steckbar", "becher_links"),
     ("gemeinsam/becher_rechts.stl", "logo_steckbar", "becher_rechts"),
     ("gemeinsam/deckel_sandkammer.stl", "logo_steckbar", "deckel"),

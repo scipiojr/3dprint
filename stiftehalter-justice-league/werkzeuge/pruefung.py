@@ -27,9 +27,8 @@ GRENZE = 0.1   # mm²: kleinere Restflaechen sind Rundungssplitter
 # Name: (montiert, lokal fuer Wandpruefung, Innen-Ø)
 TEILE = {
     "vorne": ("vorne()", "vorne()", "vorne_di"),
-    "mitte": ("platziere(mitte_w, mitte_di) becher_mitte()", "becher_mitte()", "mitte_di"),
-    "rechts": ("platziere(rechts_w, rechts_di) becher_rechts()", "becher_rechts()", "rechts_di"),
-    "links": ("platziere(links_w, links_di) becher_links()", "becher_links()", "links_di"),
+    "rechts": ("platziere(rechts_w, rechts_di, rechts_r) becher_rechts()", "becher_rechts()", "rechts_di"),
+    "links": ("platziere(links_w, links_di, links_r) becher_links()", "becher_links()", "links_di"),
 }
 HOEHEN = [2, 15, 40, 64, 90, 110, 122, 140]
 MOTIVE = [(m["name"], m["logo_ordner"]) for m in motive()]   # inkl. privat/logo/, falls vorhanden
@@ -136,7 +135,7 @@ def main():
 
             # Hoehen der Teile fuer die Wandpruefung (oberhalb der Teilhoehe ist der Ring natuerlich leer)
             hoehen = {}
-            for h in ["vorne_h", "mitte_h", "rechts_h", "links_h"]:
+            for h in ["vorne_h", "rechts_h", "links_h"]:
                 m = re.search(rf"\b{h}\s*=\s*([\d.]+)", open(SCAD).read())
                 hoehen[h] = float(m.group(1))
 

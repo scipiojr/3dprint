@@ -33,16 +33,17 @@ boden  = 4;
 
 // ---------------- TEILE ----------------
 // Innen-Ø, Höhe, Facetten-Anzahl, Außenradius (Mittelwert der Facetten), Zufalls-Seed
-vorne_di  = 96;  vorne_h  = 125; vorne_n  = 9; vorne_r  = 59;   vorne_seed  = 11;
+vorne_di  = 80;  vorne_h  = 110; vorne_n  = 9; vorne_r  = 50;   vorne_seed  = 11;
 mitte_di  = 80;  mitte_h  = 150; mitte_n  = 9; mitte_r  = 49;   mitte_seed  = 23;
 links_di  = 62;  links_h  = 115; links_n  = 8; links_r  = 39.5; links_seed  = 37;
 rechts_di = 56;  rechts_h = 90;  rechts_n = 7; rechts_r = 37;   rechts_seed = 41;
 mit_links = true;
+mit_mitte = false;    // hinterer Becher (seit 10.12.2026 weggelassen: Halter war zu wuchtig)
 
 // Richtung, in der die Becher am vorderen Teil sitzen (0° = rechts, 90° = hinten)
 mitte_w  = 90;
-rechts_w = 15;
-links_w  = 165;
+rechts_w = 45;        // seitliche Becher schräg hinten (vorher 15°/165° mit hinterem Becher)
+links_w  = 135;
 
 // ---------------- LOW-POLY-FORM ----------------
 // Höhenstufen (Anteil der Höhe), Verdrehung je Stufe (Anteil einer Facette),
@@ -60,9 +61,12 @@ lp_jitter_a = 4;      // ±4° Winkel-Zufall je Ecke
 
 // ---------------- KONTAKTFLÄCHEN ----------------
 kontakt_b   = 34;     // Breite der planen Anlageflächen zwischen den Teilen
+// Beide Teile einer Verbindung bekommen ein gleich großes planes Feld: kontakt_b breit,
+// so hoch wie das niedrigere Teil. Die Facetten beider Körper bleiben hinter der Ebene
+// und laufen ringsum schräg auf das Feld zu.
 // Planes Frontfeld (nur so groß wie nötig, ringsum angeschrägt)
 front_b_steckbar = 70;  front_h_steckbar = 70;   // trägt die Pins
-front_b_graviert = 88;  front_h_graviert = 86;   // trägt das Relief
+front_b_graviert = 78;  front_h_graviert = 76;   // trägt das Relief
 
 // ---------------- SCHWALBENSCHWANZ ----------------
 sw_t      = 4.0;      // Tiefe
@@ -73,9 +77,12 @@ sw_rand   = 12;       // Abstand Schienenende zur Oberkante des niedrigeren Teil
 sw_fase   = 1.5;      // Einführfase unten in der Nut
 
 // Abstände Mitte -> Anlageebene
-s_vorne_kontakt = vorne_di/2 + wand + 0.8;               // Schienen sitzen hier
-s_front         = 62;   // Abstand des Frontfelds (liegt vor allen Facetten)
-function s_becher(di) = di/2 + wand + sw_t + sw_spiel + 2; // Nut im Becher
+// größter Radius eines Low-Poly-Körpers (Radiusfaktor + Zufall)
+function lp_rmax(r, lr) = r * max(lr) * (1 + lp_jitter_r);
+// Anlageebenen liegen vor allen Facetten, damit die Felder genau kontakt_b breit sind
+s_vorne_kontakt = max(vorne_di/2 + wand + 0.8, lp_rmax(vorne_r, vorne_lp_r) + 0.5);   // Schienen
+s_front         = ceil(lp_rmax(vorne_r, vorne_lp_r)) + 1;                            // Logo-Frontfeld
+function s_becher(di, r) = max(di/2 + wand + sw_t + sw_spiel + 2, lp_rmax(r, lp_r) + 0.5); // Nut
 
 // ---------------- SANDKAMMER (vorderer Becher) ----------------
 // Unten im vorderen Becher eine Kammer für Sand o. Ä., innen verschlossen mit einem
@@ -100,7 +107,7 @@ muenze_t     = 3;      // Tiefe
 logo_svg_b  = 100;   // alle Logo-SVGs: 100 x 100 mm, Logo mittig
 
 logo_b        = 100;   // steckbares Logo: größte Ausdehnung (verdeckt das 70-mm-Pinfeld komplett)
-logo_z        = 64;
+logo_z        = 57;
 logo_farbe_t  = 0.6;
 logo_basis_t  = 2.6;
 // Unsichtbare Pins auf der Logo-Rückseite: Position [x, y] von vorn gesehen,
@@ -111,8 +118,8 @@ pin_h         = 6.0;
 pin_loch_d    = 5.3;   // Loch als Tropfen (druckt ohne Stützen)
 pin_loch_t    = 6.6;
 
-gravur_b      = 82;    // graviertes Logo: Breite (passt auf die 88-mm-Frontfläche)
-gravur_z      = 64;
+gravur_b      = 72;    // graviertes Logo: Breite (passt auf die 78-mm-Frontfläche)
+gravur_z      = 57;
 gravur_dunkel = 1.0;
 gravur_pink   = 0.6;
 gravur_hell   = 0.3;
@@ -124,9 +131,9 @@ logo_t = logo_farbe_t + logo_basis_t;
 
 if (part == "alles") {
     color("HotPink")  vorne();
-    color("DeepPink") platziere(mitte_w,  mitte_di)  becher_mitte();
-    color("Orchid")   platziere(rechts_w, rechts_di) becher_rechts();
-    if (mit_links) color("MediumVioletRed") platziere(links_w, links_di) becher_links();
+    if (mit_mitte) color("DeepPink") platziere(mitte_w, mitte_di, mitte_r) becher_mitte();
+    color("Orchid")   platziere(rechts_w, rechts_di, rechts_r) becher_rechts();
+    if (mit_links) color("MediumVioletRed") platziere(links_w, links_di, links_r) becher_links();
     if (variante == "logo_steckbar") logo_montiert() logo_komplett();
     if (ballast) color("Gold") translate([0, 0, boden + kammer_h]) rotate([0, 0, -bj_dreh]) deckel();
 }
@@ -165,14 +172,20 @@ module flaechen_streifen(flaechen, z0, z1) {
                 cube([f[2], 0.01, b - a]);
     }
 }
+module lp_ring(r, n, i, z0, z1, h, seed, ld, lr, lz) {
+    lp_scheibe(r, n, i,   i == 0 ? 0 : z0, seed, ld, lr);
+    lp_scheibe(r, n, i+1, i + 1 == len(lz) - 1 ? h - 0.01 : z1, seed, ld, lr);
+}
 module lowpoly(r, h, n, seed, flaechen, lz = lp_z, ld = lp_dreh, lr = lp_r) {
     difference() {
         for (i = [0 : len(lz) - 2]) {
             z0 = lz[i] * h;  z1 = lz[i+1] * h;
-            hull() {
-                lp_scheibe(r, n, i,   i == 0 ? 0 : z0, seed, ld, lr);
-                lp_scheibe(r, n, i+1, i + 1 == len(lz) - 1 ? h - 0.01 : z1, seed, ld, lr);
-                flaechen_streifen(flaechen, z0, z1);
+            // Ring ohne Felder, dazu je Feld eine eigene Hülle: jedes Feld erzeugt nur
+            // örtliche Schrägen (eine gemeinsame Hülle spannte große Flächen zwischen den Feldern)
+            hull() lp_ring(r, n, i, z0, z1, h, seed, ld, lr, lz);
+            for (f = flaechen) hull() {
+                lp_ring(r, n, i, z0, z1, h, seed, ld, lr, lz);
+                flaechen_streifen([f], z0, z1);
             }
         }
         // alles, was über eine Anlageebene hinausragt, plan abschneiden
@@ -198,14 +211,15 @@ module sw_nut_unten_offen(z1) {
 // =====================================================================
 // BECHER (Anlagefläche lokal bei -Y)
 // =====================================================================
-module platziere(w, di) {
-    translate((s_vorne_kontakt + s_becher(di)) * [cos(w), sin(w), 0])
+module platziere(w, di, r) {
+    translate((s_vorne_kontakt + s_becher(di, r)) * [cos(w), sin(w), 0])
         rotate([0, 0, w - 90]) children();
 }
 module becher(di, h, n, r, seed) {
-    s = s_becher(di);
+    s = s_becher(di, r);
     difference() {
-        lowpoly(r, h, n, seed, [[270, s, kontakt_b]]);
+        // Anlagefeld so hoch wie das niedrigere der beiden Teile (gleich groß wie am vorderen Becher)
+        lowpoly(r, h, n, seed, [[270, s, kontakt_b, 0, min(h, vorne_h)]]);
         translate([0, 0, boden]) cylinder(h = h, d = di);
         translate([0, -s, 0]) sw_nut_unten_offen(min(h, vorne_h) - sw_rand + 0.4);
     }
@@ -218,14 +232,14 @@ module becher_links()  becher(links_di,  links_h,  links_n,  links_r,  links_see
 // VORDERES TEIL
 // =====================================================================
 module vorne() {
-    becher_liste = concat([[mitte_w, mitte_h], [rechts_w, rechts_h]],
+    becher_liste = concat(mit_mitte ? [[mitte_w, mitte_h]] : [], [[rechts_w, rechts_h]],
                           mit_links ? [[links_w, links_h]] : []);
     steck = variante == "logo_steckbar";
     fb = steck ? front_b_steckbar : front_b_graviert;
     fh = steck ? front_h_steckbar : front_h_graviert;
     fz = steck ? logo_z : gravur_z;
     flaechen = concat([[270, s_front, fb, fz - fh/2, fz + fh/2]],
-                      [for (b = becher_liste) [b[0], s_vorne_kontakt, kontakt_b]]);
+                      [for (b = becher_liste) [b[0], s_vorne_kontakt, kontakt_b, 0, min(b[1], vorne_h)]]);
     difference() {
         union() {
             lowpoly(vorne_r, vorne_h, vorne_n, vorne_seed, flaechen,

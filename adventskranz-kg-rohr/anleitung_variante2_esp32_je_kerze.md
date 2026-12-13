@@ -37,20 +37,62 @@ Teilebedarf je Kerze und je Strang sowie Werkzeug: siehe [`README.md`](README.md
 2. An beide Lötstellen je eine 0,25-mm²-Litze (rot an +, schwarz an −) als Abzweig zur Platine mitlöten.
 3. Lötstellen einzeln mit Schrumpfschlauch isolieren, dann einen gemeinsamen Schrumpfschlauch darüber.
 
-### 4. Platine bestücken
+### 4. Platine zuschneiden
 
-Reihenfolge auf der 4×6-Platine, von einer Schmalseite zur anderen:
+Bestückungsplan: [`bilder/platine_b.png`](bilder/platine_b.png) (Spalten A–P von links nach rechts, Zeilen 1–24 von oben nach unten, Ansicht von oben).
 
-1. **Abzweig-Eingang:** rote Litze → D1 1N5819 (Strich zeigt weg vom Kabel) → C1 100 µF (Plus an die Diode) → MP1584 IN+. Schwarze Litze → C1 Minus → MP1584 IN−.
-2. **MP1584** flach auflöten (Lötbrücken oder kurze Drahtstücke in die Pads). OUT+ ist ab jetzt **+5 V**, OUT− ist **GND**.
-3. **ESP32-C3 Super Mini** in die Buchsenleisten. Pin **5V** an +5 V, **GND** an GND. Nicht an den 3V3-Pin speisen.
-4. **Schaltstufe:** GPIO4 → 1 kΩ → Basis Q1. 10 kΩ von der Basis nach GND. Emitter an GND.
-5. **Flamme:** +5 V → 100 Ω → JST-Buchse Pin 1 (Flamme +). JST-Buchse Pin 2 (Flamme −) → Kollektor Q1.
-6. Platine mit 4 Blechschrauben 2,2 × 6 auf die Stützen der Box schrauben.
+![Platine Variante 2](bilder/platine_b.png)
 
-Nicht verwenden: GPIO2, GPIO8, GPIO9 (Strapping-Pins, an GPIO8 hängt zudem die blaue LED des Super Mini). Wer einen anderen Pin nimmt, ändert `flamme_pin` in der Firmware.
+1. Eine Lochrasterplatine mit **Punktraster** (einzelne Lötpunkte, keine Streifen), 1,6 mm FR4, 2,54 mm, auf **16 × 24 Löcher** zuschneiden (40,6 × 61 mm). Die Schnittlinie liegt mittig zwischen der letzten Lochreihe und der nächsten. Anritzen und brechen oder mit Feinsäge bzw. Trennscheibe sägen (Staub nicht einatmen, Atemschutz), Kanten feilen. Die Diagonale der Platine ist 73 mm, die Box innen ca. 80 mm.
+2. **Befestigungslöcher:** Platine auf die Stützen der gedruckten Box legen, die Kernlöcher der Stützen durch die Platine anzeichnen, dann mit **3 mm** aufbohren. Die Löcher liegen 2,3 mm vom langen Rand und 2,5 mm vom kurzen Rand. Je Loch bleiben die Pads im Umkreis von 2 mm (Schraubenkopf) frei, der Plan nutzt dort nichts.
+3. Zur Probe die leere Platine mit den vier Schrauben 2,2 × 6 auf die Box schrauben und prüfen, dass die Ecken nicht an der Wand streifen.
 
-### 5. Erst testen, dann schützen
+### 5. Platine bestücken
+
+Die Zeilen und Spalten stehen im Plan. Der Plan setzt voraus, dass beim **ESP32-C3 Super Mini mit USB-C nach oben** die Reihe 5V, GND, 3V3, GPIO4, GPIO3, GPIO2, GPIO1, GPIO0 **rechts** liegt (Pinout-Tabellen, nicht an einem Board nachgemessen). **Die Beschriftung steht auf der Unterseite des ESP: vergleiche sie vor dem Löten.** Liegt die Reihe bei deinem Board links, ändere in `werkzeuge/platine_b.py` die Listen `esp_links` und `esp_rechts` und lass den Plan neu erzeugen.
+
+| Bauteil | Lage |
+|---|---|
+| Buchsenleisten 1×8 für den ESP | Spalte D und Spalte J, je Zeilen 2–9 (Abstand 6 Raster = 15,24 mm; **ESP in die Leisten stecken und so verlöten**, dann passen sie sicher) |
+| D1 1N5819 | B13 (Anode) bis F13 (Kathode, Ring nach rechts) |
+| C1 100 µF 25 V, stehend | H13 (+) und H14 (−, Streifen) |
+| R1 1 kΩ | K5 bis N5 |
+| R2 10 kΩ | M9 bis M12 |
+| R3 100 Ω | L14 bis O14 |
+| Q1 PN2222A | L8 (E), M8 (B), N8 (C); flache Seite zur unteren Platinenkante (Zeile 24) |
+| JST-XH Stiftleiste | O10 (−, Pin 2) und O11 (+, Pin 1) |
+| MP1584 | flach aufgeklebt (Schaumklebeband) auf E17–O23, IN+ links oben, OUT+ rechts oben |
+
+Reihenfolge:
+
+1. Niedrige Teile zuerst: D1, R1, R2, R3, dann Q1, JST, die Buchsenleisten mit aufgestecktem ESP, zuletzt C1.
+2. **Lötbrücken** zwischen je zwei Nachbarpads (schwarze Balken im Plan): A13–B13 (Eingang + zu Anode), J5–K5 (GPIO4 zu R1) und M8–M9 (Basis zu R2).
+3. MP1584 aufkleben und nach der Tabelle verdrahten. Die Anschlüsse des Moduls tragen eine Beschriftung (IN+, IN−, OUT+, OUT−). **OUT− ist im Modul mit IN− verbunden** und bleibt frei, das mit dem Multimeter (Durchgang) prüfen.
+4. Die Drähte als isolierte Schaltlitze auf der Lötseite verlegen, sie dürfen sich kreuzen. Unter der **ESP-Antenne** (Zeilen 10 und 11, Spalten D–J) bleibt alles frei, auch Drähte.
+5. Die Abzweiglitze vom Durchgang: rot an A13, schwarz an A15.
+
+| Nr. | Draht | von | nach | Länge (mm) |
+|---|---|---|---|---|
+| 1 | D1 Kathode zu C1 + | F13 | H13 | 15 |
+| 2 | C1 + zu MP IN+ | H13 | E17 | 23 |
+| 3 | Eingang − zu C1 − | A15 | H14 | 28 |
+| 4 | C1 − zu MP IN− | H14 | E22 | 32 |
+| 5 | C1 − zu R2 unten | H14 | M12 | 24 |
+| 6 | ESP GND zu Q1 E | J3 | L8 | 24 |
+| 7 | Q1 E zu R2 unten | L8 | M12 | 20 |
+| 8 | MP OUT+ zu R3 | O17 | L14 | 21 |
+| 9 | R3 zu ESP 5V | L14 | J2 | 41 |
+| 10 | R1 rechts zu Q1 B | N5 | M8 | 18 |
+| 11 | Q1 C zu JST − | N8 | O10 | 16 |
+| 12 | R3 rechts zu JST + | O14 | O11 | 18 |
+
+Die Längen enthalten 10 mm Zugabe. Nicht verwenden: GPIO2, GPIO8, GPIO9 (Strapping-Pins, an GPIO8 hängt zudem die blaue LED des Super Mini). Wer einen anderen Pin nimmt, ändert `flamme_pin` in der Firmware und den Plan.
+
+Die Platine ist mit dem ESP 22,4 mm über dem Boden hoch (ESP auf Buchsenleiste, USB-C), C1 21 mm, JST mit Stecker 21 mm. Das passt unter die Schulter der Box (im Modell geprüft). **Den ESP per USB flashen, bevor die Box zugeschraubt wird:** der USB-C-Anschluss liegt danach an der Platinenkante und ist nicht mehr erreichbar, Updates laufen danach per WLAN.
+
+Schrauben: Platine mit 4 Blechschrauben 2,2 × 6 auf die Stützen schrauben, **erst nachdem** die Durchgangsleitung unter der Platine hindurch (5 mm Spalt) verlegt ist.
+
+### 6. Erst testen, dann schützen
 
 1. Ohne ESP: 12 V an den Eingang, an der ESP-Buchsenleiste 5,0 V messen. Am Ausgangsstecker müssen die 12 V mit richtiger Polarität anliegen.
 2. Netzteil absichtlich verpolt anstecken: Am Wandler darf keine Spannung ankommen (D1 sperrt). Die Verpolung liegt aber am Ausgang an, die nächste Kerze schützt sich selbst.

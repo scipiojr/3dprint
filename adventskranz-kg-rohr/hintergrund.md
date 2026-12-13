@@ -77,3 +77,4 @@ Die 3MFs sind einfache 3MF-Dateien mit Geometrie, Lage auf dem 250 × 250-Bett u
 - Helligkeit der Flamme abends draußen.
 - Befestigung an Stabmattenzaun (Doppeldraht 6/5/6 bzw. 8/6/8) ist offen.
 - Variante 2: Build für den ESP32-C3, Hardwaretest, Strom der Kerze nachmessen.
+- Variante 2, Platine: Der Plan (`werkzeuge/platine_b.py`) nimmt an, dass beim ESP32-C3 Super Mini mit USB-C oben die Reihe 5V/GND/3V3/GPIO4…0 rechts liegt, und rechnet mit 15,24 mm Reihenabstand (nach Pinout-Tabellen, nicht am Board gemessen). Die Pinfolge des Transistors (PN2222A: E-B-C) und die MP1584-Anschlüsse sind nicht am Muster geprüft. Die Boxhöhe wurde nur mit Quadern für ESP, C1, MP1584 und JST gegen `box_b.stl` geprüft.

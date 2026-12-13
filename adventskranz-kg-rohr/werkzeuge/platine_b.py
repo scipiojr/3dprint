@@ -1,0 +1,258 @@
+"""Bestückungsplan der Platine für Variante 2 (ESP32-C3 Super Mini in jeder Kerze).
+
+Zuschnitt: 16 x 24 Löcher Punktraster (2,54 mm) = 40,6 x 61,0 mm, liegt quer in der Box B
+(40 mm in X, 60 mm in Y, Befestigungslöcher 36 x 56 mm). Spalten A..P von links nach rechts,
+Zeilen 1..24 von oben (+Y, Rohrmitte weg) nach unten.
+
+Das Skript
+  1. prüft die Verdrahtung (jedes Netz zusammenhängend, keine Kurzschlüsse zwischen Netzen),
+  2. prüft die Bauteilkörper auf Überschneidungen, Rand und Befestigungsschrauben,
+  3. prüft die Höhen gegen box_b.stl (falls trimesh vorhanden),
+  4. zeichnet bilder/platine_b.png und schreibt die Tabellen für die Anleitung.
+
+Aufruf: python3 werkzeuge/platine_b.py
+"""
+import math, os, sys
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle, Circle
+
+ORDNER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RASTER = 2.54
+SPALTEN, ZEILEN = 16, 24
+BUCHST = "ABCDEFGHIJKLMNOP"
+
+def loch(c, r):                  # Name wie "J5" (Spalte J, Zeile 5)
+    return f"{BUCHST[c]}{r + 1}"
+
+# --- Pads: (c, r) -> Netz --------------------------------------------------------------------------
+# ESP32-C3 Super Mini, USB-C nach oben. Linke Reihe: GPIO5 .. GPIO21, rechte Reihe: 5V, GND, 3V3, GPIO4 .. GPIO0
+ESP_L, ESP_R = 3, 9
+esp_links  = ["GPIO5", "GPIO6", "GPIO7", "GPIO8", "GPIO9", "GPIO10", "GPIO20", "GPIO21"]
+esp_rechts = ["5V", "GND", "3V3", "GPIO4", "GPIO3", "GPIO2", "GPIO1", "GPIO0"]
+NETZ = {}          # (c, r) -> Netzname
+LABEL = {}         # (c, r) -> Beschriftung
+def pad(c, r, netz, label):
+    assert (c, r) not in NETZ, f"Pad {loch(c, r)} doppelt belegt"
+    NETZ[(c, r)], LABEL[(c, r)] = netz, label
+
+for i, n in enumerate(esp_links):
+    pad(ESP_L, 1 + i, "-" + n, n)                      # unbenutzt: eigenes Einzelnetz
+for i, n in enumerate(esp_rechts):
+    pad(ESP_R, 1 + i, {"5V": "V5", "GND": "GND", "GPIO4": "G4"}.get(n, "-" + n), n)
+
+pad(0, 12, "V12E", "Eingang +");  pad(1, 12, "V12E", "D1 Anode")
+pad(5, 12, "V12", "D1 Kathode");  pad(7, 12, "V12", "C1 +")
+pad(7, 13, "GND", "C1 −");        pad(0, 14, "GND", "Eingang −")
+pad(4, 16, "V12", "MP IN+");      pad(4, 21, "GND", "MP IN−")
+pad(14, 16, "V5", "MP OUT+")
+pad(10, 4, "G4", "R1");           pad(13, 4, "B", "R1")
+pad(11, 7, "GND", "Q1 E");        pad(12, 7, "B", "Q1 B");  pad(13, 7, "KOL", "Q1 C")
+pad(12, 8, "B", "R2");            pad(12, 11, "GND", "R2")
+pad(11, 13, "V5", "R3");          pad(14, 13, "FLP", "R3")
+pad(14, 9, "KOL", "JST −");       pad(14, 10, "FLP", "JST +")
+
+# Brücken zwischen Nachbarpads (Lötzinn / Drahtstück) und Drähte (isolierte Schaltlitze auf der Lötseite)
+BRUECKEN = [((0, 12), (1, 12)), ((9, 4), (10, 4)), ((12, 7), (12, 8))]
+DRAEHTE = [
+    ("D1 Kathode → C1 +",    (5, 12),  (7, 12),  "V12"),
+    ("C1 + → MP IN+",        (7, 12),  (4, 16),  "V12"),
+    ("Eingang − → C1 −",     (0, 14),  (7, 13),  "GND"),
+    ("C1 − → MP IN−",        (7, 13),  (4, 21),  "GND"),
+    ("C1 − → R2 unten",      (7, 13),  (12, 11), "GND"),
+    ("ESP GND → Q1 E",       (9, 2),   (11, 7),  "GND"),
+    ("Q1 E → R2 unten",      (11, 7),  (12, 11), "GND"),
+    ("MP OUT+ → R3",         (14, 16), (11, 13), "V5"),
+    ("R3 → ESP 5V",          (11, 13), (9, 1),   "V5"),
+    ("R1 rechts → Q1 B",     (13, 4),  (12, 7),  "B"),
+    ("Q1 C → JST −",         (13, 7),  (14, 9),  "KOL"),
+    ("R3 rechts → JST +",    (14, 13), (14, 10), "FLP"),
+]
+# Bauteile als Beinchen-Paare (Anschluss zwischen zwei Pads, gehört zu keinem Netz-Kurzschluss)
+BEINE = {  # Bauteil: (Pad1, Pad2)
+    "D1": ((1, 12), (5, 12)), "C1": ((7, 12), (7, 13)), "R1": ((10, 4), (13, 4)),
+    "R2": ((12, 8), (12, 11)), "R3": ((11, 13), (14, 13)),
+}
+
+# --- Prüfung 1: Netze ------------------------------------------------------------------------------
+eltern = {p: p for p in NETZ}
+def finde(p):
+    while eltern[p] != p:
+        eltern[p] = eltern[eltern[p]]; p = eltern[p]
+    return p
+def verbinde(a, b):
+    assert a in NETZ and b in NETZ, (a, b)
+    eltern[finde(a)] = finde(b)
+for a, b in BRUECKEN:
+    assert abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1, "Brücke nur zwischen Nachbarpads"
+    verbinde(a, b)
+for name, a, b, netz in DRAEHTE:
+    assert NETZ[a] == netz == NETZ[b], f"Draht {name}: Pads liegen nicht im Netz {netz}"
+    verbinde(a, b)
+gruppen = {}
+for p, n in NETZ.items():
+    gruppen.setdefault(finde(p), set()).add(n)
+for g, netze in gruppen.items():
+    assert len(netze) == 1, f"Kurzschluss zwischen {netze}"
+nach_netz = {}
+for g, netze in gruppen.items():
+    nach_netz.setdefault(next(iter(netze)), []).append(g)
+for n, gs in nach_netz.items():
+    assert n.startswith("-") or len(gs) == 1, f"Netz {n} ist nicht durchgängig verbunden"
+# Bauteile dürfen nicht dasselbe Netz an beiden Beinen haben
+for b, (p1, p2) in BEINE.items():
+    assert NETZ[p1] != NETZ[p2], f"{b}: beide Beine im selben Netz"
+
+# --- Prüfung 2: Körper (in Rastereinheiten, Mitte der Lochreihen = Koordinate) --------------------
+KOERPER = {
+    "ESP32-C3 Super Mini": ("rect", ESP_L - 0.54, 0.07, ESP_R + 0.54, 8.93),
+    "ESP-Antenne (frei)":  ("zone", ESP_L - 0.54, 8.93, ESP_R + 0.54, 10.9),
+    "D1":  ("rect", 1.95, 11.45, 4.05, 12.55),
+    "C1":  ("circle", 7.0, 12.5, 1.24),
+    "R1":  ("rect", 10.3, 3.5, 12.7, 4.5),
+    "Q1":  ("rect", 10.9, 6.1, 13.1, 7.9),
+    "R2":  ("rect", 11.5, 8.2, 12.5, 10.8),
+    "R3":  ("rect", 11.3, 12.5, 13.7, 13.5),
+    "JST": ("rect", 12.87, 8.1, 15.13, 10.9),
+    "MP1584": ("rect", 4.5, 15.5, 13.17, 22.2),
+}
+SCHRAUBEN = [(0.4, 0.5), (14.6, 0.5), (0.4, 22.5), (14.6, 22.5)]   # Mitte der Befestigungslöcher
+KOPF_R = 0.9                                                       # Schraubenkopf 4,2 mm
+def huelle(k):
+    t = KOERPER[k]
+    if t[0] == "circle":
+        return (t[1] - t[3], t[2] - t[3], t[1] + t[3], t[2] + t[3])
+    return t[1:]
+def ueberlappt(a, b):
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+namen = list(KOERPER)
+for i in range(len(namen)):
+    for j in range(i + 1, len(namen)):
+        a, b = namen[i], namen[j]
+        if ueberlappt(huelle(a), huelle(b)):
+            print("WARNUNG: Überschneidung", a, b)
+for k in namen:
+    x0, y0, x1, y1 = huelle(k)
+    if k != "ESP-Antenne (frei)":
+        assert x0 >= -0.5 and x1 <= SPALTEN - 0.5 and y0 >= -0.5 and y1 <= ZEILEN - 0.5, f"{k} ragt über den Rand"
+    for sx, sy in SCHRAUBEN:
+        assert not ueberlappt((x0, y0, x1, y1), (sx - KOPF_R, sy - KOPF_R, sx + KOPF_R, sy + KOPF_R)), f"{k} liegt unter einem Schraubenkopf"
+for p in NETZ:
+    for sx, sy in SCHRAUBEN:
+        assert math.hypot(p[0] - sx, p[1] - sy) > KOPF_R + 0.1, f"Pad {loch(*p)} liegt unter einem Schraubenkopf"
+# keine Drähte durch die Antennenzone
+az = huelle("ESP-Antenne (frei)")
+for name, a, b, _ in DRAEHTE:
+    for t in [i / 40 for i in range(41)]:
+        x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+        assert not (az[0] < x < az[2] and az[1] < y < az[3]), f"Draht {name} läuft unter der ESP-Antenne"
+
+# --- Prüfung 3: Höhen gegen box_b.stl --------------------------------------------------------------
+def mm(c, r):
+    return ((c - (SPALTEN - 1) / 2) * RASTER, (((ZEILEN - 1) / 2) - r) * RASTER)
+def hoehenpruefung():
+    try:
+        import trimesh, numpy as np
+    except ImportError:
+        print("trimesh fehlt, Höhenprüfung übersprungen"); return
+    box = trimesh.load(os.path.join(ORDNER, "stl", "box_b.stl"))
+    z0 = 2.4 + 5.0                                   # Plattenunterseite (boden_t + b_stuetz_h)
+    teile = {
+        "Platine": (mm(7.5, 11.5), (SPALTEN * RASTER, ZEILEN * RASTER, 1.6), z0),
+        "ESP + Buchsenleiste": (mm(6, 4.5), (18.0, 22.5, 8.5 + 1.6 + 3.3), z0 + 1.6),
+        "MP1584": (mm(8.8, 18.85), (22.0, 17.0, 4.2), z0 + 1.6),
+        "C1 (Ø6,3 x 12)": (mm(7, 12.5), (6.5, 6.5, 12.0), z0 + 1.6),
+        "JST mit Stecker": (mm(14, 9.5), (6.0, 7.4, 7.0 + 5.0), z0 + 1.6),
+    }
+    for n, (xy, ext, zb) in teile.items():
+        m = trimesh.creation.box(extents=ext)
+        m.apply_translation([xy[0], xy[1], zb + ext[2] / 2])
+        if n == "Platine":
+            # Befestigungsstützen sind Auflage; Platine darf sie nur berühren
+            pass
+        v = trimesh.boolean.intersection([box, m], engine="manifold")
+        vol = 0 if v.is_empty else v.volume
+        print(f"  {n:22s} Oberkante z = {zb + ext[2]:5.1f} mm   Überschneidung mit Box: {vol:.2f} mm³")
+        assert vol < 1.0, f"{n} kollidiert mit der Box"
+
+# --- Zeichnung -------------------------------------------------------------------------------------
+FARBE = {"V12E": "#c0392b", "V12": "#c0392b", "V5": "#e67e22", "GND": "#2c3e50", "G4": "#2980b9",
+         "B": "#2980b9", "KOL": "#8e44ad", "FLP": "#d4ac0d"}
+def zeichne(pfad):
+    fig, ax = plt.subplots(figsize=(9.6, 13.6), dpi=110)
+    ax.set_xlim(-1.4, SPALTEN - 0.1); ax.set_ylim(ZEILEN - 0.4, -1.3); ax.set_aspect("equal"); ax.axis("off")
+    ax.add_patch(Rectangle((-0.5, -0.5), SPALTEN, ZEILEN, fc="#e8dfc4", ec="#555", lw=1.6))
+    for c in range(SPALTEN):
+        for r in range(ZEILEN):
+            ax.add_patch(Circle((c, r), 0.17, fc="white", ec="#9a8f6a", lw=0.5))
+    for c in range(SPALTEN):
+        ax.text(c, -0.95, BUCHST[c], ha="center", va="center", fontsize=9, color="#444")
+    for r in range(ZEILEN):
+        ax.text(-1.0, r, str(r + 1), ha="center", va="center", fontsize=8, color="#444")
+    for sx, sy in SCHRAUBEN:
+        ax.add_patch(Circle((sx, sy), 0.59, fc="white", ec="#c0392b", lw=1.4, ls="--"))
+        ax.add_patch(Circle((sx, sy), KOPF_R, fc="none", ec="#c0392b", lw=0.7, ls=":"))
+    farben = {"ESP32-C3 Super Mini": "#bcd9ee", "ESP-Antenne (frei)": "none", "D1": "#8d6e63", "C1": "#90a4ae",
+              "R1": "#d7b98e", "Q1": "#444", "R2": "#d7b98e", "R3": "#d7b98e", "JST": "#f5f0dc", "MP1584": "#a5d6a7"}
+    for k, t in KOERPER.items():
+        if t[0] == "circle":
+            ax.add_patch(Circle((t[1], t[2]), t[3], fc=farben[k], ec="#333", lw=1, alpha=0.8))
+        else:
+            ax.add_patch(Rectangle((t[1], t[2]), t[3] - t[1], t[4] - t[2], fc=farben[k], ec="#c0392b" if k.startswith("ESP-Ant") else "#333",
+                                   lw=1, ls="--" if k.startswith("ESP-Ant") else "-", alpha=0.75))
+    for k, t in KOERPER.items():
+        x, y = (t[1], t[2]) if t[0] == "circle" else ((t[1] + t[3]) / 2, (t[2] + t[4]) / 2)
+        txt = {"ESP-Antenne (frei)": "Antenne:\nnichts darunter", "ESP32-C3 Super Mini": "ESP32-C3\nSuper Mini\nUSB-C ↑", "MP1584": "MP1584 (flach aufgeklebt)\nIN+/IN− links, OUT+/OUT− rechts",
+               "JST": "JST", "Q1": "Q1", "D1": "D1", "C1": "C1", "R1": "R1", "R2": "R2", "R3": "R3"}[k]
+        if k in ("ESP32-C3 Super Mini",):
+            y = 6.4
+        ax.text(x, y, txt, ha="center", va="center", fontsize=8.5 if len(txt) < 14 else 8, color="#111", weight="bold" if k != "ESP-Antenne (frei)" else "normal")
+    for name, a, b, netz in DRAEHTE:
+        ax.plot([a[0], b[0]], [a[1], b[1]], color=FARBE[netz], lw=2.0, alpha=0.85, zorder=5, solid_capstyle="round")
+    for a, b in BRUECKEN:
+        ax.plot([a[0], b[0]], [a[1], b[1]], color="#111", lw=5, alpha=0.9, zorder=6, solid_capstyle="round")
+    # ESP-Buchsenleisten mit Pinnamen
+    for i, n in enumerate(esp_links):
+        ax.add_patch(Rectangle((ESP_L - 0.3, 1 + i - 0.3), 0.6, 0.6, fc="#222", ec="#222", zorder=7))
+        ax.text(ESP_L + 0.5, 1 + i, n, ha="left", va="center", fontsize=6.5, color="#333", zorder=8)
+    for i, n in enumerate(esp_rechts):
+        benutzt = n in ("5V", "GND", "GPIO4")
+        ax.add_patch(Rectangle((ESP_R - 0.3, 1 + i - 0.3), 0.6, 0.6, fc=FARBE.get({"5V": "V5", "GND": "GND", "GPIO4": "G4"}.get(n), "#222"), ec="#222", zorder=7))
+        ax.text(ESP_R - 0.5, 1 + i, n, ha="right", va="center", fontsize=6.5 if not benutzt else 7.5,
+                color="#111" if benutzt else "#333", weight="bold" if benutzt else "normal", zorder=8)
+    for (c, r), n in NETZ.items():
+        if n.startswith("-") or c in (ESP_L, ESP_R):
+            continue
+        ax.add_patch(Circle((c, r), 0.27, fc=FARBE.get(n, "#777"), ec="#111", lw=0.8, zorder=7))
+    # Beschriftung nur an Anschlüssen (Bauteile tragen ihren Namen im Körper)
+    TEXT = {(0, 12): ("Eingang +", 0, -0.55, "left"), (0, 14): ("Eingang −", 0, 0.55, "left"),
+            (4, 16): ("IN+", -0.45, 0, "right"), (4, 21): ("IN−", -0.45, 0, "right"), (14, 16): ("OUT+", -0.45, 0, "right"),
+            (11, 7): ("E", 0, -0.62, "center"), (12, 7): ("B", 0, -0.62, "center"), (13, 7): ("C", 0, -0.62, "center"),
+            (14, 9): ("JST −", 0.45, 0, "left"), (14, 10): ("JST +", 0.45, 0, "left")}
+    for (c, r), (t, dx, dy, ha) in TEXT.items():
+        ax.text(c + dx, r + dy, t, ha=ha, va="center", fontsize=7.5, color="white" if t in "EBC" else "#111", weight="bold", zorder=9)
+    ax.plot([4.0, 4.0], [11.5, 12.5], color="#eee", lw=3, zorder=6)                     # Kathodenring D1
+    ax.text(6.3, 11.75, "+", fontsize=11, weight="bold", zorder=9)                      # C1 Plus
+    ax.set_title("Variante 2: Platine 16 × 24 Löcher (40,6 × 61,0 mm), Ansicht von oben (Bestückungsseite)\n"
+                 "Drähte (farbig) liegen isoliert auf der Lötseite, schwarze Balken = Lötbrücke zwischen Nachbarpads",
+                 fontsize=9.5, loc="left")
+    ax.text(-0.5, ZEILEN - 0.05, "Rot gestrichelt: Befestigungslöcher Ø 3 (2,3 mm vom Rand in X, 2,5 mm in Y), Pads in der Nähe frei lassen.   "
+            "Kabel kommen links und rechts auf Höhe Zeile 12/13.", fontsize=7.2, va="top", color="#333")
+    fig.savefig(pfad, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+
+def tabellen():
+    print("\n| Nr. | Draht | von | nach | Länge (mm) |\n|---|---|---|---|---|")
+    for i, (name, a, b, _) in enumerate(DRAEHTE, 1):
+        l = math.hypot(a[0] - b[0], a[1] - b[1]) * RASTER
+        print(f"| {i} | {name} | {loch(*a)} | {loch(*b)} | {l + 10:.0f} |")
+
+if __name__ == "__main__":
+    print("Netze und Körper geprüft.")
+    hoehenpruefung()
+    zeichne(os.path.join(ORDNER, "bilder", "platine_b.png"))
+    tabellen()
+    print("Summe Draht (mm):", sum(math.hypot(a[0]-b[0],a[1]-b[1])*RASTER+10 for _,a,b,_ in DRAEHTE))
+    print("\nBeinchen:", {k: (loch(*a), loch(*b)) for k, (a, b) in BEINE.items()})
+    print("Pads:", {loch(*p): l for p, l in sorted(LABEL.items()) if not NETZ[p].startswith("-")})

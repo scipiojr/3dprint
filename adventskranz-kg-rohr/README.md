@@ -197,7 +197,7 @@ Druckplatten (3MF, weißes PETG):
 Teilebedarf für 1 Master + 3 Slaves (zusätzlich zu „Material und Teilebedarf (gemeinsam)“, JST-Paare dort je Kerze):
 
 | Anzahl | Teil | Wofür | Bemerkung |
-|---|---|---|
+|---|---|---|---|
 | 1 | ESP32-WROOM-Devboard (30 oder 38 Pins) | Steuerung | kein WROVER, dort sind GPIO 16/17 belegt |
 | 1 | USB-C-PD-Trigger, Variante „Low-voltage“ (AliExpress 1005011592024860) | Stromeingang | ab Werk 5 V, bis 5 A; vor dem Anschließen nachmessen |
 | 1 | USB-Netzteil 5 V, ab 1 A, mit USB-C-Kabel | Strom | Bedarf ca. 0,35 A |
@@ -215,6 +215,12 @@ Teilebedarf für 1 Master + 3 Slaves (zusätzlich zu „Material und Teilebedarf
 | ca. 2 m | Schaltlitze 0,14–0,25 mm² | Verdrahtung | |
 | 4 | Blechschraube 2,2 × 6 | Hauptplatine auf die Stützen | |
 | 6 | Blechschraube 3 × 12 | Niederhalter der 3 Slave-Boxen (je 2) | |
+
+#### Platine
+
+Zuschnitt **16 × 24 Löcher = 40,6 × 61 mm**, vier Befestigungslöcher Ø 3 mm im Abstand 36 × 56 mm (Schrauben 2,2 × 6 in die Stützen der Box). Der Bestückungsplan mit allen Lötpunkten und Drähten steht in der Anleitung, die Grafik ist [`bilder/platine_b.png`](bilder/platine_b.png), erzeugt von [`werkzeuge/platine_b.py`](werkzeuge/platine_b.py) (prüft dabei Netze, Kollisionen und die Höhen in der Box).
+
+![Platine Variante 2](bilder/platine_b.png)
 
 #### Schaltplan
 
@@ -283,22 +289,25 @@ Jede Kerze enthält einen eigenen **ESP32-C3 Super Mini**, einen Step-down-Wandl
 
 ![Box der Variante 2](bilder/box_b.png)
 
-Die Box ist 32 mm hoch (inkl. 7 mm Gewindehals) und schraubt wie bei Variante 1 in den Deckel-Stopfen. Im Boden sitzen zwei Kamine für die Anschlusskabel (Ø 5,5) mit einem Fenster für einen Kabelbinder als Zugentlastung. Die Platine 4×6 cm liegt quer auf 5-mm-Stützen. Schlüssellöcher und Kondenswasser-Abläufe wie bei Variante 1. Wachsläufer und Schlüssel stammen aus den gemeinsamen Teilen (Niederhalter entfallen).
+Die Box ist 32 mm hoch (inkl. 7 mm Gewindehals) und schraubt wie bei Variante 1 in den Deckel-Stopfen. Im Boden sitzen zwei Kamine für die Anschlusskabel (Ø 5,5) mit einem Fenster für einen Kabelbinder als Zugentlastung. Die Platine (zugeschnitten auf 40,6 × 61 mm, Bestückungsplan unter „Platine“) liegt quer auf 5-mm-Stützen. Schlüssellöcher und Kondenswasser-Abläufe wie bei Variante 1. Wachsläufer und Schlüssel stammen aus den gemeinsamen Teilen (Niederhalter entfallen).
 
 ### Elektronik
 
 Teilebedarf **je Kerze** (zusätzlich zu „Material und Teilebedarf (gemeinsam)“):
 
 | Anzahl | Teil | Wofür | Bemerkung |
-|---|---|---|
+|---|---|---|---|
 | 1 | ESP32-C3 Super Mini | Steuerung | ca. 22,5 × 18 mm, USB-C zum Flashen |
 | 1 | Step-down MP1584 (Mini-Modul) | 12 V → 5 V | vor dem Einlöten auf 5,0 V einstellen |
 | 1 | Schottky-Diode 1N5819 | Verpolschutz im Abzweig | Strich (Kathode) zum Wandler |
 | 1 | Elko 100 µF, ≥ 25 V | Puffer am Wandlereingang | |
-| 1 | Transistor 2N2222 (oder BC337) | schaltet die Flamme | Pinbelegung prüfen |
-| 1 | Widerstand 1 kΩ / 10 kΩ / 100 Ω | Basis / Basis → GND / Flamme | je 1 Stück, 100 Ω nachmessen |
-| 1 | Lochrasterplatine 4×6 cm | liegt quer in der Box | |
-| 2 | Buchsenleiste 1×8, 2,54 mm | ESP32-C3 steckbar | optional |
+| 1 | Transistor PN2222A oder 2N2222A (Plastik, TO-92) | schaltet die Flamme | Pinfolge E-B-C, der Plan ist darauf ausgelegt. BC337 hat C-B-E, dann Kollektor- und Emitter-Draht im Plan tauschen |
+| 3 | Widerstand 1/4 W: R1 1 kΩ, R2 10 kΩ, R3 100 Ω | Basis / Basis → GND / Flamme | je 1 Stück; R3 am Muster nachmessen |
+| 1 | Lochrasterplatine, **Punktraster** (einzelne Lötpunkte), FR4 1,6 mm, 2,54 mm, Material mind. 45 × 65 mm | wird auf **16 × 24 Löcher** (40,6 × 61 mm) zugeschnitten, liegt quer in der Box. Streifenraster passt nicht zum Plan | |
+| 2 | Buchsenleiste 1×8, 2,54 mm, ca. 8,5 mm hoch | ESP32-C3 steckbar | beim Löten dient der ESP als Lehre |
+| 1 | JST-XH Stiftleiste 2-polig, 2,5 mm, stehend | Anschluss der Flamme | Typ am Flammenkabel prüfen |
+| 1 | Streifen Schaumklebeband, doppelseitig | MP1584 aufkleben | nicht leitend |
+| ca. 30 cm | Schaltdraht isoliert 0,14–0,25 mm² | 12 Verbindungen auf der Lötseite | |
 | 1 | DC-Verlängerung 5,5/2,1, kurz (30–50 cm), mind. 0,5 mm² | wird halbiert: Buchsenende = Eingang, Steckerende = Ausgang | |
 | 2 | Kabelbinder 2,5 mm | Zugentlastung in den Kaminen | |
 | ca. 20 cm | Schaltlitze 0,25 mm² rot/schwarz | Abzweig zur Platine | |
@@ -356,6 +365,7 @@ Eine Firmware für alle Kerzen, ESPHome ab 2025.8.
 | `werkzeuge/strangrechner.html` | Variante 2: Spannungsabfall, Netzteil, Bauteilliste |
 | `werkzeuge/pruefe_gewinde.py` | Kollisionsprüfung Gewinde Deckel/Box |
 | `werkzeuge/pruefe_advent.py` | Prüft die Advents-Formel der Firmware (Variante 1) |
+| `werkzeuge/platine_b.py` | Variante 2: Bestückungsplan der Platine, prüft Netze, Kollisionen und Höhen, zeichnet `bilder/platine_b.png` |
 | `werkzeuge/teste_kerze_b.cpp`, `werkzeuge/pruefe_firmware_host.py` | PC-Test der Logik und PC-Build der Firmware (Variante 2) |
 
 ## Vor dem Bau nachmessen

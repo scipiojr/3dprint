@@ -222,6 +222,10 @@ Zuschnitt **16 × 24 Löcher = 40,6 × 61 mm**, vier Befestigungslöcher Ø 3 mm
 
 ![Platine Variante 2](bilder/platine_b.png)
 
+Rückseite mit den Drähten (Lötseite, gewendet, Spalte P links): [`bilder/platine_b_rueckseite.png`](bilder/platine_b_rueckseite.png), die PDF in Originalgröße enthält sie als Seite 2.
+
+![Platine Variante 2, Rückseite](bilder/platine_b_rueckseite.png)
+
 #### Schaltplan
 
 ![Schaltplan Variante 1](bilder/schaltplan.png)

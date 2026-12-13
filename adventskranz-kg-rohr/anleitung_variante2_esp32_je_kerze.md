@@ -43,6 +43,8 @@ Bestückungsplan: [`bilder/platine_b.png`](bilder/platine_b.png) (Spalten A–P 
 
 ![Platine Variante 2](bilder/platine_b.png)
 
+Die Drähte auf der Lötseite zeigt [`bilder/platine_b_rueckseite.png`](bilder/platine_b_rueckseite.png) (gewendet, Spalte P links, Drahtnummern wie in der Tabelle unten).
+
 1. Eine Lochrasterplatine mit **Punktraster** (einzelne Lötpunkte, keine Streifen), 1,6 mm FR4, 2,54 mm, auf **16 × 24 Löcher** zuschneiden (40,6 × 61 mm). Die Schnittlinie liegt mittig zwischen der letzten Lochreihe und der nächsten. Anritzen und brechen oder mit Feinsäge bzw. Trennscheibe sägen (Staub nicht einatmen, Atemschutz), Kanten feilen. Die Diagonale der Platine ist 73 mm, die Box innen ca. 80 mm.
 2. **Befestigungslöcher:** Platine auf die Stützen der gedruckten Box legen, die Kernlöcher der Stützen durch die Platine anzeichnen, dann mit **3 mm** aufbohren. Die Löcher liegen 2,3 mm vom langen Rand und 2,5 mm vom kurzen Rand. Je Loch bleiben die Pads im Umkreis von 2 mm (Schraubenkopf) frei, der Plan nutzt dort nichts.
 3. Zur Probe die leere Platine mit den vier Schrauben 2,2 × 6 auf die Box schrauben und prüfen, dass die Ecken nicht an der Wand streifen.

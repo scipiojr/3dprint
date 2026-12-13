@@ -10,7 +10,7 @@ Stiftehalter aus drei Bechern: innen rund, außen facettiert im Low-Poly-Look. D
 
 | Teil | Innen-Ø | Höhe | Facetten | Sitzt am vorderen Becher |
 |---|---|---|---|---|
-| Becher vorne (Logo) | 80 mm | 110 mm | 9 | – (außen ca. 103 mm breit, so breit wie das Logo) |
+| Becher vorne (Logo) | 81 mm | 110 mm | 9 | – (außen ca. 103 mm breit, so breit wie das Logo) |
 | Becher links | 62 mm | 115 mm | 8 | seitlich links, wenig zurückgesetzt (155°) |
 | Becher rechts | 56 mm | 90 mm | 7 | seitlich rechts, wenig zurückgesetzt (25°) |
 
@@ -50,7 +50,7 @@ Damit der Halter nicht rutscht, hat der vordere Becher unten eine Kammer für Ba
 3. Mit einer Münze (1 € oder 2 €) im Schlitz **rechtsherum** drehen (ca. 35°), bis er hinter den Rastnasen hörbar einrastet. Öffnen: kräftig linksherum.
 
 - Ring mit 45°-Fasen, Nutdecke 45°, Deckel wird kopfüber gedruckt: alles **ohne Stützen**.
-- Rastung: Die Rastnasen sind 0,45 mm hoch, das Spiel über der Nase 0,3 mm. Der Deckel muss also 0,15 mm federn. Zu schwer: `bj_rast_h` kleiner oder `bj_spiel_z` größer. Rastet nicht: umgekehrt.
+- Rastung: Die Rastnasen sind 1,45 mm hoch, das Spiel über der Nase 1,3 mm (0,3 mm Spiel + 1 mm angefaste Nasen-Oberseite). Der Deckel muss also 0,15 mm federn. Zu schwer: `bj_rast_h` kleiner oder `bj_spiel_z` größer. Rastet nicht: umgekehrt.
 - Erst **`bajonett_test.stl`** mit dem Deckel drucken (beide auf der Platte „Deckel + Bajonett-Test“) und die Passung prüfen, bevor der große Becher läuft.
 - Feiner Sand kann durch den Spalt am Deckel (0,35 mm) rieseln, wenn der Halter gekippt wird: Sand in einen kleinen Beutel füllen, groben Quarzsand (1–2 mm) oder Stahlkugeln nehmen.
 - Ohne Kammer: `ballast = false`.

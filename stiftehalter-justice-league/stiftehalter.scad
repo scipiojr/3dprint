@@ -33,7 +33,7 @@ boden  = 4;
 
 // ---------------- TEILE ----------------
 // Innen-Ø, Höhe, Facetten-Anzahl, Außenradius (Mittelwert der Facetten), Zufalls-Seed
-vorne_di  = 80;  vorne_h  = 110; vorne_n  = 9; vorne_r  = 50;   vorne_seed  = 11;
+vorne_di  = 81;  vorne_h  = 110; vorne_n  = 9; vorne_r  = 50;   vorne_seed  = 11;
 mitte_di  = 80;  mitte_h  = 150; mitte_n  = 9; mitte_r  = 49;   mitte_seed  = 23;
 links_di  = 62;  links_h  = 115; links_n  = 8; links_r  = 39.5; links_seed  = 37;
 rechts_di = 56;  rechts_h = 90;  rechts_n = 7; rechts_r = 37;   rechts_seed = 41;
@@ -97,7 +97,8 @@ bj_dreh      = 35;     // Drehweg zum Schließen (°)
 bj_nut_h     = 3.5;    // Nuthöhe außen (Decke steigt nach innen mit 45°)
 bj_spiel     = 0.35;   // Spiel Deckel–Bohrung und Nase–Nut radial
 bj_spiel_z   = 0.3;    // Spiel Nase–Nutdecke senkrecht
-bj_rast_h    = 0.45;   // Höhe der Rastnase im Nutboden (> bj_spiel_z -> rastet)
+bj_fase      = 1.0;    // Zusatzfreiraum an der angefasten Nasen-Oberseite (13.12.: Deckel klemmte im Bajonett)
+bj_rast_h    = 1.45;   // Höhe der Rastnase im Nutboden (> bj_spiel_z + bj_fase -> rastet, 0,15 mm Federweg)
 deckel_t     = 6.5;    // Deckeldicke
 muenze_l     = 27;     // Münzschlitz: Länge (2 € = 25,75 mm Ø)
 muenze_b     = 2.7;    // Breite (1 € = 2,33 mm, 2 € = 2,2 mm dick)
@@ -290,9 +291,9 @@ module bajonett_ring() {
     }
     // Rastnasen auf dem Nutboden: hinter der Nase in Endstellung
     for (k = [0 : bj_n - 1])
-        rotate([0, 0, bj_winkel(k) - bj_dreh + bj_breite / 2 + 1.5])
+        rotate([0, 0, bj_winkel(k) - bj_dreh + bj_breite / 2 + 4.3])
             translate([bj_rb, 0, 0]) rotate([90, 0, 90])     // von der Bohrung bis zum Nutgrund
-                linear_extrude(bj_rn - bj_rb + 0.01) polygon([[-0.9, -0.01], [0.9, -0.01], [0, bj_rast_h]]);
+                linear_extrude(bj_rn - bj_rb + 0.01) polygon([[-1.8, -0.01], [1.8, -0.01], [0, bj_rast_h]]);
 }
 
 module deckel() {
@@ -305,8 +306,8 @@ module deckel() {
                 rotate([0, 0, bj_winkel(k) - bj_breite / 2])
                     rotate_extrude(angle = bj_breite, $fn = 120) polygon([
                         [rd - 1, 0], [bj_rn - bj_spiel, 0],
-                        [bj_rn - bj_spiel, bj_nut_h + bj_spiel - bj_spiel_z],
-                        [bj_rn - (deckel_oben - bj_nut_h + bj_spiel_z), deckel_oben],
+                        [bj_rn - bj_spiel, bj_nut_h + bj_spiel - bj_spiel_z - bj_fase],
+                        [bj_rn - (deckel_oben - bj_nut_h + bj_spiel_z + bj_fase), deckel_oben],
                         [rd - 1, deckel_oben]]);
         }
         // Münzschlitz (Sackloch von oben)

@@ -382,6 +382,19 @@ def rueckseite_seite():
               "Die Platine liegt später mit der Lötseite zum Boden, die Durchgangsleitung läuft darunter: Bahnen dürfen nicht höher als 1,5 mm bauen,",
               "bei Bedarf einen Streifen Kaptonband quer über die Bahnen kleben. Zum Schluss Durchgang prüfen: 12 V, 5 V und GND nicht untereinander."]:
         fig.text(20 / 210, 1 - y / 297, t, fontsize=8, va="top"); y += 5.4
+    y += 6
+    fig.text(20 / 210, 1 - y / 297, "Vor dem Löten prüfen", fontsize=11, weight="bold", va="top"); y += 8
+    for t in ["1. ESP-Pinreihen: Der Plan nimmt an, dass bei USB-C oben die Reihe 5V, GND, 3V3, GPIO4 … GPIO0 rechts liegt (Spalte J) und der",
+              "    Reihenabstand 15,24 mm beträgt. Nach Pinout-Tabellen, nicht am Board gemessen: Beschriftung auf der Unterseite des ESP vergleichen.",
+              "2. Transistor: PN2222A / 2N2222A (TO-92) hat E-B-C. Flache Seite zur Kante bei Zeile 24, E links (L8), B Mitte (M8), C rechts (N8).",
+              "    Beim BC337 (C-B-E) passt der Plan nicht.",
+              "3. MP1584: vorher ohne Last auf 5,0 V stellen. IN+, IN− und OUT+ mit kurzen Drähten an E17, E22, O17. OUT− bleibt frei (im Modul an IN−),",
+              "    per Durchgangsprüfung IN− gegen OUT− bestätigen.",
+              "4. Bahnen 2 und 6 liegen nur 2,5 mm nebeneinander (Spalte E und F, Zeilen 13 bis 15): sauber löten, danach auf Brücken prüfen.",
+              "5. ESP einmal per USB flashen, bevor die Box zugeschraubt wird. Danach ist der USB-Anschluss nicht mehr erreichbar (Updates per WLAN).",
+              "6. Die Durchgangsleitung unter der Platine verlegen, bevor die Platine mit den vier Schrauben 2,2 × 6 auf die Stützen kommt.",
+              "7. Nach dem Löten ohne ESP: 12 V an den Eingang, an der Buchsenleiste 5,0 V messen (J2 gegen J3). Dann erst den ESP stecken."]:
+        fig.text(20 / 210, 1 - y / 297, t, fontsize=7.8, va="top"); y += 5.0
     return fig
 
 def tabellen():

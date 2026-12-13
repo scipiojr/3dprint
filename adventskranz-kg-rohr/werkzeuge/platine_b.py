@@ -252,6 +252,37 @@ def zeichne(pfad, eins_zu_eins=False):
         fig.add_artist(plt.Line2D([20 / 210, 70 / 210], [1 - 272 / 297] * 2, color="k", lw=1.5))
         fig.add_artist(plt.Line2D([20 / 210] * 2, [1 - 270 / 297, 1 - 274 / 297], color="k", lw=1.5))
         fig.add_artist(plt.Line2D([70 / 210] * 2, [1 - 270 / 297, 1 - 274 / 297], color="k", lw=1.5))
+        def zeile(y, spalten, fett=False, gr=8.0):
+            for x, t in spalten:
+                fig.text(x / 210, 1 - y / 297, t, fontsize=gr, weight="bold" if fett else "normal", va="top")
+        y = 98
+        fig.text(20 / 210, 1 - y / 297, "Bauteile", fontsize=11, weight="bold", va="top"); y += 8
+        zeile(y, [(20, "Bez."), (36, "Bauteil"), (108, "Lage auf der Platine")], fett=True); y += 5.5
+        fig.add_artist(plt.Line2D([20 / 210, 192 / 210], [1 - (y - 0.8) / 297] * 2, color="k", lw=0.6))
+        TEIL = [
+            ("U1", "ESP32-C3 Super Mini auf 2 Buchsenleisten 1×8", "Spalte D und J, Zeilen 2–9; USB-C oben, 5V-Reihe rechts"),
+            ("U2", "MP1584 Mini-Step-down, vorher auf 5,0 V eingestellt", "aufgeklebt (Schaumklebeband), E17–O23; IN+ E17, IN− E22, OUT+ O17"),
+            ("D1", "Schottky-Diode 1N5819", "B13 (Anode) bis F13 (Kathode, Ring nach rechts)"),
+            ("C1", "Elko 100 µF / 25 V, stehend", "H13 (+) und H14 (− Streifen)"),
+            ("R1", "Widerstand 1 kΩ (braun-schwarz-rot)", "K5 bis N5"),
+            ("R2", "Widerstand 10 kΩ (braun-schwarz-orange)", "M9 bis M12"),
+            ("R3", "Widerstand 100 Ω (braun-schwarz-braun)", "L14 bis O14"),
+            ("Q1", "Transistor PN2222A oder 2N2222A (TO-92, E-B-C)", "L8 (E), M8 (B), N8 (C); flache Seite zur Kante bei Zeile 24"),
+            ("J1", "JST-XH Stiftleiste 2-polig, stehend", "O10 (− Pin 2), O11 (+ Pin 1)"),
+            ("", "Lötbrücken zwischen Nachbarpads", "A13–B13, J5–K5, M8–M9"),
+            ("", "4 Blechschrauben 2,2 × 6; Löcher Ø 3 mm", "36 × 56 mm Abstand, 2,3 mm / 2,5 mm vom Rand"),
+            ("", "Schaltdraht isoliert 0,14–0,25 mm², ca. 30 cm", "12 Drähte auf der Lötseite, Tabelle unten"),
+            ("", "Abzweiglitze 0,25 mm² rot/schwarz", "rot an A13, schwarz an A15"),
+        ]
+        for b, t, l in TEIL:
+            zeile(y, [(20, b), (36, t), (108, l)], gr=7.6); y += 5.2
+        y += 6
+        fig.text(20 / 210, 1 - y / 297, "Drähte (isolierte Schaltlitze auf der Lötseite, Länge mit 10 mm Zugabe)", fontsize=11, weight="bold", va="top"); y += 8
+        zeile(y, [(20, "Nr."), (30, "Draht"), (92, "von"), (110, "nach"), (128, "Länge")], fett=True); y += 5.5
+        fig.add_artist(plt.Line2D([20 / 210, 150 / 210], [1 - (y - 0.8) / 297] * 2, color="k", lw=0.6))
+        for i, (name, a_, b_, _) in enumerate(DRAEHTE, 1):
+            l = math.hypot(a_[0] - b_[0], a_[1] - b_[1]) * RASTER + 10
+            zeile(y, [(20, str(i)), (30, name.replace("→", "zu")), (92, loch(*a_)), (110, loch(*b_)), (128, f"{l:.0f} mm")], gr=7.6); y += 5.2
         fig.savefig(pfad, facecolor="white")
         plt.close(fig)
         return

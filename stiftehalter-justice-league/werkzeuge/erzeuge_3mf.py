@@ -200,6 +200,9 @@ LOGO_EINST = {"enable_support": "0", "layer_height": "0.2", "sparse_infill_densi
               "elefant_foot_compensation": "0", "wall_generator": "arachne",
               "initial_layer_line_width": "0.42"}
 BECHER_EINST = {"enable_support": "0", "wall_loops": "3"}
+# Testring: nur Passung pruefen -> grobe Schichten, 2 Waende (Objekt-Einstellungen gelten auch in der Standard-3MF)
+TEST_EINST = {"enable_support": "0", "layer_height": "0.28", "wall_loops": "2",
+              "sparse_infill_density": "5%", "top_shell_layers": "3", "bottom_shell_layers": "3"}
 
 
 # Becher auf Druckzeit optimiert. Das PETG-Preset begrenzt den Durchfluss auf 12 mm³/s; die
@@ -229,7 +232,7 @@ def aufbau_becher_schnell():
         ("Becher rechts", 1, (62, 186), einst, [("Becher rechts", "stl/gemeinsam/becher_rechts.stl", 1)]),
         ("Deckel Sandkammer (Muenzschlitz unten)", 1, (188, 186), einst,
          [("Deckel", "stl/gemeinsam/deckel_sandkammer.stl", 1)]),
-        ("Bajonett-Test", 2, (125, 125), einst, [("Bajonett-Test", "stl/gemeinsam/bajonett_test.stl", 1)]),
+        ("Bajonett-Test", 2, (125, 125), TEST_EINST, [("Bajonett-Test", "stl/gemeinsam/bajonett_test.stl", 1)]),
     ]
     return objekte, {1: "Becher + Deckel PETG schnell", 2: "Bajonett-Test PETG"}, 0
 
@@ -257,7 +260,7 @@ def aufbau(privat):
          [("Deckel", "stl/gemeinsam/deckel_sandkammer.stl", 5)]),
     ]
     platten[b] = "Becher + Deckel PETG"
-    objekte.append(("Bajonett-Test", b + 1, (125, 125), BECHER_EINST,
+    objekte.append(("Bajonett-Test", b + 1, (125, 125), TEST_EINST,
                     [("Bajonett-Test", "stl/gemeinsam/bajonett_test.stl", 5)]))
     platten[b + 1] = "Bajonett-Test PETG"
     return objekte, platten, len(logos)

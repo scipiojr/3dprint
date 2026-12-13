@@ -320,7 +320,7 @@ module bajonett_test() {
     translate([0, 0, bj_ring + 1.5]) {
         bajonett_ring();
         difference() {
-            translate([0, 0, -bj_ring - 1.5]) cylinder(h = bj_oben + 2 * bj_ring + 1.5, r = bj_rw + 2.4, $fn = 180);
+            translate([0, 0, -bj_ring - 1.5]) cylinder(h = bj_oben + 2 * bj_ring + 1.5, r = bj_rw + 1.6, $fn = 180);
             translate([0, 0, -bj_ring - 2]) cylinder(h = bj_oben + 2 * bj_ring + 3, r = bj_rw, $fn = 180);
         }
     }

@@ -50,7 +50,7 @@ Damit der Halter nicht rutscht, hat der vordere Becher unten eine Kammer für Ba
 3. Mit einer Münze (1 € oder 2 €) im Schlitz **rechtsherum** drehen (ca. 35°), bis er hinter den Rastnasen hörbar einrastet. Öffnen: kräftig linksherum.
 
 - Ring mit 45°-Fasen, Nutdecke 45°, Deckel wird kopfüber gedruckt: alles **ohne Stützen**.
-- Rastung: Die Rastnasen sind 1,45 mm hoch, das Spiel über der Nase 1,3 mm (0,3 mm Spiel + 1 mm angefaste Nasen-Oberseite). Der Deckel muss also 0,15 mm federn. Zu schwer: `bj_rast_h` kleiner oder `bj_spiel_z` größer. Rastet nicht: umgekehrt.
+- Rastung: Die Rastnasen sind 0,8 mm hoch, das Spiel über der Nase 1,3 mm (0,3 mm Spiel + 1 mm angefaste Nasen-Oberseite): Der Deckel hebt sich beim Drehen nur an, federn muss nichts. Hält zu schwach: `bj_rast_h` höher (max. knapp unter 1,3). Lässt sich nicht drüberheben: niedriger.
 - Erst **`bajonett_test.stl`** mit dem Deckel drucken (beide auf der Platte „Deckel + Bajonett-Test“) und die Passung prüfen, bevor der große Becher läuft.
 - Feiner Sand kann durch den Spalt am Deckel (0,35 mm) rieseln, wenn der Halter gekippt wird: Sand in einen kleinen Beutel füllen, groben Quarzsand (1–2 mm) oder Stahlkugeln nehmen.
 - Ohne Kammer: `ballast = false`.

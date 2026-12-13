@@ -98,7 +98,7 @@ bj_nut_h     = 3.5;    // Nuthöhe außen (Decke steigt nach innen mit 45°)
 bj_spiel     = 0.35;   // Spiel Deckel–Bohrung und Nase–Nut radial
 bj_spiel_z   = 0.3;    // Spiel Nase–Nutdecke senkrecht
 bj_fase      = 1.0;    // Zusatzfreiraum an der angefasten Nasen-Oberseite (13.12.: Deckel klemmte im Bajonett)
-bj_rast_h    = 1.45;   // Höhe der Rastnase im Nutboden (> bj_spiel_z + bj_fase -> rastet, 0,15 mm Federweg)
+bj_rast_h    = 0.8;    // Höhe der Rastnase im Nutboden: bewusst < bj_spiel_z + bj_fase (1,3), der Deckel hebt sich nur an, ohne zu federn (13.12.: 1,45 war zu hoch)
 deckel_t     = 6.5;    // Deckeldicke
 muenze_l     = 27;     // Münzschlitz: Länge (2 € = 25,75 mm Ø)
 muenze_b     = 2.7;    // Breite (1 € = 2,33 mm, 2 € = 2,2 mm dick)

@@ -218,11 +218,11 @@ Teilebedarf für 1 Master + 3 Slaves (zusätzlich zu „Material und Teilebedarf
 
 #### Platine
 
-Zuschnitt **16 × 24 Löcher = 40,6 × 61 mm**, vier Befestigungslöcher Ø 3 mm im Abstand 36 × 56 mm (Schrauben 2,2 × 6 in die Stützen der Box). Der Bestückungsplan mit allen Lötpunkten und Drähten steht in der Anleitung, die Grafik ist [`bilder/platine_b.png`](bilder/platine_b.png), zum Ausdrucken in Originalgröße [`bilder/platine_b_1zu1.pdf`](bilder/platine_b_1zu1.pdf) (A4, 100 %, mit Kontrolllinie 50 mm), erzeugt von [`werkzeuge/platine_b.py`](werkzeuge/platine_b.py) (prüft dabei Netze, Kollisionen und die Höhen in der Box).
+Zuschnitt **16 × 24 Löcher = 40,6 × 61 mm**, vier Befestigungslöcher Ø 3 mm im Abstand 36 × 56 mm (Schrauben 2,2 × 6 in die Stützen der Box). Der Bestückungsplan mit allen Lötpunkten und Leiterbahnen steht in der Anleitung, die Grafik ist [`bilder/platine_b.png`](bilder/platine_b.png), zum Ausdrucken in Originalgröße [`bilder/platine_b_1zu1.pdf`](bilder/platine_b_1zu1.pdf) (A4, 100 %, mit Kontrolllinie 50 mm), erzeugt von [`werkzeuge/platine_b.py`](werkzeuge/platine_b.py) (prüft dabei Netze, Kollisionen und die Höhen in der Box).
 
 ![Platine Variante 2](bilder/platine_b.png)
 
-Rückseite mit den Drähten (Lötseite, gewendet, Spalte P links): [`bilder/platine_b_rueckseite.png`](bilder/platine_b_rueckseite.png), die PDF in Originalgröße enthält sie als Seite 2.
+Rückseite mit den Leiterbahnen (Lötseite, gewendet, Spalte P links, kreuzungsfrei geroutet): [`bilder/platine_b_rueckseite.png`](bilder/platine_b_rueckseite.png), die PDF in Originalgröße enthält sie als Seite 2.
 
 ![Platine Variante 2, Rückseite](bilder/platine_b_rueckseite.png)
 
@@ -305,13 +305,13 @@ Teilebedarf **je Kerze** (zusätzlich zu „Material und Teilebedarf (gemeinsam)
 | 1 | Step-down MP1584 (Mini-Modul) | 12 V → 5 V | vor dem Einlöten auf 5,0 V einstellen |
 | 1 | Schottky-Diode 1N5819 | Verpolschutz im Abzweig | Strich (Kathode) zum Wandler |
 | 1 | Elko 100 µF, ≥ 25 V | Puffer am Wandlereingang | |
-| 1 | Transistor PN2222A oder 2N2222A (Plastik, TO-92) | schaltet die Flamme | Pinfolge E-B-C, der Plan ist darauf ausgelegt. BC337 hat C-B-E, dann Kollektor- und Emitter-Draht im Plan tauschen |
+| 1 | Transistor PN2222A oder 2N2222A (Plastik, TO-92) | schaltet die Flamme | Pinfolge E-B-C, der Plan ist darauf ausgelegt. Ein BC337 (C-B-E) passt nicht ohne neuen Plan |
 | 3 | Widerstand 1/4 W: R1 1 kΩ, R2 10 kΩ, R3 100 Ω | Basis / Basis → GND / Flamme | je 1 Stück; R3 am Muster nachmessen |
 | 1 | Lochrasterplatine, **Punktraster** (einzelne Lötpunkte), FR4 1,6 mm, 2,54 mm, Material mind. 45 × 65 mm | wird auf **16 × 24 Löcher** (40,6 × 61 mm) zugeschnitten, liegt quer in der Box. Streifenraster passt nicht zum Plan | |
 | 2 | Buchsenleiste 1×8, 2,54 mm, ca. 8,5 mm hoch | ESP32-C3 steckbar | beim Löten dient der ESP als Lehre |
 | 1 | JST-XH Stiftleiste 2-polig, 2,5 mm, stehend | Anschluss der Flamme | Typ am Flammenkabel prüfen |
 | 1 | Streifen Schaumklebeband, doppelseitig | MP1584 aufkleben | nicht leitend |
-| ca. 30 cm | Schaltdraht isoliert 0,14–0,25 mm² | 12 Verbindungen auf der Lötseite | |
+| ca. 35 cm | Kupferdraht verzinnt, blank, 0,5 mm | 12 Leiterbahnen auf der Lötseite | |
 | 1 | DC-Verlängerung 5,5/2,1, kurz (30–50 cm), mind. 0,5 mm² | wird halbiert: Buchsenende = Eingang, Steckerende = Ausgang | |
 | 2 | Kabelbinder 2,5 mm | Zugentlastung in den Kaminen | |
 | ca. 20 cm | Schaltlitze 0,25 mm² rot/schwarz | Abzweig zur Platine | |

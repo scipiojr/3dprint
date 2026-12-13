@@ -43,7 +43,7 @@ Bestückungsplan: [`bilder/platine_b.png`](bilder/platine_b.png) (Spalten A–P 
 
 ![Platine Variante 2](bilder/platine_b.png)
 
-Die Drähte auf der Lötseite zeigt [`bilder/platine_b_rueckseite.png`](bilder/platine_b_rueckseite.png) (gewendet, Spalte P links, Drahtnummern wie in der Tabelle unten).
+Die Leiterbahnen auf der Lötseite zeigt [`bilder/platine_b_rueckseite.png`](bilder/platine_b_rueckseite.png) (gewendet, Spalte P links, Bahnnummern wie in der Tabelle unten).
 
 1. Eine Lochrasterplatine mit **Punktraster** (einzelne Lötpunkte, keine Streifen), 1,6 mm FR4, 2,54 mm, auf **16 × 24 Löcher** zuschneiden (40,6 × 61 mm). Die Schnittlinie liegt mittig zwischen der letzten Lochreihe und der nächsten. Anritzen und brechen oder mit Feinsäge bzw. Trennscheibe sägen (Staub nicht einatmen, Atemschutz), Kanten feilen. Die Diagonale der Platine ist 73 mm, die Box innen ca. 80 mm.
 2. **Befestigungslöcher:** Platine auf die Stützen der gedruckten Box legen, die Kernlöcher der Stützen durch die Platine anzeichnen, dann mit **3 mm** aufbohren. Die Löcher liegen 2,3 mm vom langen Rand und 2,5 mm vom kurzen Rand. Je Loch bleiben die Pads im Umkreis von 2 mm (Schraubenkopf) frei, der Plan nutzt dort nichts.
@@ -69,26 +69,27 @@ Reihenfolge:
 
 1. Niedrige Teile zuerst: D1, R1, R2, R3, dann Q1, JST, die Buchsenleisten mit aufgestecktem ESP, zuletzt C1.
 2. **Lötbrücken** zwischen je zwei Nachbarpads (schwarze Balken im Plan): A13–B13 (Eingang + zu Anode), J5–K5 (GPIO4 zu R1) und M8–M9 (Basis zu R2).
-3. MP1584 aufkleben und nach der Tabelle verdrahten. Die Anschlüsse des Moduls tragen eine Beschriftung (IN+, IN−, OUT+, OUT−). **OUT− ist im Modul mit IN− verbunden** und bleibt frei, das mit dem Multimeter (Durchgang) prüfen.
-4. Die Drähte als isolierte Schaltlitze auf der Lötseite verlegen, sie dürfen sich kreuzen. Unter der **ESP-Antenne** (Zeilen 10 und 11, Spalten D–J) bleibt alles frei, auch Drähte.
+3. MP1584 aufkleben und seine Anschlüsse IN+, IN− und OUT+ (Beschriftung auf dem Modul) mit kurzen Drähten an E17, E22 und O17 löten. **OUT− ist im Modul mit IN− verbunden** und bleibt frei, das mit dem Multimeter (Durchgang) prüfen.
+4. Die Leiterbahnen sind **blanker verzinnter Kupferdraht 0,5 mm**, gerade entlang der Lochreihen auf der Lötseite gelegt. Jede Bahn wird am Anfang, am Ende und an jeder Ecke verlötet, auf dem Weg dazwischen berührt sie nur freie Löcher. Die Bahnen kreuzen sich nicht und berühren kein fremdes Pad (das Skript prüft das). Unter der **ESP-Antenne** (Zeilen 10 und 11, Spalten D–J) verläuft nichts.
 5. Die Abzweiglitze vom Durchgang: rot an A13, schwarz an A15.
+6. Die Platine liegt später mit der Lötseite zum Boden und die Durchgangsleitung läuft darunter. Lötstellen und Bahnen höchstens 1,5 mm hoch bauen, Beinchen kürzen, und einen Streifen Kaptonband quer über die Bahnen kleben, bevor du die Platine aufschraubst.
 
-| Nr. | Draht | von | nach | Länge (mm) |
-|---|---|---|---|---|
-| 1 | D1 Kathode zu C1 + | F13 | H13 | 15 |
-| 2 | C1 + zu MP IN+ | H13 | E17 | 23 |
-| 3 | Eingang − zu C1 − | A15 | H14 | 28 |
-| 4 | C1 − zu MP IN− | H14 | E22 | 32 |
-| 5 | C1 − zu R2 unten | H14 | M12 | 24 |
-| 6 | ESP GND zu Q1 E | J3 | L8 | 24 |
-| 7 | Q1 E zu R2 unten | L8 | M12 | 20 |
-| 8 | MP OUT+ zu R3 | O17 | L14 | 21 |
-| 9 | R3 zu ESP 5V | L14 | J2 | 41 |
-| 10 | R1 rechts zu Q1 B | N5 | M8 | 18 |
-| 11 | Q1 C zu JST − | N8 | O10 | 16 |
-| 12 | R3 rechts zu JST + | O14 | O11 | 18 |
+| Nr. | Netz | Weg (Eckpunkte) | Länge (mm) |
+|---|---|---|---|
+| 1 | 12 V hinter D1 | F13 → H13 | 10 |
+| 2 | 12 V hinter D1 | F13 → F17 → E17 | 18 |
+| 3 | Masse (GND) | J3 → L3 → L8 | 23 |
+| 4 | Masse (GND) | L8 → L12 → M12 | 18 |
+| 5 | Masse (GND) | L12 → K12 → K14 → H14 | 20 |
+| 6 | Masse (GND) | K12 → E12 → E15 → A15 | 38 |
+| 7 | Masse (GND) | D15 → D22 → E22 | 25 |
+| 8 | Basis Q1 | N5 → M5 → M8 | 15 |
+| 9 | Kollektor Q1 / Flamme − | N8 → O8 → O10 | 13 |
+| 10 | Flamme + | O14 → O11 | 13 |
+| 11 | +5 V | J2 → N2 → N3 → P3 → P15 → L15 → L14 | 66 |
+| 12 | +5 V | O15 → O17 | 10 |
 
-Die Längen enthalten 10 mm Zugabe. Nicht verwenden: GPIO2, GPIO8, GPIO9 (Strapping-Pins, an GPIO8 hängt zudem die blaue LED des Super Mini). Wer einen anderen Pin nimmt, ändert `flamme_pin` in der Firmware und den Plan.
+Die Längen enthalten 5 mm Zugabe, zusammen ca. 27 cm. Nicht verwenden: GPIO2, GPIO8, GPIO9 (Strapping-Pins, an GPIO8 hängt zudem die blaue LED des Super Mini). Wer einen anderen Pin nimmt, ändert `flamme_pin` in der Firmware und den Plan.
 
 Die Platine ist mit dem ESP 22,4 mm über dem Boden hoch (ESP auf Buchsenleiste, USB-C), C1 21 mm, JST mit Stecker 21 mm. Das passt unter die Schulter der Box (im Modell geprüft). **Den ESP per USB flashen, bevor die Box zugeschraubt wird:** der USB-C-Anschluss liegt danach an der Platinenkante und ist nicht mehr erreichbar, Updates laufen danach per WLAN.
 

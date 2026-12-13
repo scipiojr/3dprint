@@ -55,20 +55,32 @@ pad(14, 9, "KOL", "JST −");       pad(14, 10, "FLP", "JST +")
 
 # Brücken zwischen Nachbarpads (Lötzinn / Drahtstück) und Drähte (isolierte Schaltlitze auf der Lötseite)
 BRUECKEN = [((0, 12), (1, 12)), ((9, 4), (10, 4)), ((12, 7), (12, 8))]
-DRAEHTE = [
-    ("D1 Kathode → C1 +",    (5, 12),  (7, 12),  "V12"),
-    ("C1 + → MP IN+",        (7, 12),  (4, 16),  "V12"),
-    ("Eingang − → C1 −",     (0, 14),  (7, 13),  "GND"),
-    ("C1 − → MP IN−",        (7, 13),  (4, 21),  "GND"),
-    ("C1 − → R2 unten",      (7, 13),  (12, 11), "GND"),
-    ("ESP GND → Q1 E",       (9, 2),   (11, 7),  "GND"),
-    ("Q1 E → R2 unten",      (11, 7),  (12, 11), "GND"),
-    ("MP OUT+ → R3",         (14, 16), (11, 13), "V5"),
-    ("R3 → ESP 5V",          (11, 13), (9, 1),   "V5"),
-    ("R1 rechts → Q1 B",     (13, 4),  (12, 7),  "B"),
-    ("Q1 C → JST −",         (13, 7),  (14, 9),  "KOL"),
-    ("R3 rechts → JST +",    (14, 13), (14, 10), "FLP"),
-]
+# Leiterbahnen auf der Lötseite: blanker verzinnter Draht 0,5 mm, entlang der Lochreihen gelegt und an den
+# Eckpunkten sowie an jedem Pad der Bahn verlötet. Nur Eckpunkte angegeben, die Bahn läuft gerade dazwischen.
+# Das Routing ist kreuzungsfrei (einlagig), mit dem Router unten im Skript nachprüfbar.
+TRASSEN = {
+    "V12": [["F13", "H13"], ["F13", "F17", "E17"]],
+    "GND": [["J3", "L3", "L8"], ["L8", "L12", "M12"], ["L12", "K12", "K14", "H14"],
+            ["K12", "E12", "E15", "A15"], ["D15", "D22", "E22"]],
+    "B":   [["N5", "M5", "M8"]],
+    "KOL": [["N8", "O8", "O10"]],
+    "FLP": [["O14", "O11"]],
+    "V5":  [["J2", "N2", "N3", "P3", "P15", "L15", "L14"], ["O15", "O17"]],
+}
+NETZNAME = {"V12": "12 V hinter D1", "GND": "Masse (GND)", "B": "Basis Q1", "KOL": "Kollektor Q1 / Flamme −",
+            "FLP": "Flamme +", "V5": "+5 V"}
+def pos(name):                       # "H14" -> (7, 13)
+    return (BUCHST.index(name[0]), int(name[1:]) - 1)
+def bahn_knoten(ecken):              # Eckpunkte -> alle Rasterknoten der Bahn
+    k = [pos(ecken[0])]
+    for e in ecken[1:]:
+        a, b = k[-1], pos(e)
+        assert a[0] == b[0] or a[1] == b[1], f"Bahn {ecken}: Segment {a}->{b} nicht gerade"
+        dx, dy = (b[0] > a[0]) - (b[0] < a[0]), (b[1] > a[1]) - (b[1] < a[1])
+        while k[-1] != b:
+            k.append((k[-1][0] + dx, k[-1][1] + dy))
+    return k
+BAHNEN = [(n, e, bahn_knoten(e)) for n, ee in TRASSEN.items() for e in ee]    # Nr. = Index + 1
 # Bauteile als Beinchen-Paare (Anschluss zwischen zwei Pads, gehört zu keinem Netz-Kurzschluss)
 BEINE = {  # Bauteil: (Pad1, Pad2)
     "D1": ((1, 12), (5, 12)), "C1": ((7, 12), (7, 13)), "R1": ((10, 4), (13, 4)),
@@ -76,23 +88,35 @@ BEINE = {  # Bauteil: (Pad1, Pad2)
 }
 
 # --- Prüfung 1: Netze ------------------------------------------------------------------------------
-eltern = {p: p for p in NETZ}
+SCHRAUBEN = [(0.4, 0.5), (14.6, 0.5), (0.4, 22.5), (14.6, 22.5)]   # Mitte der Befestigungslöcher
+KOPF_R = 0.9                                                       # Schraubenkopf 4,2 mm
+ANTENNE = (ESP_L - 0.54, 8.93, ESP_R + 0.54, 10.9)                 # hier nichts verlegen
+eltern = {}
 def finde(p):
+    eltern.setdefault(p, p)
     while eltern[p] != p:
         eltern[p] = eltern[eltern[p]]; p = eltern[p]
     return p
 def verbinde(a, b):
-    assert a in NETZ and b in NETZ, (a, b)
     eltern[finde(a)] = finde(b)
 for a, b in BRUECKEN:
     assert abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1, "Brücke nur zwischen Nachbarpads"
     verbinde(a, b)
-for name, a, b, netz in DRAEHTE:
-    assert NETZ[a] == netz == NETZ[b], f"Draht {name}: Pads liegen nicht im Netz {netz}"
-    verbinde(a, b)
+besetzt = {}                          # Rasterknoten -> Netz (Pads und Bahnen)
+for pk, n in NETZ.items():
+    besetzt[pk] = n
+for nr, (netz, ecken, knoten) in enumerate(BAHNEN, 1):
+    for k in knoten:
+        assert 0 <= k[0] < SPALTEN and 0 <= k[1] < ZEILEN, f"Bahn {nr} verlässt die Platine"
+        assert besetzt.get(k, netz) == netz, f"Bahn {nr} ({netz}) berührt {loch(*k)} des Netzes {besetzt[k]}"
+        besetzt[k] = netz
+        assert not any(math.hypot(k[0] - sx, k[1] - sy) <= KOPF_R + 0.1 for sx, sy in SCHRAUBEN), f"Bahn {nr} liegt unter einem Schraubenkopf ({loch(*k)})"
+        assert not (ANTENNE[0] < k[0] < ANTENNE[2] and ANTENNE[1] < k[1] < ANTENNE[3]), f"Bahn {nr} läuft unter der ESP-Antenne ({loch(*k)})"
+    for a, b in zip(knoten, knoten[1:]):
+        verbinde(a, b)
 gruppen = {}
-for p, n in NETZ.items():
-    gruppen.setdefault(finde(p), set()).add(n)
+for pk, n in NETZ.items():
+    gruppen.setdefault(finde(pk), set()).add(n)
 for g, netze in gruppen.items():
     assert len(netze) == 1, f"Kurzschluss zwischen {netze}"
 nach_netz = {}
@@ -100,6 +124,7 @@ for g, netze in gruppen.items():
     nach_netz.setdefault(next(iter(netze)), []).append(g)
 for n, gs in nach_netz.items():
     assert n.startswith("-") or len(gs) == 1, f"Netz {n} ist nicht durchgängig verbunden"
+BAHN_LAENGE = lambda knoten: (len(knoten) - 1) * RASTER
 # Bauteile dürfen nicht dasselbe Netz an beiden Beinen haben
 for b, (p1, p2) in BEINE.items():
     assert NETZ[p1] != NETZ[p2], f"{b}: beide Beine im selben Netz"
@@ -117,8 +142,6 @@ KOERPER = {
     "JST": ("rect", 12.87, 8.1, 15.13, 10.9),
     "MP1584": ("rect", 4.5, 15.5, 13.17, 22.2),
 }
-SCHRAUBEN = [(0.4, 0.5), (14.6, 0.5), (0.4, 22.5), (14.6, 22.5)]   # Mitte der Befestigungslöcher
-KOPF_R = 0.9                                                       # Schraubenkopf 4,2 mm
 def huelle(k):
     t = KOERPER[k]
     if t[0] == "circle":
@@ -141,13 +164,6 @@ for k in namen:
 for p in NETZ:
     for sx, sy in SCHRAUBEN:
         assert math.hypot(p[0] - sx, p[1] - sy) > KOPF_R + 0.1, f"Pad {loch(*p)} liegt unter einem Schraubenkopf"
-# keine Drähte durch die Antennenzone
-az = huelle("ESP-Antenne (frei)")
-for name, a, b, _ in DRAEHTE:
-    for t in [i / 40 for i in range(41)]:
-        x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
-        assert not (az[0] < x < az[2] and az[1] < y < az[3]), f"Draht {name} läuft unter der ESP-Antenne"
-
 # --- Prüfung 3: Höhen gegen box_b.stl --------------------------------------------------------------
 def mm(c, r):
     return ((c - (SPALTEN - 1) / 2) * RASTER, (((ZEILEN - 1) / 2) - r) * RASTER)
@@ -219,8 +235,8 @@ def zeichne(pfad, eins_zu_eins=False):
         if k == "D1":
             y = 12.85
         ax.text(x, y, txt, ha="center", va="center", fontsize=(8.5 if len(txt) < 14 else 8) * FS, color="#111", weight="bold" if k != "ESP-Antenne (frei)" else "normal")
-    for name, a, b, netz in DRAEHTE:
-        ax.plot([a[0], b[0]], [a[1], b[1]], color=FARBE[netz], lw=2.0, alpha=0.85, zorder=5, solid_capstyle="round")
+    for netz, ecken, knoten in BAHNEN:                                       # Bahnen liegen auf der Rückseite
+        ax.plot([k[0] for k in knoten], [k[1] for k in knoten], color=FARBE[netz], lw=1.4, alpha=0.35, ls=(0, (2, 2)), zorder=5)
     for a, b in BRUECKEN:
         ax.plot([a[0], b[0]], [a[1], b[1]], color="#111", lw=5, alpha=0.9, zorder=6, solid_capstyle="round")
     # ESP-Buchsenleisten mit Pinnamen
@@ -247,7 +263,7 @@ def zeichne(pfad, eins_zu_eins=False):
     ax.text(6.3, 11.75, "+", fontsize=11 * FS, weight="bold", zorder=9)                      # C1 Plus
     if eins_zu_eins:
         fig.text(20 / 210, 1 - 12 / 297, "Variante 2: Platine 16 × 24 Löcher, 40,6 × 61 mm, Maßstab 1:1 (Bestückungsseite von oben)", fontsize=11, weight="bold", va="top")
-        fig.text(20 / 210, 1 - 19 / 297, "Drähte farbig auf der Lötseite, schwarze Balken = Lötbrücke. Rot gestrichelt: Befestigungslöcher Ø 3 mm.", fontsize=8, va="top")
+        fig.text(20 / 210, 1 - 19 / 297, "Gestrichelt: Leiterbahnen der Rückseite (Seite 2). Schwarze Balken: Lötbrücke. Rot: Befestigungslöcher Ø 3 mm.", fontsize=8, va="top")
         fig.text(20 / 210, 1 - 280 / 297, "Kontrolle: Diese Linie muss 50,0 mm lang sein, sonst ist der Ausdruck skaliert (Seitenanpassung aus, 100 %).", fontsize=8, va="top")
         fig.add_artist(plt.Line2D([20 / 210, 70 / 210], [1 - 272 / 297] * 2, color="k", lw=1.5))
         fig.add_artist(plt.Line2D([20 / 210] * 2, [1 - 270 / 297, 1 - 274 / 297], color="k", lw=1.5))
@@ -261,7 +277,7 @@ def zeichne(pfad, eins_zu_eins=False):
         fig.add_artist(plt.Line2D([20 / 210, 192 / 210], [1 - (y - 0.8) / 297] * 2, color="k", lw=0.6))
         TEIL = [
             ("U1", "ESP32-C3 Super Mini auf 2 Buchsenleisten 1×8", "Spalte D und J, Zeilen 2–9; USB-C oben, 5V-Reihe rechts"),
-            ("U2", "MP1584 Mini-Step-down, vorher auf 5,0 V eingestellt", "aufgeklebt (Schaumklebeband), E17–O23; IN+ E17, IN− E22, OUT+ O17"),
+            ("U2", "MP1584 Mini-Step-down, vorher auf 5,0 V eingestellt", "aufgeklebt, E17–O23; IN+ E17, IN− E22, OUT+ O17"),
             ("D1", "Schottky-Diode 1N5819", "B13 (Anode) bis F13 (Kathode, Ring nach rechts)"),
             ("C1", "Elko 100 µF / 25 V, stehend", "H13 (+) und H14 (− Streifen)"),
             ("R1", "Widerstand 1 kΩ (braun-schwarz-rot)", "K5 bis N5"),
@@ -271,21 +287,20 @@ def zeichne(pfad, eins_zu_eins=False):
             ("J1", "JST-XH Stiftleiste 2-polig, stehend", "O10 (− Pin 2), O11 (+ Pin 1)"),
             ("", "Lötbrücken zwischen Nachbarpads", "A13–B13, J5–K5, M8–M9"),
             ("", "4 Blechschrauben 2,2 × 6; Löcher Ø 3 mm", "36 × 56 mm Abstand, 2,3 mm / 2,5 mm vom Rand"),
-            ("", "Schaltdraht isoliert 0,14–0,25 mm², ca. 30 cm", "12 Drähte auf der Lötseite, Tabelle unten"),
+            ("", "Draht verzinnt, blank, 0,5 mm, ca. 30 cm", "12 Leiterbahnen auf der Lötseite, Tabelle unten"),
             ("", "Abzweiglitze 0,25 mm² rot/schwarz", "rot an A13, schwarz an A15"),
         ]
         for b, t, l in TEIL:
             zeile(y, [(20, b), (36, t), (108, l)], gr=7.6); y += 5.2
         y += 6
-        fig.text(20 / 210, 1 - y / 297, "Drähte (isolierte Schaltlitze auf der Lötseite, Länge mit 10 mm Zugabe)", fontsize=11, weight="bold", va="top"); y += 8
-        zeile(y, [(20, "Nr."), (30, "Draht"), (92, "von"), (110, "nach"), (128, "Länge")], fett=True); y += 5.5
-        fig.add_artist(plt.Line2D([20 / 210, 150 / 210], [1 - (y - 0.8) / 297] * 2, color="k", lw=0.6))
-        for i, (name, a_, b_, _) in enumerate(DRAEHTE, 1):
-            l = math.hypot(a_[0] - b_[0], a_[1] - b_[1]) * RASTER + 10
-            zeile(y, [(20, str(i)), (30, name.replace("→", "zu")), (92, loch(*a_)), (110, loch(*b_)), (128, f"{l:.0f} mm")], gr=7.6); y += 5.2
+        fig.text(20 / 210, 1 - y / 297, "Leiterbahnen auf der Lötseite (blanker Draht entlang der Lochreihen, Seite 2)", fontsize=11, weight="bold", va="top"); y += 8
+        zeile(y, [(20, "Nr."), (30, "Netz"), (80, "Weg (Eckpunkte, dazwischen gerade)"), (162, "Länge")], fett=True); y += 5.5
+        fig.add_artist(plt.Line2D([20 / 210, 190 / 210], [1 - (y - 0.8) / 297] * 2, color="k", lw=0.6))
+        for i, (netz, ecken, knoten) in enumerate(BAHNEN, 1):
+            zeile(y, [(20, str(i)), (30, NETZNAME[netz]), (80, " → ".join(ecken)), (162, f"{BAHN_LAENGE(knoten) + 5:.0f} mm")], gr=7.6); y += 5.2
         return fig
     ax.set_title("Variante 2: Platine 16 × 24 Löcher (40,6 × 61,0 mm), Ansicht von oben (Bestückungsseite)\n"
-                 "Drähte (farbig) liegen isoliert auf der Lötseite, schwarze Balken = Lötbrücke zwischen Nachbarpads",
+                 "Gestrichelt: Leiterbahnen auf der Rückseite, schwarze Balken = Lötbrücke zwischen Nachbarpads",
                  fontsize=9.5, loc="left")
     ax.text(-0.5, ZEILEN - 0.05, "Rot gestrichelt: Befestigungslöcher Ø 3 (2,3 mm vom Rand in X, 2,5 mm in Y), Pads in der Nähe frei lassen.   "
             "Kabel kommen links und rechts auf Höhe Zeile 12/13.", fontsize=7.2, va="top", color="#333")
@@ -309,7 +324,7 @@ def zeichne_rueck(ax, FS=1.0):
         ax.add_patch(Circle((mx(sx), sy), 0.59, fc="white", ec="#c0392b", lw=1.4, ls="--"))
     x0, y0, x1, y1 = huelle("ESP-Antenne (frei)")
     ax.add_patch(Rectangle((mx(x1), y0), x1 - x0, y1 - y0, fc="none", ec="#c0392b", lw=1, ls="--"))
-    ax.text(mx((x0 + x1) / 2), (y0 + y1) / 2, "keine Drähte\nunter der Antenne", ha="center", va="center", fontsize=7.5 * FS, color="#c0392b")
+    ax.text(mx((x0 + x1) / 2), (y0 + y1) / 2, "keine Bahnen\nunter der Antenne", ha="center", va="center", fontsize=7.5 * FS, color="#c0392b")
     # Umrisse der Bauteile auf der Oberseite (gestrichelt, nur zur Orientierung)
     for k, t in KOERPER.items():
         if k.startswith("ESP-Ant"):
@@ -323,11 +338,14 @@ def zeichne_rueck(ax, FS=1.0):
         ax.text(mx(cx), cy, k.split()[0] if k != "ESP32-C3 Super Mini" else "ESP", ha="center", va="center", fontsize=7 * FS, color="#999")
     for a, b in BRUECKEN:
         ax.plot([mx(a[0]), mx(b[0])], [a[1], b[1]], color="#111", lw=5, alpha=0.9, zorder=6, solid_capstyle="round")
-    for i, (name, a, b, netz) in enumerate(DRAEHTE, 1):
-        ax.plot([mx(a[0]), mx(b[0])], [a[1], b[1]], color=FARBE[netz], lw=2.0, alpha=0.9, zorder=5, solid_capstyle="round")
-        xm, ym = (mx(a[0]) + mx(b[0])) / 2, (a[1] + b[1]) / 2
-        ax.add_patch(Circle((xm, ym), 0.42, fc="white", ec=FARBE[netz], lw=1, zorder=8))
-        ax.text(xm, ym, str(i), ha="center", va="center", fontsize=7 * FS, weight="bold", zorder=9)
+    for i, (netz, ecken, knoten) in enumerate(BAHNEN, 1):
+        xs, ys = [mx(k[0]) for k in knoten], [k[1] for k in knoten]
+        ax.plot(xs, ys, color=FARBE[netz], lw=3.2, alpha=0.95, zorder=5, solid_capstyle="round", solid_joinstyle="round")
+        m = len(knoten) // 2                                      # Nummer auf die Mitte der Bahn
+        if len(knoten) > 2:
+            m = max(1, min(len(knoten) - 2, m))
+        ax.add_patch(Circle((xs[m], ys[m]), 0.42, fc="white", ec=FARBE[netz], lw=1, zorder=8))
+        ax.text(xs[m], ys[m], str(i), ha="center", va="center", fontsize=7 * FS, weight="bold", zorder=9)
     for (c, r), n in NETZ.items():
         if n.startswith("-"):
             ax.add_patch(Rectangle((mx(c) - 0.22, r - 0.22), 0.44, 0.44, fc="#888", ec="#444", lw=0.6, zorder=7))
@@ -342,7 +360,7 @@ def zeichne_rueckseite_png(pfad):
     fig, ax = plt.subplots(figsize=(9.6, 13.0), dpi=110)
     zeichne_rueck(ax)
     ax.set_title("Variante 2: Rückseite (Lötseite), Platine um die lange Achse gewendet, Spalte P links\n"
-                 "Zahlen auf den Drähten = Nr. in der Drahttabelle, schwarze Balken = Lötbrücke, graue Quadrate = ESP-Pins ohne Anschluss",
+                 "Farbige Linien = Leiterbahnen aus blankem Draht (Nr. wie Tabelle), schwarze Balken = Lötbrücke, graue Quadrate = ESP-Pins ohne Anschluss",
                  fontsize=9.5, loc="left")
     fig.savefig(pfad, bbox_inches="tight", facecolor="white")
     plt.close(fig)
@@ -356,20 +374,20 @@ def rueckseite_seite():
     fig.text(20 / 210, 1 - 19 / 297, "Platine um die lange Achse gewendet: Spalte P liegt links, Zeilen wie auf der Vorderseite (1 oben).", fontsize=8, va="top")
     y = 98
     fig.text(20 / 210, 1 - y / 297, "Verdrahtung auf der Lötseite", fontsize=11, weight="bold", va="top"); y += 8
-    for t in ["Nummern im Plan = Nr. der Drahttabelle (Vorderseite der PDF, Seite 1). Alle Drähte sind isoliert und dürfen sich kreuzen.",
-              "Schwarze Balken: Lötzinn zwischen zwei Nachbarpads (A13–B13, J5–K5, M8–M9).",
-              "Graue Quadrate: ESP-Pins ohne Anschluss, nicht verbinden. Farben: rot 12 V, orange 5 V, dunkel GND, blau GPIO4/Basis,",
-              "violett Kollektor, gelb Flamme +. Unter der ESP-Antenne (Zeilen 10 und 11, Spalten D bis J) bleibt alles frei.",
-              "Reihenfolge: erst alle Bauteile einlöten und die Beinchen kürzen, dann Brücken, dann die Drähte 1 bis 12 nach Tabelle.",
-              "Zum Schluss mit dem Multimeter Durchgang prüfen: 12 V, 5 V und GND dürfen nicht untereinander verbunden sein."]:
+    for t in ["Leiterbahnen: verzinnter blanker Kupferdraht 0,5 mm, gerade entlang der Lochreihen gelegt und an Anfang, Ende und allen Ecken verlötet.",
+              "Die Bahnen kreuzen sich nicht und berühren kein fremdes Pad (vom Skript geprüft). Nr. wie in der Tabelle auf Seite 1.",
+              "Schwarze Balken: Lötzinn zwischen zwei Nachbarpads (A13–B13, J5–K5, M8–M9). Graue Quadrate: ESP-Pins ohne Anschluss.",
+              "Farben: rot 12 V, orange 5 V, dunkel GND, blau Basis, violett Kollektor, gelb Flamme +. Unter der Antenne bleibt alles frei.",
+              "Reihenfolge: erst alle Bauteile einlöten und die Beinchen kürzen, dann Brücken, dann die Bahnen 1 bis 12.",
+              "Die Platine liegt später mit der Lötseite zum Boden, die Durchgangsleitung läuft darunter: Bahnen dürfen nicht höher als 1,5 mm bauen,",
+              "bei Bedarf einen Streifen Kaptonband quer über die Bahnen kleben. Zum Schluss Durchgang prüfen: 12 V, 5 V und GND nicht untereinander."]:
         fig.text(20 / 210, 1 - y / 297, t, fontsize=8, va="top"); y += 5.4
     return fig
 
 def tabellen():
-    print("\n| Nr. | Draht | von | nach | Länge (mm) |\n|---|---|---|---|---|")
-    for i, (name, a, b, _) in enumerate(DRAEHTE, 1):
-        l = math.hypot(a[0] - b[0], a[1] - b[1]) * RASTER
-        print(f"| {i} | {name} | {loch(*a)} | {loch(*b)} | {l + 10:.0f} |")
+    print("\n| Nr. | Netz | Weg (Eckpunkte) | Länge (mm) |\n|---|---|---|---|")
+    for i, (netz, ecken, knoten) in enumerate(BAHNEN, 1):
+        print(f"| {i} | {NETZNAME[netz]} | {' → '.join(ecken)} | {BAHN_LAENGE(knoten) + 5:.0f} |")
 
 if __name__ == "__main__":
     print("Netze und Körper geprüft.")
@@ -383,6 +401,6 @@ if __name__ == "__main__":
         pdf.savefig(f2, facecolor="white"); plt.close(f2)
     zeichne_rueckseite_png(os.path.join(ORDNER, "bilder", "platine_b_rueckseite.png"))
     tabellen()
-    print("Summe Draht (mm):", sum(math.hypot(a[0]-b[0],a[1]-b[1])*RASTER+10 for _,a,b,_ in DRAEHTE))
+    print("Summe Bahnen (mm):", sum(BAHN_LAENGE(k) + 5 for _, _, k in BAHNEN))
     print("\nBeinchen:", {k: (loch(*a), loch(*b)) for k, (a, b) in BEINE.items()})
     print("Pads:", {loch(*p): l for p, l in sorted(LABEL.items()) if not NETZ[p].startswith("-")})

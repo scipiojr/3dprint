@@ -179,17 +179,24 @@ def hoehenpruefung():
 # --- Zeichnung -------------------------------------------------------------------------------------
 FARBE = {"V12E": "#c0392b", "V12": "#c0392b", "V5": "#e67e22", "GND": "#2c3e50", "G4": "#2980b9",
          "B": "#2980b9", "KOL": "#8e44ad", "FLP": "#d4ac0d"}
-def zeichne(pfad):
-    fig, ax = plt.subplots(figsize=(9.6, 13.6), dpi=110)
-    ax.set_xlim(-1.4, SPALTEN - 0.1); ax.set_ylim(ZEILEN - 0.4, -1.3); ax.set_aspect("equal"); ax.axis("off")
+def zeichne(pfad, eins_zu_eins=False):
+    """eins_zu_eins: A4-Seite mit exaktem Maßstab 1:1 (1 Rastereinheit = 2,54 mm) zum Ausdrucken."""
+    FS = 0.62 if eins_zu_eins else 1.0
+    if eins_zu_eins:
+        fig = plt.figure(figsize=(210 / 25.4, 297 / 25.4))
+        b_mm, h_mm = (SPALTEN + 1.3) * RASTER, (ZEILEN + 0.6) * RASTER
+        ax = fig.add_axes([20 / 210, 1 - (28 + h_mm) / 297, b_mm / 210, h_mm / 297])
+    else:
+        fig, ax = plt.subplots(figsize=(9.6, 13.6), dpi=110)
+    ax.set_xlim(-1.4, SPALTEN - 0.1) if not eins_zu_eins else ax.set_xlim(-0.8, SPALTEN + 0.5); ax.set_ylim(ZEILEN - 0.4, -1.3) if not eins_zu_eins else ax.set_ylim(ZEILEN - 0.4, -0.7); ax.set_aspect("equal"); ax.axis("off")
     ax.add_patch(Rectangle((-0.5, -0.5), SPALTEN, ZEILEN, fc="#e8dfc4", ec="#555", lw=1.6))
     for c in range(SPALTEN):
         for r in range(ZEILEN):
             ax.add_patch(Circle((c, r), 0.17, fc="white", ec="#9a8f6a", lw=0.5))
     for c in range(SPALTEN):
-        ax.text(c, -0.95, BUCHST[c], ha="center", va="center", fontsize=9, color="#444")
+        ax.text(c, -0.95, BUCHST[c], ha="center", va="center", fontsize=9 * FS, color="#444")
     for r in range(ZEILEN):
-        ax.text(-1.0, r, str(r + 1), ha="center", va="center", fontsize=8, color="#444")
+        ax.text(-1.0, r, str(r + 1), ha="center", va="center", fontsize=8 * FS, color="#444")
     for sx, sy in SCHRAUBEN:
         ax.add_patch(Circle((sx, sy), 0.59, fc="white", ec="#c0392b", lw=1.4, ls="--"))
         ax.add_patch(Circle((sx, sy), KOPF_R, fc="none", ec="#c0392b", lw=0.7, ls=":"))
@@ -203,11 +210,15 @@ def zeichne(pfad):
                                    lw=1, ls="--" if k.startswith("ESP-Ant") else "-", alpha=0.75))
     for k, t in KOERPER.items():
         x, y = (t[1], t[2]) if t[0] == "circle" else ((t[1] + t[3]) / 2, (t[2] + t[4]) / 2)
-        txt = {"ESP-Antenne (frei)": "Antenne:\nnichts darunter", "ESP32-C3 Super Mini": "ESP32-C3\nSuper Mini\nUSB-C ↑", "MP1584": "MP1584 (flach aufgeklebt)\nIN+/IN− links, OUT+/OUT− rechts",
+        txt = {"ESP-Antenne (frei)": "Antenne:\nnichts darunter", "ESP32-C3 Super Mini": "ESP32-C3 · USB-C ↑", "MP1584": "MP1584 (flach aufgeklebt)\nIN+/IN− links, OUT+/OUT− rechts",
                "JST": "JST", "Q1": "Q1", "D1": "D1", "C1": "C1", "R1": "R1", "R2": "R2", "R3": "R3"}[k]
         if k in ("ESP32-C3 Super Mini",):
-            y = 6.4
-        ax.text(x, y, txt, ha="center", va="center", fontsize=8.5 if len(txt) < 14 else 8, color="#111", weight="bold" if k != "ESP-Antenne (frei)" else "normal")
+            x, y = 6.0, 0.5
+        if k == "JST":
+            y = 8.5
+        if k == "D1":
+            y = 12.85
+        ax.text(x, y, txt, ha="center", va="center", fontsize=(8.5 if len(txt) < 14 else 8) * FS, color="#111", weight="bold" if k != "ESP-Antenne (frei)" else "normal")
     for name, a, b, netz in DRAEHTE:
         ax.plot([a[0], b[0]], [a[1], b[1]], color=FARBE[netz], lw=2.0, alpha=0.85, zorder=5, solid_capstyle="round")
     for a, b in BRUECKEN:
@@ -215,11 +226,11 @@ def zeichne(pfad):
     # ESP-Buchsenleisten mit Pinnamen
     for i, n in enumerate(esp_links):
         ax.add_patch(Rectangle((ESP_L - 0.3, 1 + i - 0.3), 0.6, 0.6, fc="#222", ec="#222", zorder=7))
-        ax.text(ESP_L + 0.5, 1 + i, n, ha="left", va="center", fontsize=6.5, color="#333", zorder=8)
+        ax.text(ESP_L + 0.5, 1 + i, n, ha="left", va="center", fontsize=6.5 * FS, color="#333", zorder=8)
     for i, n in enumerate(esp_rechts):
         benutzt = n in ("5V", "GND", "GPIO4")
         ax.add_patch(Rectangle((ESP_R - 0.3, 1 + i - 0.3), 0.6, 0.6, fc=FARBE.get({"5V": "V5", "GND": "GND", "GPIO4": "G4"}.get(n), "#222"), ec="#222", zorder=7))
-        ax.text(ESP_R - 0.5, 1 + i, n, ha="right", va="center", fontsize=6.5 if not benutzt else 7.5,
+        ax.text(ESP_R - 0.5, 1 + i, n, ha="right", va="center", fontsize=(6.5 if not benutzt else 7.5) * FS,
                 color="#111" if benutzt else "#333", weight="bold" if benutzt else "normal", zorder=8)
     for (c, r), n in NETZ.items():
         if n.startswith("-") or c in (ESP_L, ESP_R):
@@ -231,9 +242,19 @@ def zeichne(pfad):
             (11, 7): ("E", 0, -0.62, "center"), (12, 7): ("B", 0, -0.62, "center"), (13, 7): ("C", 0, -0.62, "center"),
             (14, 9): ("JST −", 0.45, 0, "left"), (14, 10): ("JST +", 0.45, 0, "left")}
     for (c, r), (t, dx, dy, ha) in TEXT.items():
-        ax.text(c + dx, r + dy, t, ha=ha, va="center", fontsize=7.5, color="white" if t in "EBC" else "#111", weight="bold", zorder=9)
+        ax.text(c + dx, r + dy, t, ha=ha, va="center", fontsize=7.5 * FS, color="white" if t in "EBC" else "#111", weight="bold", zorder=9)
     ax.plot([4.0, 4.0], [11.5, 12.5], color="#eee", lw=3, zorder=6)                     # Kathodenring D1
-    ax.text(6.3, 11.75, "+", fontsize=11, weight="bold", zorder=9)                      # C1 Plus
+    ax.text(6.3, 11.75, "+", fontsize=11 * FS, weight="bold", zorder=9)                      # C1 Plus
+    if eins_zu_eins:
+        fig.text(20 / 210, 1 - 12 / 297, "Variante 2: Platine 16 × 24 Löcher, 40,6 × 61 mm, Maßstab 1:1 (Bestückungsseite von oben)", fontsize=11, weight="bold", va="top")
+        fig.text(20 / 210, 1 - 19 / 297, "Drähte farbig auf der Lötseite, schwarze Balken = Lötbrücke. Rot gestrichelt: Befestigungslöcher Ø 3 mm.", fontsize=8, va="top")
+        fig.text(20 / 210, 1 - 280 / 297, "Kontrolle: Diese Linie muss 50,0 mm lang sein, sonst ist der Ausdruck skaliert (Seitenanpassung aus, 100 %).", fontsize=8, va="top")
+        fig.add_artist(plt.Line2D([20 / 210, 70 / 210], [1 - 272 / 297] * 2, color="k", lw=1.5))
+        fig.add_artist(plt.Line2D([20 / 210] * 2, [1 - 270 / 297, 1 - 274 / 297], color="k", lw=1.5))
+        fig.add_artist(plt.Line2D([70 / 210] * 2, [1 - 270 / 297, 1 - 274 / 297], color="k", lw=1.5))
+        fig.savefig(pfad, facecolor="white")
+        plt.close(fig)
+        return
     ax.set_title("Variante 2: Platine 16 × 24 Löcher (40,6 × 61,0 mm), Ansicht von oben (Bestückungsseite)\n"
                  "Drähte (farbig) liegen isoliert auf der Lötseite, schwarze Balken = Lötbrücke zwischen Nachbarpads",
                  fontsize=9.5, loc="left")
@@ -252,6 +273,7 @@ if __name__ == "__main__":
     print("Netze und Körper geprüft.")
     hoehenpruefung()
     zeichne(os.path.join(ORDNER, "bilder", "platine_b.png"))
+    zeichne(os.path.join(ORDNER, "bilder", "platine_b_1zu1.pdf"), eins_zu_eins=True)
     tabellen()
     print("Summe Draht (mm):", sum(math.hypot(a[0]-b[0],a[1]-b[1])*RASTER+10 for _,a,b,_ in DRAEHTE))
     print("\nBeinchen:", {k: (loch(*a), loch(*b)) for k, (a, b) in BEINE.items()})

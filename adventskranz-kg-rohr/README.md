@@ -218,7 +218,7 @@ Teilebedarf für 1 Master + 3 Slaves (zusätzlich zu „Material und Teilebedarf
 
 #### Platine
 
-Zuschnitt **16 × 24 Löcher = 40,6 × 61 mm**, vier Befestigungslöcher Ø 3 mm im Abstand 36 × 56 mm (Schrauben 2,2 × 6 in die Stützen der Box). Der Bestückungsplan mit allen Lötpunkten und Drähten steht in der Anleitung, die Grafik ist [`bilder/platine_b.png`](bilder/platine_b.png), erzeugt von [`werkzeuge/platine_b.py`](werkzeuge/platine_b.py) (prüft dabei Netze, Kollisionen und die Höhen in der Box).
+Zuschnitt **16 × 24 Löcher = 40,6 × 61 mm**, vier Befestigungslöcher Ø 3 mm im Abstand 36 × 56 mm (Schrauben 2,2 × 6 in die Stützen der Box). Der Bestückungsplan mit allen Lötpunkten und Drähten steht in der Anleitung, die Grafik ist [`bilder/platine_b.png`](bilder/platine_b.png), zum Ausdrucken in Originalgröße [`bilder/platine_b_1zu1.pdf`](bilder/platine_b_1zu1.pdf) (A4, 100 %, mit Kontrolllinie 50 mm), erzeugt von [`werkzeuge/platine_b.py`](werkzeuge/platine_b.py) (prüft dabei Netze, Kollisionen und die Höhen in der Box).
 
 ![Platine Variante 2](bilder/platine_b.png)
 

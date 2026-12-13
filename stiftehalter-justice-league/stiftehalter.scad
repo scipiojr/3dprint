@@ -98,7 +98,8 @@ bj_nut_h     = 3.5;    // Nuthöhe außen (Decke steigt nach innen mit 45°)
 bj_spiel     = 0.35;   // Spiel Deckel–Bohrung und Nase–Nut radial
 bj_spiel_z   = 0.3;    // Spiel Nase–Nutdecke senkrecht
 bj_fase      = 1.0;    // Zusatzfreiraum an der angefasten Nasen-Oberseite (13.12.: Deckel klemmte im Bajonett)
-bj_rast_h    = 0.8;    // Höhe der Rastnase im Nutboden: bewusst < bj_spiel_z + bj_fase (1,3), der Deckel hebt sich nur an, ohne zu federn (13.12.: 1,45 war zu hoch)
+bj_rast_abfall = 2.5;  // Winkel, auf dem die Rampe hinter dem Kamm abfällt (°)
+bj_rast_h    = 0.6;    // Höhe des Rampenkamms im Nutboden (Deckel hebt sich nur an; Nutspiel darüber 1,3)
 deckel_t     = 6.5;    // Deckeldicke
 muenze_l     = 27;     // Münzschlitz: Länge (2 € = 25,75 mm Ø)
 muenze_b     = 2.7;    // Breite (1 € = 2,33 mm, 2 € = 2,2 mm dick)
@@ -289,11 +290,29 @@ module bajonett_ring() {
                              [bj_rb, bj_nut_h + (bj_rn - bj_rb)], [bj_rb - 1, bj_nut_h + (bj_rn - bj_rb)]]);
         }
     }
-    // Rastnasen auf dem Nutboden: hinter der Nase in Endstellung
-    for (k = [0 : bj_n - 1])
-        rotate([0, 0, bj_winkel(k) - bj_dreh + bj_breite / 2 + 4.3])
-            translate([bj_rb, 0, 0]) rotate([90, 0, 90])     // von der Bohrung bis zum Nutgrund
-                linear_extrude(bj_rn - bj_rb + 0.01) polygon([[-1.8, -0.01], [1.8, -0.01], [0, bj_rast_h]]);
+    // Rastrampe auf dem Nutboden (seit 13.12.: sanft ansteigend, hinten kurz abfallend, keine Kante):
+    // Die Nase hebt sich beim Schließen langsam an und fällt hinter dem Kamm wieder ab.
+    for (k = [0 : bj_n - 1]) rotate([0, 0, bj_winkel(k)]) rast_rampe();
+}
+
+// Profil der Rampe in Grad ab Einsetzposition (negativ = Schließrichtung)
+rast_ende  = -(bj_dreh - bj_breite / 2 - 1);      // 1° vor der Nasen-Hinterkante in Endstellung
+rast_kamm  = rast_ende + bj_rast_abfall;
+rast_start = -bj_breite / 2 - 1;                  // hinter der Einführschlitz-Kante
+function sm(t) = 3 * t * t - 2 * t * t * t;       // weiche Überblendung
+function rast_f(w) =
+    w >= rast_start ? 0 :
+    w >= rast_kamm  ? bj_rast_h * sm((rast_start - w) / (rast_start - rast_kamm)) :
+    w >= rast_ende  ? bj_rast_h * (1 - sm((rast_kamm - w) / (rast_kamm - rast_ende))) : 0;
+
+module rast_scheibe(w, h) {
+    rotate([0, 0, w]) rotate_extrude(angle = 0.02, $fn = 360)
+        polygon([[bj_rb, -0.01], [bj_rn + 0.01, -0.01], [bj_rn + 0.01, max(h, 0.001)], [bj_rb, max(h, 0.001)]]);
+}
+module rast_rampe() {
+    ws = concat([for (w = [rast_start : -1 : rast_kamm]) w], [for (w = [rast_kamm : -0.5 : rast_ende]) w], [rast_ende]);
+    for (i = [0 : len(ws) - 2])
+        hull() { rast_scheibe(ws[i], rast_f(ws[i])); rast_scheibe(ws[i + 1], rast_f(ws[i + 1])); }
 }
 
 module deckel() {

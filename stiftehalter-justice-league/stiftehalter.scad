@@ -42,8 +42,8 @@ mit_mitte = false;    // hinterer Becher (seit 10.12.2026 weggelassen: Halter wa
 
 // Richtung, in der die Becher am vorderen Teil sitzen (0° = rechts, 90° = hinten)
 mitte_w  = 90;
-rechts_w = 45;        // seitliche Becher schräg hinten (vorher 15°/165° mit hinterem Becher)
-links_w  = 135;
+rechts_w = 25;        // seitliche Becher weit außen, nur wenig hinter dem Logo-Becher (10.12.: 45°, davor 15°/165° mit hinterem Becher)
+links_w  = 155;
 
 // ---------------- LOW-POLY-FORM ----------------
 // Höhenstufen (Anteil der Höhe), Verdrehung je Stufe (Anteil einer Facette),

@@ -48,7 +48,7 @@ Arbeitsanweisung und Projektstand für KI-Agenten. Sprache mit dem Nutzer: **Deu
 
 - 09.12.2026: Sandkammer im vorderen Becher (`ballast`), Bajonett-Deckel mit Münzschlitz und Rastnasen (Parameter `bj_*`, `kammer_h`, `deckel_*`). Geprüft: Deckel frei bei 0° und -bj_dreh, Rastnase greift dazwischen (Federweg bj_rast_h - bj_spiel_z = 0,15 mm). Noch nicht gedruckt; Testring `bajonett_test` dafür.
 
-- 10.12.2026: nach dem ersten Druck „zu wuchtig“: hinterer Becher weg (`mit_mitte = false`), vorderer Becher Ø 96×125 → Ø 80×110 (Logo bleibt 100 mm), Seitenbecher auf 45°/135°. Anlagefelder an beiden Teilen gleich groß (34 mm × Höhe des niedrigeren Teils, Ebenen vor allen Facetten: `lp_rmax`, `s_becher(di, r)`). `lowpoly`: je Feld eigene Hülle mit dem Ring (eine gemeinsame Hülle spannte eine große Ebene zwischen den Feldern). Schätzung schnell 6,4 h (Standard 9,2 h).
+- 10.12.2026: nach dem ersten Druck „zu wuchtig“: hinterer Becher weg (`mit_mitte = false`), vorderer Becher Ø 96×125 → Ø 80×110 (Logo bleibt 100 mm), Seitenbecher auf 25°/155° (13.12.: weiter außen, nur wenig zurückgesetzt; 10.12. erst 45°/135°). Anlagefelder an beiden Teilen gleich groß (34 mm × Höhe des niedrigeren Teils, Ebenen vor allen Facetten: `lp_rmax`, `s_becher(di, r)`). `lowpoly`: je Feld eigene Hülle mit dem Ring (eine gemeinsame Hülle spannte eine große Ebene zwischen den Feldern). Schätzung schnell 6,4 h (Standard 9,2 h).
 
 ## Prüfskript
 

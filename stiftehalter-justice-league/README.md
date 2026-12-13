@@ -11,8 +11,8 @@ Stiftehalter aus drei Bechern: innen rund, außen facettiert im Low-Poly-Look. D
 | Teil | Innen-Ø | Höhe | Facetten | Sitzt am vorderen Becher |
 |---|---|---|---|---|
 | Becher vorne (Logo) | 80 mm | 110 mm | 9 | – (außen ca. 103 mm breit, so breit wie das Logo) |
-| Becher links | 62 mm | 115 mm | 8 | schräg hinten links (135°) |
-| Becher rechts | 56 mm | 90 mm | 7 | schräg hinten rechts (45°) |
+| Becher links | 62 mm | 115 mm | 8 | seitlich links, wenig zurückgesetzt (155°) |
+| Becher rechts | 56 mm | 90 mm | 7 | seitlich rechts, wenig zurückgesetzt (25°) |
 
 Grundfläche mit Logo ca. 212 × 166 mm. Bis 09.12.2026 gab es zusätzlich einen hohen Becher hinten (Ø 80 × 150 mm) und einen größeren vorderen Becher (Ø 96 × 125 mm); nach dem ersten Druck war das zu wuchtig. Wieder einschalten: `mit_mitte = true` (dann `rechts_w`/`links_w` z. B. 15/165).
 

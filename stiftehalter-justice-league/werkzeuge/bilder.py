@@ -224,6 +224,8 @@ def main(privat=False):
     platten_bild(DREI_MF, os.path.join(BILDER, "3mf_platten.png"))
     if ballast():
         sandkammer_schnitt(os.path.join(BILDER, "sandkammer_schnitt.png"))
+    platten_bild(os.path.join(PROJEKT, "stiftehalter_3_logobecher_petg.3mf"),
+                 os.path.join(BILDER, "3mf_3_logobecher.png"))
     platten_bild(os.path.join(PROJEKT, "stiftehalter_becher_petg_schnell.3mf"),
                  os.path.join(BILDER, "3mf_becher_schnell.png"))
     print("Bilder in", BILDER)

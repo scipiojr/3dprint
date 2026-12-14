@@ -8,6 +8,9 @@ Aufruf (im Projektordner, nach export_alle.py):
   python3 -I werkzeuge/erzeuge_3mf.py --becher-schnell -> stiftehalter_becher_petg_schnell.3mf
                                                    (nur die vier Becher, ein Filament PETG,
                                                    Prozess auf Druckzeit optimiert: SCHNELL_PROZESS)
+  python3 -I werkzeuge/erzeuge_3mf.py --drei-mittel -> stiftehalter_3_logobecher_petg.3mf
+                                                   (3 Logo-Becher mit Pin-Loechern: 2 + 1 auf zwei Platten,
+                                                   PETG, Standard-Prozess)
 Benoetigt: numpy, trimesh.
 
 Inhalt:
@@ -41,6 +44,7 @@ from motive import motive, PRIVAT, ballast   # noqa: E402
 ZIEL_OEFFENTLICH = os.path.join(PROJEKT, "stiftehalter_logo_pla_becher_petg.3mf")
 ZIEL_PRIVAT = os.path.join(PRIVAT, "stiftehalter_alle_logos_pla_becher_petg.3mf") if PRIVAT else None
 ZIEL_BECHER_SCHNELL = os.path.join(PROJEKT, "stiftehalter_becher_petg_schnell.3mf")
+ZIEL_DREI_MITTEL = os.path.join(PROJEKT, "stiftehalter_3_logobecher_petg.3mf")
 VORLAGE = os.path.join(HIER, "vorlage", "kobra_s1_project_settings.json")
 APP = "BambuStudio-2.0.0.3"          # Version des Slicers der Nutzerin (aus der Vorlage)
 
@@ -241,6 +245,14 @@ def aufbau_becher_schnell():
     return objekte, {1: "Becher + Deckel PETG schnell", 2: "Bajonett-Test PETG"}, 0
 
 
+def aufbau_drei_mittel():
+    """Drei Logo-Becher allein: zwei passen nebeneinander aufs Bett (je ca. 117 x 124 mm), der dritte auf Platte 2."""
+    teil = [("Becher vorne", "stl/variante_logo_steckbar/vorne_mit_pinloechern.stl", 1)]
+    objekte = [(f"Becher vorne (Logo) {i}", platte, pos, BECHER_EINST, teil)
+               for i, (platte, pos) in enumerate([(1, (63, 125)), (1, (187, 125)), (2, (125, 125))], start=1)]
+    return objekte, {1: "2 Logo-Becher PETG", 2: "1 Logo-Becher PETG"}, 0
+
+
 def aufbau(privat):
     """Objekte und Platten: je Logo-Motiv eine Platte, danach die Becher-Platte."""
     logos = [m for m in motive(nur_oeffentlich=not privat)]
@@ -293,10 +305,13 @@ def mesh_xml(oid, t):
             f'    </vertices>\n    <triangles>\n{f}\n    </triangles>\n   </mesh>\n  </object>\n')
 
 
-def main(privat=False, becher_schnell=False):
+def main(privat=False, becher_schnell=False, drei_mittel=False):
     if privat and not PRIVAT:
         sys.exit("Kein privater Ordner gefunden (privat/ oder ../../3dprint-privat/<projekt>/).")
-    if becher_schnell:
+    if drei_mittel:
+        OBJEKTE, PLATTEN, logo_platten = aufbau_drei_mittel()
+        ZIEL, filamente, prozess = ZIEL_DREI_MITTEL, SCHNELL_FILAMENTE, None
+    elif becher_schnell:
         OBJEKTE, PLATTEN, logo_platten = aufbau_becher_schnell()
         ZIEL, filamente, prozess = ZIEL_BECHER_SCHNELL, SCHNELL_FILAMENTE, SCHNELL_PROZESS
     else:
@@ -344,7 +359,8 @@ def main(privat=False, becher_schnell=False):
         einst_xml.append("\n".join(e))
         platten_inhalt[platte].append(oid)
 
-    titel = ("Justice League Stiftehalter: Becher PETG (schnell)" if becher_schnell
+    titel = ("Justice League Stiftehalter: 3 Logo-Becher PETG" if drei_mittel else
+             "Justice League Stiftehalter: Becher PETG (schnell)" if becher_schnell
              else "Justice League Stiftehalter: Logo PLA, Becher PETG")
     dateien["3D/3dmodel.model"] = (
         f'<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" {NS}>\n'
@@ -391,4 +407,5 @@ def main(privat=False, becher_schnell=False):
 
 
 if __name__ == "__main__":
-    main(privat="--privat" in sys.argv[1:], becher_schnell="--becher-schnell" in sys.argv[1:])
+    main(privat="--privat" in sys.argv[1:], becher_schnell="--becher-schnell" in sys.argv[1:],
+         drei_mittel="--drei-mittel" in sys.argv[1:])

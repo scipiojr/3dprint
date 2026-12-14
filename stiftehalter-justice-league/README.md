@@ -32,6 +32,7 @@ Umschalten mit `vorne_fassung`: `"gross"` (Standard, Ø 96 × 125 mm) oder `"kom
 | `stiftehalter_logo_pla_becher_petg.3mf` | **Druckfertiges Projekt** für den Anycubic Kobra S1 (Bambu Studio / Anycubic Slicer Next), Variante „Logo steckbar“: Platte 1 Logo in PLA (4 Farben), Platte 2 die drei Becher in PETG |
 | `stiftehalter_becher_petg_schnell.3mf` | **Nur die Becher** in PETG, auf Druckzeit optimiert (siehe unten) |
 | `stiftehalter_3_logobecher_petg.3mf` | **Nur drei Logo-Becher** (mit Pin-Löchern) in PETG, Standard-Prozess: Platte 1 zwei Becher nebeneinander, Platte 2 der dritte (drei passen nicht auf ein 250er-Bett) |
+| `stiftehalter_3_logobecher_petg_schnell.3mf` | dieselben drei Logo-Becher mit dem schnellen Prozess (0,28 mm, 2 Wände, 8 % Infill, siehe unten) |
 | `stl/gemeinsam/becher_links.stl`, `becher_rechts.stl` | seitliche Becher (beide Varianten) |
 | `stl/variante_logo_steckbar/vorne_mit_pinloechern.stl` | vorderer Becher mit Pin-Löchern |
 | `stl/logos/silhouette/logo_basis.stl` + `logo_weiss/hellrosa/pink/dunkel.stl` | Logo: Grundplatte mit Pins + 4 Farbschichten (zusammen als **ein** Objekt mit mehreren Teilen laden) |

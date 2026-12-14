@@ -19,7 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
-from motive import motive   # noqa: E402
+from motive import motive, ballast   # noqa: E402
 PROJEKT = os.path.dirname(HIER)
 SCAD = os.path.join(PROJEKT, "stiftehalter.scad")
 GRENZE = 0.1   # mm²: kleinere Restflaechen sind Rundungssplitter
@@ -105,7 +105,7 @@ def main():
                             code = f"intersection() {{ {schnitt(teile[a][0], z)} {schnitt(teile[b][0], z)} }}"
                             aufgaben.append((f"Kollision {variante} {a}-{b} z={z}", lib, code, None, z))
                 # Sandkammer-Deckel: frei beim Einsetzen (0°) und geschlossen (-bj_dreh)
-                for w, name in [("0", "eingesetzt"), ("-bj_dreh", "geschlossen")]:
+                for w, name in ([("0", "eingesetzt"), ("-bj_dreh", "geschlossen")] if ballast() else []):
                     code = ("3D:intersection() { vorne(); translate([0, 0, boden + kammer_h]) "
                             f"rotate([0, 0, {w}]) deckel(); }}")
                     aufgaben.append((f"Deckel {name} {variante}", lib, code, None, None))
@@ -135,9 +135,14 @@ def main():
 
             # Hoehen der Teile fuer die Wandpruefung (oberhalb der Teilhoehe ist der Ring natuerlich leer)
             hoehen = {}
-            for h in ["vorne_h", "rechts_h", "links_h"]:
-                m = re.search(rf"\b{h}\s*=\s*([\d.]+)", open(SCAD).read())
-                hoehen[h] = float(m.group(1))
+            # Werte von OpenSCAD auswerten lassen (vorne_h haengt von vorne_fassung ab)
+            echo = os.path.join(tmp, "hoehen.scad")
+            with open(echo, "w") as f:
+                f.write(f'include <{SCAD}>\necho(HOEHEN = [vorne_h, rechts_h, links_h]);\n')
+            aus = subprocess.run(["openscad", "-D", 'part="keins"', "-o", os.path.join(tmp, "h.echo"), echo],
+                                 capture_output=True, text=True)
+            werte = re.search(r"HOEHEN = \[([^\]]+)\]", aus.stderr + open(os.path.join(tmp, "h.echo")).read())
+            hoehen = dict(zip(["vorne_h", "rechts_h", "links_h"], map(float, werte.group(1).split(","))))
 
             def lauf(a):
                 titel, lib, code, hoehe, z = a

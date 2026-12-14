@@ -20,7 +20,7 @@ import manifold3d as m
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
-from motive import motive   # noqa: E402
+from motive import motive, ballast   # noqa: E402
 PROJEKT = os.path.dirname(HIER)
 SCAD = os.path.join(PROJEKT, "stiftehalter.scad")
 STL = os.path.join(PROJEKT, "stl")
@@ -29,10 +29,11 @@ TEILE = [
     # (Zieldatei, variante, part)
     ("gemeinsam/becher_links.stl", "logo_steckbar", "becher_links"),
     ("gemeinsam/becher_rechts.stl", "logo_steckbar", "becher_rechts"),
-    ("gemeinsam/deckel_sandkammer.stl", "logo_steckbar", "deckel"),
-    ("gemeinsam/bajonett_test.stl", "logo_steckbar", "bajonett_test"),
     ("variante_logo_steckbar/vorne_mit_pinloechern.stl", "logo_steckbar", "vorne"),
 ]
+if ballast():   # Sandkammer nur in der kompakten Fassung
+    TEILE += [("gemeinsam/deckel_sandkammer.stl", "logo_steckbar", "deckel"),
+              ("gemeinsam/bajonett_test.stl", "logo_steckbar", "bajonett_test")]
 # Steckbares Logo: je Motiv (logo/ und privat/logo/) Grundplatte mit Pins + 4 Farbschichten.
 # Ziel relativ zum Projektordner, damit private Motive in privat/stl/ landen.
 LOGO_TEILE = ["logo_basis", "logo_weiss", "logo_hellrosa", "logo_pink", "logo_dunkel"]

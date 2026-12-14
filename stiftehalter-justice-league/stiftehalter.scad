@@ -33,7 +33,13 @@ boden  = 4;
 
 // ---------------- TEILE ----------------
 // Innen-Ø, Höhe, Facetten-Anzahl, Außenradius (Mittelwert der Facetten), Zufalls-Seed
-vorne_di  = 81;  vorne_h  = 110; vorne_n  = 9; vorne_r  = 50;   vorne_seed  = 11;
+// Logo-Becher: "gross" = ursprüngliche Fassung (Ø96 x 125, Seitenbecher bei 15°/165°, ohne Sandkammer),
+// "kompakt" = Fassung vom 10.–13.12.2026 (Ø81 x 110, 25°/155°, Sandkammer mit Bajonett-Deckel).
+// Die Seitenbecher sind in beiden Fassungen dieselben (jüngste Fassung vom 13.12.).
+vorne_fassung = "gross";
+gross = vorne_fassung == "gross";
+vorne_di  = gross ? 96 : 81;  vorne_h  = gross ? 125 : 110; vorne_n  = 9;
+vorne_r   = gross ? 59 : 50;  vorne_seed  = 11;
 mitte_di  = 80;  mitte_h  = 150; mitte_n  = 9; mitte_r  = 49;   mitte_seed  = 23;
 links_di  = 62;  links_h  = 115; links_n  = 8; links_r  = 39.5; links_seed  = 37;
 rechts_di = 56;  rechts_h = 90;  rechts_n = 7; rechts_r = 37;   rechts_seed = 41;
@@ -42,8 +48,8 @@ mit_mitte = false;    // hinterer Becher (seit 10.12.2026 weggelassen: Halter wa
 
 // Richtung, in der die Becher am vorderen Teil sitzen (0° = rechts, 90° = hinten)
 mitte_w  = 90;
-rechts_w = 25;        // seitliche Becher weit außen, nur wenig hinter dem Logo-Becher (10.12.: 45°, davor 15°/165° mit hinterem Becher)
-links_w  = 155;
+rechts_w = gross ? 15 : 25;    // gross: ursprüngliche Winkel; kompakt: weit außen, wenig zurückgesetzt
+links_w  = gross ? 165 : 155;
 
 // ---------------- LOW-POLY-FORM ----------------
 // Höhenstufen (Anteil der Höhe), Verdrehung je Stufe (Anteil einer Facette),
@@ -61,12 +67,15 @@ lp_jitter_a = 4;      // ±4° Winkel-Zufall je Ecke
 
 // ---------------- KONTAKTFLÄCHEN ----------------
 kontakt_b   = 34;     // Breite der planen Anlageflächen zwischen den Teilen
+// Höhe von Anlagefeld und Nut an den Seitenbechern (fest, damit die gedruckten Seitenbecher
+// zu beiden Fassungen des Logo-Bechers passen; = vorne_h der kompakten Fassung)
+seiten_kontakt_h = 110;
 // Beide Teile einer Verbindung bekommen ein gleich großes planes Feld: kontakt_b breit,
 // so hoch wie das niedrigere Teil. Die Facetten beider Körper bleiben hinter der Ebene
 // und laufen ringsum schräg auf das Feld zu.
 // Planes Frontfeld (nur so groß wie nötig, ringsum angeschrägt)
 front_b_steckbar = 70;  front_h_steckbar = 70;   // trägt die Pins
-front_b_graviert = 78;  front_h_graviert = 76;   // trägt das Relief
+front_b_graviert = gross ? 88 : 78;  front_h_graviert = gross ? 86 : 76;   // trägt das Relief
 
 // ---------------- SCHWALBENSCHWANZ ----------------
 sw_t      = 4.0;      // Tiefe
@@ -80,15 +89,17 @@ sw_fase   = 1.5;      // Einführfase unten in der Nut
 // größter Radius eines Low-Poly-Körpers (Radiusfaktor + Zufall)
 function lp_rmax(r, lr) = r * max(lr) * (1 + lp_jitter_r);
 // Anlageebenen liegen vor allen Facetten, damit die Felder genau kontakt_b breit sind
-s_vorne_kontakt = max(vorne_di/2 + wand + 0.8, lp_rmax(vorne_r, vorne_lp_r) + 0.5);   // Schienen
-s_front         = ceil(lp_rmax(vorne_r, vorne_lp_r)) + 1;                            // Logo-Frontfeld
+// gross: Werte der ursprünglichen Fassung (breite plane Anlage, Frontfeld bei 62 mm)
+s_vorne_kontakt = gross ? vorne_di/2 + wand + 0.8
+                        : max(vorne_di/2 + wand + 0.8, lp_rmax(vorne_r, vorne_lp_r) + 0.5);   // Schienen
+s_front         = gross ? 62 : ceil(lp_rmax(vorne_r, vorne_lp_r)) + 1;                   // Logo-Frontfeld
 function s_becher(di, r) = max(di/2 + wand + sw_t + sw_spiel + 2, lp_rmax(r, lp_r) + 0.5); // Nut
 
 // ---------------- SANDKAMMER (vorderer Becher) ----------------
 // Unten im vorderen Becher eine Kammer für Sand o. Ä., innen verschlossen mit einem
 // Bajonett-Deckel: 3 Nasen durch 3 Schlitze einsetzen, mit einer Münze im Schlitz
 // rechtsherum (im Uhrzeigersinn) drehen, bis er hinter der Rastnase einrastet.
-ballast      = true;
+ballast      = !gross;   // Sandkammer nur in der kompakten Fassung
 kammer_h     = 26;     // Nutboden über dem Becherboden innen (Kammerhöhe bis Ring ≈ kammer_h - 5)
 bj_ring      = 4;      // Ring nach innen: Bohrung = vorne_di - 2*bj_ring
 bj_n         = 3;      // Anzahl Nasen
@@ -109,7 +120,7 @@ muenze_t     = 3;      // Tiefe
 logo_svg_b  = 100;   // alle Logo-SVGs: 100 x 100 mm, Logo mittig
 
 logo_b        = 100;   // steckbares Logo: größte Ausdehnung (verdeckt das 70-mm-Pinfeld komplett)
-logo_z        = 57;
+logo_z        = gross ? 64 : 57;
 logo_farbe_t  = 0.6;
 logo_basis_t  = 2.6;
 // Unsichtbare Pins auf der Logo-Rückseite: Position [x, y] von vorn gesehen,
@@ -120,8 +131,8 @@ pin_h         = 6.0;
 pin_loch_d    = 5.3;   // Loch als Tropfen (druckt ohne Stützen)
 pin_loch_t    = 6.6;
 
-gravur_b      = 72;    // graviertes Logo: Breite (passt auf die 78-mm-Frontfläche)
-gravur_z      = 57;
+gravur_b      = gross ? 82 : 72;    // graviertes Logo: Breite (passt auf die 78-mm-Frontfläche)
+gravur_z      = gross ? 64 : 57;
 gravur_dunkel = 1.0;
 gravur_pink   = 0.6;
 gravur_hell   = 0.3;
@@ -221,9 +232,9 @@ module becher(di, h, n, r, seed) {
     s = s_becher(di, r);
     difference() {
         // Anlagefeld so hoch wie das niedrigere der beiden Teile (gleich groß wie am vorderen Becher)
-        lowpoly(r, h, n, seed, [[270, s, kontakt_b, 0, min(h, vorne_h)]]);
+        lowpoly(r, h, n, seed, [[270, s, kontakt_b, 0, min(h, seiten_kontakt_h)]]);
         translate([0, 0, boden]) cylinder(h = h, d = di);
-        translate([0, -s, 0]) sw_nut_unten_offen(min(h, vorne_h) - sw_rand + 0.4);
+        translate([0, -s, 0]) sw_nut_unten_offen(min(h, seiten_kontakt_h) - sw_rand + 0.4);
     }
 }
 module becher_mitte()  becher(mitte_di,  mitte_h,  mitte_n,  mitte_r,  mitte_seed);
@@ -241,14 +252,15 @@ module vorne() {
     fh = steck ? front_h_steckbar : front_h_graviert;
     fz = steck ? logo_z : gravur_z;
     flaechen = concat([[270, s_front, fb, fz - fh/2, fz + fh/2]],
-                      [for (b = becher_liste) [b[0], s_vorne_kontakt, kontakt_b, 0, min(b[1], vorne_h)]]);
+                      [for (b = becher_liste) gross ? [b[0], s_vorne_kontakt, kontakt_b]   // ursprünglich: volle Höhe
+                                                    : [b[0], s_vorne_kontakt, kontakt_b, 0, min(b[1], vorne_h)]]);
     difference() {
         union() {
             lowpoly(vorne_r, vorne_h, vorne_n, vorne_seed, flaechen,
                     vorne_lp_z, vorne_lp_dreh, vorne_lp_r);
             for (b = becher_liste)
                 rotate([0, 0, b[0] - 90]) translate([0, s_vorne_kontakt, 0])
-                    sw_schiene(0, min(b[1], vorne_h) - sw_rand);
+                    sw_schiene(0, min(b[1], vorne_h, seiten_kontakt_h) - sw_rand);   // passt in die Nut der Seitenbecher
         }
         translate([0, 0, boden]) cylinder(h = vorne_h, d = vorne_di);
         if (variante == "logo_steckbar")

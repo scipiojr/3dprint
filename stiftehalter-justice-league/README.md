@@ -10,13 +10,15 @@ Stiftehalter aus drei Bechern: innen rund, außen facettiert im Low-Poly-Look. D
 
 | Teil | Innen-Ø | Höhe | Facetten | Sitzt am vorderen Becher |
 |---|---|---|---|---|
-| Becher vorne (Logo) | 81 mm | 110 mm | 9 | – (außen ca. 103 mm breit, so breit wie das Logo) |
-| Becher links | 62 mm | 115 mm | 8 | seitlich links, wenig zurückgesetzt (155°) |
-| Becher rechts | 56 mm | 90 mm | 7 | seitlich rechts, wenig zurückgesetzt (25°) |
+| Becher vorne (Logo) | 96 mm | 125 mm | 9 | – (ursprüngliche Fassung, ohne Sandkammer) |
+| Becher links | 62 mm | 115 mm | 8 | seitlich links (165°) |
+| Becher rechts | 56 mm | 90 mm | 7 | seitlich rechts (15°) |
 
-Grundfläche mit Logo ca. 212 × 166 mm. Bis 09.12.2026 gab es zusätzlich einen hohen Becher hinten (Ø 80 × 150 mm) und einen größeren vorderen Becher (Ø 96 × 125 mm); nach dem ersten Druck war das zu wuchtig. Wieder einschalten: `mit_mitte = true` (dann `rechts_w`/`links_w` z. B. 15/165).
+Seit 14.12.2026 ist der Logo-Becher wieder die ursprüngliche große Fassung (Winkel 15°/165°, ohne Gewicht), nur die Schwalbenschwanz-Schienen sind so gekürzt, dass die Seitenbecher der jüngsten Fassung (13.12.) hineinpassen. Diese Seitenbecher haben Anlagefeld und Nut bis 110 mm Höhe (`seiten_kontakt_h`), unabhängig vom Logo-Becher.
 
-- **Anlageflächen:** An jeder Verbindung haben beide Becher ein gleich großes, planes Feld (34 mm breit, so hoch wie der niedrigere Becher). Beide Körper bleiben hinter dieser Ebene und laufen ringsum schräg auf das Feld zu, so dass die Übergänge auf beiden Seiten gleich aussehen.
+Umschalten mit `vorne_fassung`: `"gross"` (Standard, Ø 96 × 125 mm) oder `"kompakt"` (10.–13.12.2026: Ø 81 × 110 mm, Seitenbecher bei 25°/155°, Sandkammer mit Bajonett-Deckel). Der hohe hintere Becher (Ø 80 × 150 mm) bleibt weg, `mit_mitte = true` schaltet ihn wieder ein.
+
+- **Anlageflächen:** Die Seitenbecher haben ein planes Feld (34 mm breit, bis 110 mm hoch). Der große Logo-Becher hat wie ursprünglich breitere plane Anlageflächen über die volle Höhe.
 
 - **Wand:** mindestens 3,2 mm (geprüft), Boden 4 mm.
 - **Schwalbenschwanz:** 4 mm tief, 10 → 13 mm breit (Flanken ca. 20°), Spiel 0,2 mm pro Seite. Die Schienen sitzen am vorderen Becher, die Nuten in den anderen Bechern. Die Nuten sind unten offen und oben geschlossen: Becher von oben aufschieben.
@@ -27,11 +29,9 @@ Grundfläche mit Logo ca. 212 × 166 mm. Bis 09.12.2026 gab es zusätzlich einen
 
 | Datei | Inhalt |
 |---|---|
-| `stiftehalter_logo_pla_becher_petg.3mf` | **Druckfertiges Projekt** für den Anycubic Kobra S1 (Bambu Studio / Anycubic Slicer Next), Variante „Logo steckbar“: Platte 1 Logo in PLA (4 Farben), Platte 2 die drei Becher und der Deckel in PETG, Platte 3 Bajonett-Testring |
-| `stiftehalter_becher_petg_schnell.3mf` | **Nur die Becher** (mit Deckel) in PETG, auf Druckzeit optimiert (siehe unten) |
+| `stiftehalter_logo_pla_becher_petg.3mf` | **Druckfertiges Projekt** für den Anycubic Kobra S1 (Bambu Studio / Anycubic Slicer Next), Variante „Logo steckbar“: Platte 1 Logo in PLA (4 Farben), Platte 2 die drei Becher in PETG |
+| `stiftehalter_becher_petg_schnell.3mf` | **Nur die Becher** in PETG, auf Druckzeit optimiert (siehe unten) |
 | `stl/gemeinsam/becher_links.stl`, `becher_rechts.stl` | seitliche Becher (beide Varianten) |
-| `stl/gemeinsam/deckel_sandkammer.stl` | Bajonett-Deckel der Sandkammer im vorderen Becher (kopfüber, Münzschlitz unten) |
-| `stl/gemeinsam/bajonett_test.stl` | kurzer Ring mit dem Bajonett, um die Passung vorab zu testen |
 | `stl/variante_logo_steckbar/vorne_mit_pinloechern.stl` | vorderer Becher mit Pin-Löchern |
 | `stl/logos/silhouette/logo_basis.stl` + `logo_weiss/hellrosa/pink/dunkel.stl` | Logo: Grundplatte mit Pins + 4 Farbschichten (zusammen als **ein** Objekt mit mehreren Teilen laden) |
 | `stl/variante_logo_graviert/vorne_logo_graviert.stl` | vorderer Becher mit Logo-Relief |
@@ -39,21 +39,9 @@ Grundfläche mit Logo ca. 212 × 166 mm. Bis 09.12.2026 gab es zusätzlich einen
 
 Alle STL-Dateien sind nach dem Neuladen wasserdicht.
 
-## Sandkammer im vorderen Becher
+## Sandkammer (nur Fassung „kompakt“)
 
-Damit der Halter nicht rutscht, hat der vordere Becher unten eine Kammer für Ballast: **ca. 105 cm³**, also rund **160 g trockener Sand** (mit Stahlkugeln ca. 490 g). Verschlossen wird sie von innen mit einem **Bajonett-Deckel ohne Gewinde**:
-
-![Schnitt](bilder/sandkammer_schnitt.png)
-
-1. Ballast einfüllen (Deckel offen, Bohrung Ø 72 mm).
-2. Deckel mit dem Münzschlitz nach oben so einsetzen, dass die drei Nasen in die drei Schlitze des Rings fallen.
-3. Mit einer Münze (1 € oder 2 €) im Schlitz **rechtsherum** drehen (ca. 35°), bis er hinter den Rastnasen hörbar einrastet. Öffnen: kräftig linksherum.
-
-- Ring mit 45°-Fasen, Nutdecke 45°, Deckel wird kopfüber gedruckt: alles **ohne Stützen**.
-- Rastung: Auf dem Nutboden liegt je Nase eine weiche Rampe (0,6 mm hoch, steigt über ca. 10° an, fällt hinter dem Kamm kurz ab). Der Deckel hebt sich beim Drehen nur an (Nutspiel darüber 1,3 mm), federn muss nichts. Hält zu schwach: `bj_rast_h` höher (bis ca. 1,1). Zu schwer/kantig: niedriger oder `bj_rast_abfall` größer.
-- Erst **`bajonett_test.stl`** mit dem Deckel drucken (beide auf der Platte „Deckel + Bajonett-Test“) und die Passung prüfen, bevor der große Becher läuft.
-- Feiner Sand kann durch den Spalt am Deckel (0,35 mm) rieseln, wenn der Halter gekippt wird: Sand in einen kleinen Beutel füllen, groben Quarzsand (1–2 mm) oder Stahlkugeln nehmen.
-- Ohne Kammer: `ballast = false`.
+Die Sandkammer mit Bajonett-Deckel gibt es nur in der kompakten Fassung (`vorne_fassung = "kompakt"`). Dann erzeugen `export_alle.py`, `erzeuge_3mf.py` und `bilder.py` auch Deckel, Bajonett-Testring und Schnittbild wieder. Stand der Rastung: weiche Rampe, `bj_rast_h` 0,6 mm (siehe `agent.md`).
 
 ## Die 3MF (Logo PLA, Becher PETG)
 
@@ -70,8 +58,7 @@ Damit der Halter nicht rutscht, hat der vordere Becher unten eine Kammer für Ba
 - **Platte 1 „Logo PLA“:** Logo mit der Sichtseite auf dem Bett, Pins zeigen nach oben, keine Stützen. Objekt-Einstellungen: Schichthöhe 0,2 mm (die erste Schicht ist 0,2 mm, damit liegen die 0,6 mm Farbschicht genau in 3 Schichten), Füllung 100 % (steife Platte), Spülturm hinten links.
   - Für die vielen kleinen Farbflächen auf der Sichtseite außerdem: **Elefantenfuß-Kompensation 0** (sonst schrumpft jede Farbfläche in Schicht 1 um 0,1 mm, durch die Spalten scheint die Grundplatte – beim ersten Druck rund 14 % der Fläche), **Wandgenerator Arachne** (füllt schmale Stellen mit angepasster Linienbreite) und **Linienbreite erste Schicht 0,42 mm** statt 0,5 mm. Falls der Slicer eine dieser Objekt-Einstellungen nicht übernimmt: beim Logo im Prozess von Hand setzen.
   - Silk-PLA fließt schlechter: eher 10–15 °C wärmer (ca. 220–225 °C) und die erste Schicht langsam (≤ 30 mm/s).
-- **Platte 2 „Becher + Deckel PETG“:** die drei Becher aufrecht und der Deckel der Sandkammer (kopfüber), keine Stützen, 3 Wandlinien.
-- **Platte 3 „Bajonett-Test PETG“:** der Testring – zuerst drucken.
+- **Platte 2 „Becher PETG“:** die drei Becher aufrecht, keine Stützen, 3 Wandlinien.
 - PLA und PETG liegen auf **getrennten Platten**, jede Platte ist ein eigener Druckauftrag. Für Platte 1 die vier PLA-Farben im ACE, für Platte 2 das PETG.
 - **Drucker- und Prozesseinstellungen** stammen aus dem eigenen Projekt `biomuell-einsatz/biomuell_system.3mf` (Kobra S1 0.4, 0.16mm Standard). Das PETG ist dort übernommen. Die PLA-Werte entstehen aus dem PETG-Slot, wo sich die Kobra-S1-Presets für PLA und PETG unterscheiden: 205/215 °C, Bett 55 °C, Lüfter 100 % u. a. (OrcaSlicer-Profile). Falls die PLA-Slots im Slicer als „geändert“ erscheinen: im Filament-Dropdown das Preset „Anycubic PLA @Anycubic Kobra S1 0.4 nozzle“ neu wählen, dann gelten die eigenen Werte.
 - Spülmengen sind grob vorbelegt (dunkel → hell mehr). Im Slicer über „Spülmengen“ neu berechnen lassen.
@@ -87,7 +74,7 @@ Alle Motive nutzen dieselben vier PLA-Farben (Weiß, Hellrosa, Pink, Dunkel), pa
 
 ## Die schnelle Becher-3MF
 
-`stiftehalter_becher_petg_schnell.3mf`: eine Platte mit den drei Bechern und dem Deckel (zweite Platte: Bajonett-Test), ein Filament (dein Anycubic-PETG-Preset unverändert), Prozess gegenüber 0.16mm Standard geändert:
+`stiftehalter_becher_petg_schnell.3mf`: eine Platte mit den drei Bechern, ein Filament (dein Anycubic-PETG-Preset unverändert), Prozess gegenüber 0.16mm Standard geändert:
 
 | Einstellung | Standard-3MF | schnell |
 |---|---|---|

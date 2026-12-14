@@ -33,7 +33,7 @@ SCAD = os.path.join(PROJEKT, "stiftehalter.scad")
 BILDER = os.path.join(PROJEKT, "bilder")
 DREI_MF = os.path.join(PROJEKT, "stiftehalter_logo_pla_becher_petg.3mf")
 sys.path.insert(0, HIER)
-from motive import motive, PRIVAT   # noqa: E402
+from motive import motive, PRIVAT, ballast   # noqa: E402
 DREI_MF_PRIVAT = os.path.join(PRIVAT, "stiftehalter_alle_logos_pla_becher_petg.3mf") if PRIVAT else None
 NS = {"m": "http://schemas.microsoft.com/3dmanufacturing/core/2015/02",
       "p": "http://schemas.microsoft.com/3dmanufacturing/production/2015/06"}
@@ -222,7 +222,8 @@ def main(privat=False):
     with tempfile.TemporaryDirectory() as tmp:
         uebersicht(tmp)
     platten_bild(DREI_MF, os.path.join(BILDER, "3mf_platten.png"))
-    sandkammer_schnitt(os.path.join(BILDER, "sandkammer_schnitt.png"))
+    if ballast():
+        sandkammer_schnitt(os.path.join(BILDER, "sandkammer_schnitt.png"))
     platten_bild(os.path.join(PROJEKT, "stiftehalter_becher_petg_schnell.3mf"),
                  os.path.join(BILDER, "3mf_becher_schnell.png"))
     print("Bilder in", BILDER)

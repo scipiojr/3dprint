@@ -34,3 +34,10 @@ def motive(nur_oeffentlich=False):
                               "logo_ordner": basis + "/", "stl_ordner": f"{stl}/{name}",
                               "privat": privat, "cfg": json.load(open(datei))})
     return liste
+
+
+def ballast():
+    """True, wenn der Logo-Becher die Sandkammer hat (vorne_fassung = "kompakt" in stiftehalter.scad)."""
+    import re
+    scad = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "stiftehalter.scad")
+    return re.search(r'^vorne_fassung = "(\w+)"', open(scad, encoding="utf-8").read(), re.M).group(1) != "gross"

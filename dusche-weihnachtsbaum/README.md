@@ -5,7 +5,9 @@ Der „Xmas tree shower head“ von QuiqueCrimson (MakerWorld, Profil „Decorat
 Es gibt zwei Varianten:
 
 - **Standard:** runder Griff, Schnellkupplung.
-- **Mit Geschenken:** zusätzlich links und rechts ein quadratisches Geschenk unter dem Baum. Wie die übrige Deko ist die Farbe nur oben aufgebracht: weißer Karton, rote Bänder, und eine rote Schleife, die auf dem Baum liegt.
+- **Mit Geschenken:** zusätzlich links und rechts ein quadratisches Geschenk unter dem Baum: weißer Karton, rote Bänder und eine rote Schleife, die auf dem Baum liegt. Bänder und Schleife stehen leicht erhaben.
+
+**Alle Farben sind eigene Bauteile** (seit 15.12.2026): Baum, Stern, Kugeln rot, Kugeln gold, weiße Linien auf den Rändern der Tannenebenen, Geschenke und Schleifen. Im Slicer bekommt jedes Bauteil sein Filament und lässt sich komplett umfärben, auch Unterseite und Seiten. Malen mit dem Pinsel oder Füllwerkzeug bleibt an der Bauteilgrenze stehen und erfasst nicht mehr die ganze Unterseite des Baums.
 
 ![Übersicht](bilder/uebersicht.png)
 
@@ -15,6 +17,10 @@ Es gibt zwei Varianten:
 |---|---|
 | ![Draufsicht Geschenke](bilder/geschenke_draufsicht.png) | ![Schnitt](bilder/schnitt.png) |
 
+Unterseite (Stern und Geschenke ganz in ihrer Farbe):
+
+![Unterseite](bilder/unterseite.png)
+
 Stecker aus `schnellkupplung_stecker.scad`:
 
 ![Stecker](bilder/stecker.png)
@@ -23,19 +29,19 @@ Eine Variante mit LED-Stern und Wasserturbine im Griff ist in Planung: [`../dusc
 
 ## Fertige Modelle
 
-In [`modelle/`](modelle/) liegen die fertigen Dateien (runder Griff, Schnellkupplung, Düsen ø 2,0 mm, Stand 13.11.2026). Der Nutzer hat die Erlaubnis zum Einchecken. Die Dateien sind nicht im echten Slicer geprüft.
+In [`modelle/`](modelle/) liegen die fertigen Dateien (runder Griff, Schnellkupplung, Düsen ø 2,0 mm, Farben als Bauteile, Stand 15.12.2026). Der Nutzer hat die Erlaubnis zum Einchecken. Die Dateien sind nicht im echten Slicer geprüft.
 
 | Datei | Inhalt |
 |---|---|
-| `standard_runder_griff.stl` / `.3mf` | Baum ohne Geschenke (3MF mit Farben und Stützen-Blockern) |
-| `geschenke_runder_griff_komplett.stl` / `.3mf` | Baum mit Geschenken und Schleifen, STL in einem Stück |
+| `standard_runder_griff.stl` / `.3mf` | Baum ohne Geschenke. 3MF: Bauteile je Farbe und Stützen-Blocker; STL: alles in einem Stück, einfarbig |
+| `geschenke_runder_griff_komplett.stl` / `.3mf` | Baum mit Geschenken und Schleifen, ebenso |
 
 ## Dateien
 
 | Datei | Inhalt |
 |---|---|
 | `schnellkupplung_stecker.scad` | Stecker der Schnellkupplung. Profil nach den Messwerten des Nutzers am Original (12.11.2026, Rastnut, Bund, Backentaschen, Ring, O-Ring-Nut 11,3, Länge 30,4; Bohrung ø 7,94), ohne Gewindebuchse; 3 mm Überlappung in den Griff. |
-| `werkzeuge/erzeuge_modell.py` | Baut aus der Original-3MF den runden Griff mit Stecker, optional die Geschenke, und schreibt STL und 3MF (Bambu/Orca-Format, öffnet Anycubic Slicer Next). Die Farbbemalung der Kugeln bleibt erhalten, umnummeriert auf 4 Filamente. |
+| `werkzeuge/erzeuge_modell.py` | Baut aus der Original-3MF den runden Griff mit Stecker, optional die Geschenke, und schreibt STL und 3MF (Bambu/Orca-Format, öffnet Anycubic Slicer Next). Jede Farbe ist ein eigenes Bauteil (keine Bemalung mehr). STLs je Bauteil und `*_komplett.stl` in einem Stück. |
 | `werkzeuge/bilder.py` | Erzeugt die Bilder in `bilder/` (außer `stecker.png`, das kommt direkt aus OpenSCAD). |
 
 **Das Netz des Duschkopfs ist nicht eingecheckt.** Das Original steht unter der *Standard Digital File License* von MakerWorld, die das Weitergeben der Datei und abgeleiteter Dateien nicht erlaubt; das Repository ist öffentlich. Das fertige Modell entsteht lokal aus der heruntergeladenen Original-3MF:
@@ -43,11 +49,11 @@ In [`modelle/`](modelle/) liegen die fertigen Dateien (runder Griff, Schnellkupp
 ```sh
 python3 werkzeuge/erzeuge_modell.py DuchaArbolBolas.3mf ausgabe/              # Standard
 python3 werkzeuge/erzeuge_modell.py DuchaArbolBolas.3mf ausgabe/ --geschenke  # mit Geschenken
-# bei --geschenke entsteht zusätzlich *_komplett.stl (alles in einem Stück, geschlossen)
+# je Bauteil eine STL, dazu *_komplett.stl (alles in einem Stück, geschlossen)
 python3 werkzeuge/bilder.py ausgabe/ bilder/                                  # braucht beide 3MFs, zeigt die Druckfarben
 ```
 
-Benötigt: OpenSCAD (getestet 2021.01), Python mit `numpy trimesh manifold3d lxml shapely` (für die Bilder zusätzlich `matplotlib`).
+Benötigt: OpenSCAD (getestet 2021.01), Python mit `numpy trimesh manifold3d lxml shapely` (für die Bilder zusätzlich `matplotlib`). Läuft mit manifold3d 3.x und 4.0; die Geschenk-Variante braucht etwa 1–2 GB Speicher.
 
 ## Umbau
 
@@ -72,10 +78,11 @@ Benötigt: OpenSCAD (getestet 2021.01), Python mit `numpy trimesh manifold3d lxm
   - Die Deckelseite reicht über die ganze Kartonbreite 1 mm in den vollen Fußrand des Baums (Unterseite x = −3,5; der Hohlraum beginnt erst bei x = +1,75).
   - Die Innenseite liegt 1 mm tief am Griffmantel an, über die ganze Kartonlänge.
   - Es gibt keine frei stehenden Teile.
-- Farbe nur in der obersten Haut, 0,8 mm = 4 Lagen. Sie folgt auch schrägen Flächen: Gemeint sind alle Punkte, über denen in 0,8 mm Höhe kein Material mehr ist.
-  - Karton: weiß, mit rotem Band über Kreuz (3,2 mm breit).
-  - Schleife: rot. Der Knoten sitzt an der Deckelkante, die zwei Schlaufen liegen auf dem untersten Ast. Weil der Ast schräg abfällt, liegt das Rot der Schleife über etwa z = 0 … 10, also nicht nur in den letzten Lagen.
-- **Duschdüsen in den Geschenken** (`geschenk_hohlraum()`): Jeder Karton hat wie der Baum eine Kammer mit Düsenplatte (12 Düsen ø 1,5, Raster 5,5 mm) und 6 Pfosten ø 1,5. Die Decke folgt der Wölbung, 2,6 mm unter der Oberseite (die Farbhaut bleibt unberührt). Der Zulauf ist ein ø-5-Kanal in Tropfenform quer aus der Griffbohrung bei x = −20,5, also ohne Stützen druckbar. Ein zweiter Stützen-Blocker (`Stuetzen-Blocker Geschenke`) liegt über den Kammern. Farbe ersetzt nur Material, sie ändert keine Form.
+- Farben (seit 15.12.2026):
+  - Karton: der ganze Karton ist das Bauteil `Geschenke` (weiß), auch Seiten, Unterseite und Düsenplatte. Die Grenze zum Baum ist die Oberfläche von Griff und Fußrand.
+  - Band über Kreuz (3,2 mm breit) und Schleife: Bauteil `Schleifen` (rot). Die obersten 0,8 mm unter dem Band plus eine **leicht erhabene Auflage von 0,5 mm**. Die Kante ist als Viertelkreis gerundet (Radius 0,5, 5 Stufen à 0,1 mm), damit nichts scharf ist (`SCHLEIFE_H`, `SCHLEIFE_STUFEN`, `schleifen_relief()`). Gemessen: Band etwa 0,4–0,5 mm über der Kartonoberseite.
+  - Der Knoten sitzt an der Deckelkante, die zwei Schlaufen liegen auf dem untersten Ast. Weil der Ast schräg abfällt, liegt das Rot der Schleife über etwa z = 0 … 10.
+- **Duschdüsen in den Geschenken** (`geschenk_hohlraum()`): Jeder Karton hat wie der Baum eine Kammer mit Düsenplatte (12 Düsen ø 1,5, Raster 5,5 mm) und 6 Pfosten ø 1,5. Die Decke folgt der Wölbung, 2,6 mm unter der Oberseite. Der Zulauf ist ein ø-5-Kanal in Tropfenform quer aus der Griffbohrung bei x = −20,5, also ohne Stützen druckbar. Ein zweiter Stützen-Blocker (`Stuetzen-Blocker Geschenke`) liegt über den Kammern.
 - **Düsendurchmesser als Parameter (12.11.2026):** `erzeuge_modell.py ... --duesen-d=2.0` (Standard **2,0 mm**). Die 44 Düsen im Baum (Original ø 1,5) werden in der Düsenplatte aufgebohrt, die Düsen der Geschenke entstehen mit diesem Durchmesser (Pfosten bleiben ø 1,5). `--duesen-d=1.5` lässt den Baum wie im Original. Erlaubt sind 1,5 bis 3,0 mm, das Skript bricht ab, wenn der Steg zwischen zwei Düsen unter 1 mm fällt. Grund: Der Nutzer fand die Strahlen bei 14 l/min fast schmerzhaft hart. Gemessener Durchfluss (je ein Versuch): alter Kopf 4,6 l/min, Schlauch ohne Kopf 14,6, Baum ohne Geschenke 14,2 l/min. Strahlgeschwindigkeit bei 14,2 l/min (Näherung): ø 1,5 ≈ 4,3 m/s, ø 2,0 ≈ 2,5 m/s, ø 2,5 ≈ 1,6 m/s. **Mit der echten Original-3MF geprüft (12.11.2026):** 44 Düsen gefunden (x = 3 … 83), kleinster Steg bei ø 2,0 mm 7,4 mm, Ergebnis dicht. Bei ø 2,0 werden **36 Düsen** voll aufgebohrt. **8 Düsen** sitzen dicht an der Kammerwand und bleiben kleiner (6 × ø 1,5, 2 × ø 1,87), sonst würden sie die Wand anschneiden. Das Skript berechnet den Platz je Düse selbst (`duesen_freiraum()`).
 - **Durchfluss** (Näherung, Düsenkoeffizient 0,7, Rechnung für ø 1,5 und 8 l/min): Düsenfläche Baum 77,8 mm² (44 Düsen) + Geschenke 42,4 mm² (24 Düsen) = 120 mm². Bei 8 l/min strömt das Wasser mit 1,1 m/s aus den Düsen, der Druckabfall an den Düsen beträgt nur 0,013 bar. Aufteilung nach Fläche: Baum 65 %, je Geschenk 17 %. Rechnerische Düsenkapazität bei 4 bar: 143 l/min, die Düsen drosseln also nichts. Engste Stelle ist die Steckerbohrung (50,9 mm², bei 8 l/min 2,6 m/s). Kammervolumen: Baum 22,9 cm³, beide Geschenke zusammen 11,9 cm³ (inkl. Düsen und Kanal).
 
@@ -89,34 +96,40 @@ Der Baum liegt beim Drucken flach. Im Inneren gibt es zwei Stellen, an denen ein
 - **Kammer im Baum:** Die Decke ist beim Original parallel zur Außenhaut gewölbt und nur etwa 9° geneigt, am Scheitel waagrecht. Das ist für den Slicer ein Überhang, auch wenn der Entwurf bewusst ohne Stützen auskommt: 29 Pfosten (ø 1,5, Raster 8 × 10 mm, versetzt) tragen die Decke. Alle Pfosten reichen bis ins Dach, der größte Abstand eines Deckenpunkts zum nächsten Pfosten oder zur Wand ist 4,8 mm (Brücken bis etwa 10 mm). Die Kammer ist also konstruktiv in Ordnung und wurde **nicht verändert**. Neu ist ein **Stützen-Blocker** als eigenes Bauteil in der 3MF (`Stuetzen-Blocker Kammer`, Untertyp `support_blocker`, Grundfläche der Kammer von der Düsenplatte bis über die Decke). Der Slicer setzt dort keine Stützen, alle Überhänge der Kammer liegen innerhalb des Blockers (geprüft). Der Blocker wird nicht gedruckt und steckt nicht in den STLs.
 - Übrig bleiben außen liegende Überhänge, die sich entfernen lassen: der Stecker (Achse 10 mm über dem Bett) und die 11,5 mm lange Brücke unter dem Hals (Unterseite z = −8, 2,6 mm über dem Bett).
 
-**Filamente** (ACE, 4 Slots)
+**Farben als Bauteile** (15.12.2026)
 
-| Filament | Farbe | verwendet für |
+Die Bemalung (paint_color) des Originals wird nicht mehr verwendet. Jede Farbe ist ein eigenes Bauteil im selben Objekt, mit eigenem Filament:
+
+| Bauteil | Filament | Geometrie |
 |---|---|---|
-| 1 | Grün | Baum, Griff, Stecker, Kartons (Grundmaterial) |
-| 2 | Rot | rote Kugeln (Bemalung), Bänder und Schleifen |
-| 3 | Gold | goldene Kugeln (Bemalung) |
-| 4 | Weiß | Kartonoberseite (nur Geschenk-Variante) |
+| Baum | 1 Grün | Baum, Griff, Stecker, Kammern |
+| Stern | 3 Gold | die ganze 5-mm-Sternplatte an der Spitze, vom Bett bis oben (Umriss bei z = −5,9 abgenommen) |
+| Kugeln rot | 2 Rot | 4 Kugelkappen (r ≈ 2,5) |
+| Kugeln gold | 3 Gold | 5 Kugelkappen |
+| Linien | 4 Weiß | 1,2 mm breite, 0,6 mm tiefe Linie auf dem Randwulst jeder Tannenebene (Mitte x = −1, 29, 59), über die ganze Breite |
+| Geschenke | 4 Weiß | beide Kartons ganz (nur Geschenk-Variante) |
+| Schleifen | 2 Rot | Bänder und Schleifen, leicht erhaben (nur Geschenk-Variante) |
+
+- Kugeln: Mittelpunkt und Radius per Kugelfit an der Bemalung des Originals bestimmt (`KUGELN`). Das Bauteil ist die Kugel (+0,1 mm) geschnitten mit dem Baum, unten begrenzt auf 0,8 mm unter dem Mittelpunkt (`KUGEL_TIEFE`), damit sie nicht in die Kammer reicht.
+- Linien: Der Randwulst ist oben 3 mm breit. Die Linie liegt mittig in den obersten 0,6 mm (`LINIEN_X`, `LINIE_B`, `LINIE_T`). Wo der Kartonrand oder die Schleife darüberliegt, ist sie unterbrochen.
+- Mehr Farbwechsel als vorher: Stern (25 Lagen), Kartons (über die ganze Höhe) und Kugeln liegen jetzt in vielen Lagen neben Grün. Wer Spülmaterial sparen will, kann im Slicer einzelne Bauteile auf Grün setzen.
 
 **Allgemein**
-- Die Farbbemalung des Originals wird Dreieck für Dreieck übernommen und von den Bambu-Slots 4/5/6 auf 3/2/1 umnummeriert. Verloren geht nur die Grün-Bemalung des alten eckigen Griffs.
 - Die Druckeinstellungen des Originals (Bambu X1C, 19 Filamente) sind nicht in der 3MF. Anycubic Slicer Next nimmt beim Öffnen das eigene Drucker- und Filamentprofil.
-- Das Modell ist 242,9 × 85 × 21,25 mm groß. Es passt auf 250er-Betten (Kobra 3, Kobra S1), nicht auf 220er. Der Duschkopf ist ein geschlossenes, einteiliges Netz.
+- Das Modell ist 242,9 × 85 × 21,25 mm groß. Es passt auf 250er-Betten (Kobra 3, Kobra S1), nicht auf 220er. Der Duschkopf ist ein geschlossenes, einteiliges Netz (`*_komplett.stl`), jedes Bauteil für sich ebenfalls geschlossen.
 
 ## Druck
 
 - Lage wie im Original: flach, Baum liegend, Unterseite aufs Bett.
 - Im Slicer einstellen, weil die Einstellungen nicht mitkommen:
-  - Filamente 1–4 den ACE-Slots zuordnen (Grün, Rot, Gold, Weiß).
+  - Im Projekt 4 Filamente anlegen und den ACE-Slots zuordnen (1 Grün, 2 Rot, 3 Gold, 4 Weiß). Fehlen Filamente, zeigt der Slicer die Bauteile in Filament 1.
   - **Stützen an**: Baum, nur vom Druckbett. In der Kammer verhindert der Blocker aus der 3MF jede Stütze; falls der Slicer den Blocker nicht übernimmt, im Slicer einen Stützen-Blocker über die Kammer legen (x = 7 … 92, y = ±29, z = −8,5 … 4).
     - Die Steckerachse liegt 10 mm über dem Bett, der Bund also 1,65 mm darüber.
     - Der runde Griff steigt seitlich der 7-mm-Auflage flach an.
   - Im Original sind 0,2 mm Lagenhöhe, 2 Wände, 5 obere und 3 untere Lagen eingestellt.
 - Die O-Ring-Nut und die Rastnut werden liegend gedruckt. Die Unterseite nach dem Entfernen der Stützen sauber nacharbeiten, sonst dichtet der O-Ring schlecht oder die Kupplung rastet schwer.
 - O-Ring wie beim Adapter in die Nut zwischen den beiden ø-14,5-Abschnitten.
-- Farbwechsel bei der Geschenk-Variante:
-  - Weiß und die Bänder kommen nur in den obersten 4 Lagen.
-  - Die Schleife folgt dem schrägen Ast über mehr Lagen, ähnlich wie die Kugeln.
+- Farbwechsel: siehe „Farben als Bauteile“. Die Kartons sind ganz weiß, das kostet Wechsel über die ganze Höhe.
 
 ## Stand
 
@@ -133,4 +146,5 @@ Der Baum liegt beim Drucken flach. Im Inneren gibt es zwei Stellen, an denen ein
 - 12.11.2026, dritte Runde: Geschenke oben gewölbt wie der Baum, Außenkanten gefast; Stirnkante des Griffs 1 mm gefast.
 - 12.11.2026, vierte Runde (Innenraum): Bohrung als Tropfen (selbsttragend), Stützen-Blocker für die Kammer in der 3MF. Kammer und Pfosten unverändert (Analyse siehe Innenraum).
 - 12.11.2026, abends: Modelle mit dem neu vermessenen Stecker (Commit ed41b63) neu erzeugt; Tropfenspitze im Stecker gekappt, Blocker in der Bohrung.
+- 15.12.2026: Farben als eigene Bauteile (Stern, Kugeln rot/gold, Linien, Geschenke ganz, Schleifen leicht erhaben mit gerundeter Kante); Bemalung entfällt. Halsschnitt 0,1 mm verschoben (vorher 12 nicht-mannigfaltige Kanten). Skript läuft mit manifold3d 4.
 - Noch nicht gedruckt erprobt. Die Steckermaße sind die des vorhandenen Adapters, nur die Drucklage ist anders (liegend statt stehend).

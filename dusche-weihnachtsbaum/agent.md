@@ -41,3 +41,11 @@ Der 1/2"-Gewindezapfen des Weihnachtsbaum-Duschkopfs wird durch den Stecker der 
 - Nicht geprüft, ob Anycubic Slicer Next Bauteil-Filamente und Bemalung aus der 3MF übernimmt. Andernfalls im Slicer zuweisen bzw. die STLs nutzen.
 
 - Nicht gedruckt erprobt. Liegender Druck von O-Ring- und Rastnut könnte nacharbeiten erfordern; Alternative wäre ein separat stehend gedruckter Stecker zum Einkleben.
+
+## 15.12.2026: Farben als Bauteile
+
+- Nutzerwunsch: Stern und Geschenke auch von unten färben, ohne dass das Füllwerkzeug die ganze Baumunterseite erfasst; danach auch Kugeln trennen, feine weiße Linien am unteren Rand jeder Tannenebene, Schleifen leicht erhaben mit weichen Kanten (Verletzungsgefahr vermeiden).
+- Umsetzung in `main()`: `stern_bereich()`, `KUGELN`/`kugel_bereich()`, `linien()`, `schleifen_relief()`. Bauteile: Baum (1), Stern (3), Kugeln rot (2), Kugeln gold (3), Linien (4), Geschenke (4, ganzer Karton), Schleifen (2). Die Bemalung (paint_color) wird nicht mehr geschrieben; `umnummerieren()`/Teil-Bemalung sind noch im Code, aber ungenutzt.
+- manifold3d 4.0: `decompose()` liefert leere Splitter und braucht bei vielen Splittern GB-weise Speicher (OOM). `stuecke()`/`saeubern()` arbeiten daher über trimesh-Komponenten (`_koerper()`). Abzüge für den Baum werden Schritt für Schritt ausgewertet. Relief nur im Geschenkbereich gerechnet (Speicher).
+- Halsschnitt bei `X_HALS + 0.1` (vorher genau X_HALS → 12 nicht-mannigfaltige Kanten, Punktberührung Schnittebene/Zylinder/Halsflanke).
+- Geprüft: alle STLs dicht, Baum einteilig, Kugeln 4 + 5 Körper, Düsen und Wasserweg frei. Nicht im Slicer geprüft.

@@ -60,6 +60,22 @@ FASE_GRIFF = 1.0                 # Außenkante der Stirnfläche am Stecker
 F_GRUEN, F_ROT, F_GOLD, F_WEISS = 1, 2, 3, 4
 # Bemalung im Original: Filament 4 = Gold, 5 = Rot, 6 = Grün (Bambu-Slots) -> neu
 UMNUMMERIERUNG = {4: F_GOLD, 5: F_ROT, 6: F_GRUEN}
+# Kugeln des Originals (Kugelkappen; Mittelpunkt, Radius aus Kugelfit an der Bemalung, Farbe des Originals)
+KUGELN = [((6.0, 24.0, 3.56), 2.54, 'gold'), ((10.0, 8.0, 6.18), 2.64, 'rot'), ((14.0, -8.0, 4.92), 2.65, 'gold'),
+          ((18.0, -24.0, -1.32), 2.43, 'rot'), ((40.0, 16.0, -0.90), 2.51, 'gold'), ((44.0, 0.0, 0.41), 2.66, 'rot'),
+          ((48.0, -16.0, -4.32), 2.44, 'gold'), ((70.0, 8.0, -4.50), 2.59, 'gold'), ((74.0, -8.0, -5.96), 2.55, 'rot')]
+KUGEL_ZUGABE = 0.1      # Kugel etwas größer schneiden, damit die ganze Kappe im Kugel-Teil liegt
+KUGEL_TIEFE = 0.8       # unterhalb Mittelpunkt minus diesem Maß bleibt alles Baum
+# weiße Linie auf dem Randwulst jeder Tannenebene (Wulstoberseite je 3 mm breit, Mitte bei x = -1 / 29 / 59)
+LINIEN_X = [-1.0, 29.0, 59.0]
+LINIEN_Z0 = [ACHSE_Z, -7.5, -7.5]   # untere Grenze der Oberseite je Ebene: über der Bohrung (Ebene 1) bzw. über
+                                    # der Düsenplatte in der Kammer (Oberkante -8,5); Wulst liegt außen tiefer
+LINIE_B = 1.2           # Breite (3 Bahnen à 0,4)
+LINIE_T = 0.6           # Tiefe (3 Lagen à 0,2)
+# Schleifen leicht erhaben, mit gerundeter Kante (Viertelkreis, Radius = Höhe)
+SCHLEIFE_H = 0.5        # Höhe über der Kartonoberseite
+SCHLEIFE_STUFEN = 5     # Stufen à 0,1 mm (der Slicer mittelt sie zu einer weichen Kante)
+Z_STERN_SCHNITT = -5.9           # knapp unter der Sternoberseite (z = -5,625)
 HAUT = 0.8                       # Dicke der aufgebrachten Farbe oben (4 Lagen à 0,2)
 
 NAME = 'weihnachtsbaum_dusche_quick_connect'
@@ -387,9 +403,35 @@ def geschenk_blocker(f):
     return b + b.mirror([0, 1, 0])
 
 
+def _koerper(k, min_volumen=0.05):
+    """Zusammenhängende Körper (über gemeinsame Kanten) mit Volumen > min_volumen als trimesh-Netze.
+    Ersetzt Manifold.decompose(), das in manifold3d 4 bei vielen Splittern sehr viel Speicher braucht."""
+    g = k.to_mesh()
+    tm = trimesh.Trimesh(np.asarray(g.vert_properties)[:, :3], np.asarray(g.tri_verts), process=False)
+    if len(tm.faces) == 0:
+        return []
+    gruppen = trimesh.graph.connected_components(tm.face_adjacency, nodes=np.arange(len(tm.faces)))
+    out = []
+    for gr in gruppen:
+        t = tm.submesh([gr], append=True)
+        if abs(t.volume) > min_volumen:
+            out.append(t)
+    return out
+
+
+def stuecke(k, min_volumen=0.05):
+    """Anzahl echter Körper (manifold3d 4 liefert zusätzlich leere Splitter mit Volumen 0)."""
+    return len(_koerper(k, min_volumen))
+
+
 def saeubern(k, min_volumen=0.05):
     """Volumenlose Splitter (Boolesche Reste an senkrechten Kanten) entfernen."""
-    return mf.Manifold.batch_boolean([t for t in k.decompose() if t.volume() > min_volumen], mf.OpType.Add)
+    teile = _koerper(k, min_volumen)
+    if not teile:
+        return mf.Manifold()
+    t = trimesh.util.concatenate(teile)
+    return mf.Manifold(mf.Mesh(vert_properties=np.asarray(t.vertices, np.float32),
+                               tri_verts=np.asarray(t.faces, np.uint32)))
 
 
 def haut_oben(k, d):
@@ -406,6 +448,50 @@ def extrudiere(flaeche, rand=0):
         m.apply_translation([0, 0, Z_BETT - rand])
         k += zu_manifold(m)
     return k
+
+
+def stern_bereich(baum):
+    """Prisma über dem Sternumriss (5-mm-Platte an der Baumspitze), vom Bett bis über die Oberseite.
+    Der Umriss wird knapp unter der Sternoberseite abgenommen; dort ist vom Baum nichts mehr."""
+    g = baum.to_mesh()
+    m = trimesh.Trimesh(np.asarray(g.vert_properties)[:, :3], np.asarray(g.tri_verts), process=False)
+    s = m.section(plane_origin=[0, 0, Z_STERN_SCHNITT], plane_normal=[0, 0, 1])
+    flaechen = [Polygon(e[:, :2]).buffer(0) for e in s.discrete if len(e) > 3]
+    stern = max(flaechen, key=lambda p: p.centroid.x)
+    assert stern.centroid.x > 95 and 300 < stern.area < 600, ('Stern nicht gefunden', stern.centroid, stern.area)
+    return extrudiere_z(stern.buffer(0.05), Z_BETT - 1, Z_OBEN + 1)
+
+
+def kugel_bereich(c, r):
+    k = mf.Manifold.sphere(r + KUGEL_ZUGABE, 64).translate(list(c))
+    return k ^ quader(-200, 200, z0=c[2] - KUGEL_TIEFE, z1=50)
+
+
+def linien(ganz):
+    """Weiße Linie auf dem Randwulst jeder Tannenebene: oberste LINIE_T mm, LINIE_B breit."""
+    haut = ganz - ganz.translate([0, 0, -LINIE_T])
+    bander = [haut ^ quader(x - LINIE_B / 2, x + LINIE_B / 2, z0=z0, z1=50) for x, z0 in zip(LINIEN_X, LINIEN_Z0)]
+    # Ebene 1: außerhalb der Bohrung (|y| > 6) darf die Linie weiter hinunter bis an die Außenkante
+    for s_ in (1, -1):
+        y0, y1 = (6, 100) if s_ > 0 else (-100, -6)
+        bander.append(haut ^ quader(LINIEN_X[0] - LINIE_B / 2, LINIEN_X[0] + LINIE_B / 2, y0, y1, z0=-7.5, z1=50))
+    return mf.Manifold.batch_boolean(bander, mf.OpType.Add)
+
+
+def schleifen_relief(ganz, rot_2d):
+    """Erhabene Schleifen: Stufen über der Oberseite, jede Stufe nach innen versetzt (Viertelkreis-Kante)."""
+    ganz = ganz ^ quader(X_DECKEL - KANTE - 3, 12, z0=ACHSE_Z, z1=50)   # nur Geschenkbereich (Speicher)
+    haut = haut_oben(ganz, 0.8)
+    stufen = []
+    for i in range(1, SCHLEIFE_STUFEN + 1):
+        h = SCHLEIFE_H * i / SCHLEIFE_STUFEN
+        einzug = SCHLEIFE_H - np.sqrt(SCHLEIFE_H ** 2 - min(h, SCHLEIFE_H) ** 2 * 0.999)
+        flaeche = rot_2d.buffer(-einzug, join_style=1)
+        if flaeche.is_empty or flaeche.area < 0.05:
+            break
+        schicht = haut.translate([0, 0, h]) - ganz        # Schicht der Dicke h über der Oberfläche
+        stufen.append(schicht ^ extrudiere(flaeche, rand=1))
+    return saeubern(mf.Manifold.batch_boolean(stufen, mf.OpType.Add))
 
 
 # ---------------- 3MF ----------------
@@ -479,14 +565,20 @@ def main(quelle, ziel, mit_geschenken):
     os.makedirs(ziel, exist_ok=True)
     baum, baum_id, farbe = lade_original(zipfile.ZipFile(quelle).read(OBJ))
 
-    rest = baum ^ quader(X_HALS, 200)                    # Hals und Baum bleiben
+    # Hals und Baum bleiben; Schnitt 0,1 mm hinter X_HALS, sonst treffen sich Schnittebene, Griffzylinder
+    # und Halsflanke in einem Punkt (nicht-mannigfaltige Kanten)
+    rest = baum ^ quader(X_HALS + 0.1, 200)
     duschkopf = rest + runder_griff() + stecker()
     # Tropfenform der Bohrung (Decke selbsttragend) vom Steckerschaft bis zur Kammer
     duschkopf = duschkopf - bohrung_dach(X_BOHR_ANFANG, X_BOHR_ENDE)
     duschkopf = duesen_aufbohren(duschkopf, baum, DUESE_D)   # Düsen im Baum auf ø DUESE_D
-    teile = [('Baum', Teil(duschkopf, baum_id, farbe), F_GRUEN)]
+    # Stern und Geschenke sind eigene Bauteile (ganz, auch Unterseite und Seiten). Im Slicer
+    # bekommt jedes Teil sein Filament, und Malen/Füllen bleibt an der Bauteilgrenze stehen.
+    sternprisma = stern_bereich(baum)
     name, titel = NAME, 'Xmas tree shower head – Hansgrohe Quick Connect'
     komplett = None
+    ganz = duschkopf
+    weitere = []
 
     if mit_geschenken:
         kartons, rot_2d = geschenke_2d()
@@ -498,21 +590,46 @@ def main(quelle, ziel, mit_geschenken):
         ganz = duschkopf + karton
         wolb = woelbung(baum)
         ganz = ganz - geschenk_hohlraum(wolb)             # Duschdüsen auch in den Geschenken
-        assert len(ganz.decompose()) == 1, 'Karton nicht mit dem Baum verbunden'
+        assert stuecke(ganz) == 1, 'Karton nicht mit dem Baum verbunden'
+        # Geschenk = Karton ohne das, was schon Baum/Griff ist; Grenze ist die Baumoberfläche
+        geschenk = saeubern((ganz ^ karton) - duschkopf)
         h = haut_oben(ganz, HAUT)
-        rot = saeubern(h ^ extrudiere(rot_2d, rand=1))
-        weiss = saeubern((h ^ extrudiere(kartons, rand=1)) - rot)
-        gruen = ganz - rot - weiss
-        summe = gruen.volume() + weiss.volume() + rot.volume()
-        assert abs(summe - ganz.volume()) < 0.5, ('Teile überlappen', summe, ganz.volume())
-        teile = [('Baum', Teil(gruen, baum_id, farbe), F_GRUEN),
-                 ('Geschenke', Teil(weiss), F_WEISS),
-                 ('Schleifen', Teil(rot), F_ROT)]
-        komplett = Teil(ganz)            # alles in einem Stück, für eine einzelne STL
+        relief = schleifen_relief(ganz, rot_2d)
+        rot = saeubern((h ^ extrudiere(rot_2d, rand=1)) + relief)  # Schleifen dürfen über den Kartonrand auf den Fuß
+        ganz = ganz + relief
+        weiss = saeubern(geschenk - rot)
+        weitere = [('Geschenke', Teil(weiss), F_WEISS), ('Schleifen', Teil(rot), F_ROT)]
         name += '_geschenke'
         titel += ' – mit Geschenken'
 
-    assert len(duschkopf.decompose()) == 1 and duschkopf.status() == mf.Error.NoError, 'Duschkopf nicht einteilig'
+    ganz = saeubern(ganz)                # leere Splitter (manifold3d 4) weg
+    stern = saeubern(ganz ^ sternprisma)
+    kugeln = {'rot': [], 'gold': []}
+    for c, r, farbe_k in KUGELN:
+        kugeln[farbe_k].append(kugel_bereich(c, r))
+    kugel_rot = saeubern(ganz ^ mf.Manifold.batch_boolean(kugeln['rot'], mf.OpType.Add))
+    kugel_gold = saeubern(ganz ^ mf.Manifold.batch_boolean(kugeln['gold'], mf.OpType.Add))
+    assert stuecke(kugel_rot) == 4 and stuecke(kugel_gold) == 5, (stuecke(kugel_rot), stuecke(kugel_gold))
+    belegt = stern + kugel_rot + kugel_gold
+    if mit_geschenken:
+        belegt = belegt + weiss + rot
+    weisse_linien = saeubern(linien(ganz) - belegt)
+    gruen = ganz
+    for weg in [stern, kugel_rot, kugel_gold, weisse_linien] + ([weiss, rot] if mit_geschenken else []):
+        gruen = gruen - weg
+        gruen.num_tri()                                 # Schritt für Schritt auswerten (Speicher)
+    gruen = saeubern(gruen)
+    teile_k = [gruen, stern, kugel_rot, kugel_gold, weisse_linien] + ([weiss, rot] if mit_geschenken else [])
+    summe = sum(t_.volume() for t_ in teile_k)
+    assert abs(summe - ganz.volume()) < 0.5, ('Teile überlappen', summe, ganz.volume())
+    assert stuecke(gruen) == 1, 'Baum zerfällt'
+    # Baum ohne Bemalung: alle Farben sind eigene Bauteile, im Slicer frei umzufärben
+    teile = [('Baum', Teil(gruen), F_GRUEN), ('Stern', Teil(stern), F_GOLD),
+             ('Kugeln rot', Teil(kugel_rot), F_ROT), ('Kugeln gold', Teil(kugel_gold), F_GOLD),
+             ('Linien', Teil(weisse_linien), F_WEISS)] + weitere
+    komplett = Teil(ganz)                # alles in einem Stück, für eine einzelne STL
+
+    assert stuecke(duschkopf) == 1 and duschkopf.status() == mf.Error.NoError, 'Duschkopf nicht einteilig'
 
     # Stützen-Blocker für die Kammer (nur in der 3MF, nicht im Druckmodell)
     blocker = Teil(kammer_blocker(duschkopf))
@@ -523,7 +640,7 @@ def main(quelle, ziel, mit_geschenken):
     versatz = np.array([-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, 0])
     for tn, t, _ in teile:
         t.v += versatz
-        t.trimesh().export(os.path.join(ziel, f'{name}.stl' if len(teile) == 1 else f'{name}_{tn.lower()}.stl'))
+        t.trimesh().export(os.path.join(ziel, f'{name}_{tn.lower().replace(" ", "_")}.stl'))
     if komplett is not None:
         komplett.v += versatz
         komplett.trimesh().export(os.path.join(ziel, f'{name}_komplett.stl'))

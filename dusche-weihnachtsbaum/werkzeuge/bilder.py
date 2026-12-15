@@ -89,6 +89,7 @@ def ansicht(tl, datei, elev, azim, grenzen, groesse, licht=(-0.4, -0.6, 0.9)):
     e, az = np.radians(elev), np.radians(azim)
     blick = np.array([np.cos(e) * np.cos(az), np.cos(e) * np.sin(az), np.sin(e)])  # zur Kamera
     sichtbar = [(m, c, np.nonzero(m.face_normals @ blick > 0)[0]) for _, m, c in tl]
+    sichtbar = [x for x in sichtbar if len(x[2])]
     tl = [(m.submesh([i], append=True), c[i]) for m, c, i in sichtbar]
     tri, fc = zip(*(flaechen(m, c, licht) for m, c in tl))
     ax.add_collection3d(Poly3DCollection(np.concatenate(tri), facecolors=np.concatenate(fc), linewidths=0))
@@ -134,7 +135,7 @@ def innenraum(ordner, datei):
     bl = trimesh.Trimesh(np.array([[float(e.get(k)) for k in "xyz"] for e in o.iterfind(".//m:vertex", NS)]),
                          np.array([[int(e.get(k)) for k in ("v1", "v2", "v3")] for e in o.iterfind(".//m:triangle", NS)]),
                          process=False)
-    m = trimesh.load(str(ordner / f"{NAME}.stl"))
+    m = trimesh.load(str(ordner / f"{NAME}_komplett.stl"))
     fig = plt.figure(figsize=(11, 6.2), dpi=130)
     gs = fig.add_gridspec(2, 3, height_ratios=[1, 1.15])
     for k, (x, t_) in enumerate([(-110, "Stecker (x = -110)"), (-50, "Griff (x = -50)"), (4, "Hals/Fuß (x = 4)")]):
@@ -167,7 +168,9 @@ if __name__ == "__main__":
     def ausschnitt(n, m, c, x0, x1):
         i = np.nonzero((m.triangles_center[:, 0] > x0) & (m.triangles_center[:, 0] < x1))[0]
         return n, m.submesh([i], append=True), c[i]
-    nah = [ausschnitt(n, m, c, -35, 30) for n, m, c in mit]
+    nah = [ausschnitt(n, m, c, -35, 30) for n, m, c in mit
+           if ((m.triangles_center[:, 0] > -35) & (m.triangles_center[:, 0] < 30)).any()]
     ansicht(nah, out / "geschenke_draufsicht.png", 90, -90,
             np.array([[-35, -43, -11], [30, 43, 11]]), (6.5, 8), licht=(0.2, -0.3, 1))
     schnitt(einfach[0][1], out / "schnitt.png")
+    ansicht(mit, out / "unterseite.png", -55, -70, alles, (9, 4.6), licht=(-0.3, -0.5, -1))

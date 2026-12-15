@@ -82,7 +82,7 @@ Benötigt: OpenSCAD (getestet 2021.01), Python mit `numpy trimesh manifold3d lxm
   - Es gibt keine frei stehenden Teile.
 - Farben (seit 15.12.2026):
   - Karton: der ganze Karton ist das Bauteil `Geschenke` (weiß), auch Seiten, Unterseite und Düsenplatte. Die Grenze zum Baum ist die Oberfläche von Griff und Fußrand.
-  - Band über Kreuz (3,2 mm breit) und Schleife: Bauteil `Schleifen` (rot). Die obersten 0,8 mm unter dem Band plus eine **leicht erhabene Auflage von 0,5 mm**. Die Kante ist als Viertelkreis gerundet (Radius 0,5, 5 Stufen à 0,1 mm), damit nichts scharf ist (`SCHLEIFE_H`, `SCHLEIFE_STUFEN`, `schleifen_relief()`). Gemessen: Band etwa 0,4–0,5 mm über der Kartonoberseite.
+  - Band über Kreuz (3,2 mm × Kopffaktor breit) und Schleife: Bauteil `Schleifen` (rot). **Die Bänder laufen rundum** (seit 15.12.2026): über die Stirnseite, beide Seitenflächen und die Unterseite, jeweils in den äußeren 0,8 mm (`BAND_T`, `baender_rundum()`; an der Unterseite also rote Streifen in den ersten 4 Lagen). Die obersten 0,8 mm unter dem Band plus eine **leicht erhabene Auflage von 0,5 mm**. Die Kante ist als Viertelkreis gerundet (Radius 0,5, 5 Stufen à 0,1 mm), damit nichts scharf ist (`SCHLEIFE_H`, `SCHLEIFE_STUFEN`, `schleifen_relief()`). Gemessen: Band etwa 0,4–0,5 mm über der Kartonoberseite.
   - Der Knoten sitzt an der Deckelkante, die zwei Schlaufen liegen auf dem untersten Ast. Weil der Ast schräg abfällt, liegt das Rot der Schleife über etwa z = 0 … 10.
 - **Duschdüsen in den Geschenken** (`geschenk_hohlraum()`): Jeder Karton hat wie der Baum eine Kammer mit Düsenplatte (12 Düsen ø 1,5, Raster 5,5 mm) und 6 Pfosten ø 1,5. Die Decke folgt der Wölbung, 2,6 mm unter der Oberseite. Der Zulauf ist ein ø-5-Kanal in Tropfenform quer aus der Griffbohrung bei x = −20,5, also ohne Stützen druckbar. Ein zweiter Stützen-Blocker (`Stuetzen-Blocker Geschenke`) liegt über den Kammern.
 - **Düsendurchmesser als Parameter (12.11.2026):** `erzeuge_modell.py ... --duesen-d=2.0` (Standard **2,0 mm**). Die 44 Düsen im Baum (Original ø 1,5) werden in der Düsenplatte aufgebohrt, die Düsen der Geschenke entstehen mit diesem Durchmesser (Pfosten bleiben ø 1,5). `--duesen-d=1.5` lässt den Baum wie im Original. Erlaubt sind 1,5 bis 3,0 mm, das Skript bricht ab, wenn der Steg zwischen zwei Düsen unter 1 mm fällt. Grund: Der Nutzer fand die Strahlen bei 14 l/min fast schmerzhaft hart. Gemessener Durchfluss (je ein Versuch): alter Kopf 4,6 l/min, Schlauch ohne Kopf 14,6, Baum ohne Geschenke 14,2 l/min. Strahlgeschwindigkeit bei 14,2 l/min (Näherung): ø 1,5 ≈ 4,3 m/s, ø 2,0 ≈ 2,5 m/s, ø 2,5 ≈ 1,6 m/s. **Mit der echten Original-3MF geprüft (12.11.2026):** 44 Düsen gefunden (x = 3 … 83), kleinster Steg bei ø 2,0 mm 7,4 mm, Ergebnis dicht. Bei ø 2,0 werden **36 Düsen** voll aufgebohrt. **8 Düsen** sitzen dicht an der Kammerwand und bleiben kleiner (6 × ø 1,5, 2 × ø 1,87), sonst würden sie die Wand anschneiden. Das Skript berechnet den Platz je Düse selbst (`duesen_freiraum()`).
@@ -122,10 +122,26 @@ Die Bemalung (paint_color) des Originals wird nicht mehr verwendet. Jede Farbe i
 
 ## Druck
 
+**In der 3MF voreingestellt (Objekteinstellungen, 15.12.2026).** Diese Werte gelten nur für dieses Objekt und tauchen im Slicer als geänderte Objekteinstellungen auf. Ob Anycubic Slicer Next sie übernimmt, ist nicht geprüft; sonst bitte von Hand setzen.
+
+| Einstellung | Wert | Zweck |
+|---|---|---|
+| `enable_support`, `support_type` | an, `tree(auto)` | Stützen wie im Original (Baumstützen) |
+| `support_on_build_plate_only` | an | Stützen nur vom Bett, nie auf dem Modell |
+| `support_threshold_angle` | 30° | wie im Original |
+| `support_filament`, `support_interface_filament` | 1 (Grün) | Stützen brauchen keinen eigenen Farbwechsel |
+| `flush_into_infill` | an | Spülmaterial beim Farbwechsel in die Füllung (unsichtbar, vor allem im Griff) |
+| `flush_into_support` | an | Spülmaterial in die Stützen |
+| `flush_into_objects` | aus | kein Zusatzobjekt zum Spülen |
+
+Stützen-Bauteile in der 3MF: **Blocker** in Kammer, Bohrung und Geschenkkammern (dort wären Stützen nicht entfernbar) und ein **Verstärker** (`Stuetzen-Verstaerker Stecker und Hals`, Untertyp `support_enforcer`) unter dem Stecker (Bund 1,65 mm über dem Bett) und unter dem Hals (Unterseite z = −8). Eine lagenweise Überhangprüfung (30°) fand außerhalb der Blocker nur diese beiden Stellen und ein paar mm² am Fußrand.
+
+Der **Spülturm** (Prime Tower) und die Spülmengen sind Projekteinstellungen, die eine 3MF ohne Druckerprofil nicht mitbringt. Empfehlung: Spülturm an (im Original 35 mm breit), Spülmengen aus der Tabelle des Slicers. Weil in Füllung und Stützen gespült wird, kann der Slicer einen Teil der Spülmenge dort unterbringen; der Rest geht in den Turm bzw. in den Abfallschacht (Kobra S1).
+
 - Lage wie im Original: flach, Baum liegend, Unterseite aufs Bett, **auf dem Bett um 45° drehen** (sonst zu lang für 250 mm).
 - Im Slicer einstellen, weil die Einstellungen nicht mitkommen:
   - Im Projekt 4 Filamente anlegen und den ACE-Slots zuordnen (1 Grün, 2 Rot, 3 Gold, 4 Weiß). Fehlen Filamente, zeigt der Slicer die Bauteile in Filament 1.
-  - **Stützen an**: Baum, nur vom Druckbett. In der Kammer verhindert der Blocker aus der 3MF jede Stütze; falls der Slicer den Blocker nicht übernimmt, im Slicer einen Stützen-Blocker über die Kammer legen (x = 7 … 92, y = ±29, z = −8,5 … 4).
+  - **Stützen an**: Baum, nur vom Druckbett (in der 3MF als Objekteinstellung gesetzt, siehe unten). In der Kammer verhindert der Blocker aus der 3MF jede Stütze; falls der Slicer den Blocker nicht übernimmt, im Slicer einen Stützen-Blocker über die Kammer legen (x = 7 … 92, y = ±29, z = −8,5 … 4).
     - Die Steckerachse liegt 10 mm über dem Bett, der Bund also 1,65 mm darüber.
     - Der runde Griff steigt seitlich der 7-mm-Auflage flach an.
   - Im Original sind 0,2 mm Lagenhöhe, 2 Wände, 5 obere und 3 untere Lagen eingestellt.
@@ -150,4 +166,5 @@ Die Bemalung (paint_color) des Originals wird nicht mehr verwendet. Jede Farbe i
 - 12.11.2026, abends: Modelle mit dem neu vermessenen Stecker (Commit ed41b63) neu erzeugt; Tropfenspitze im Stecker gekappt, Blocker in der Bohrung.
 - 15.12.2026: Farben als eigene Bauteile (Stern, Kugeln rot/gold, Linien, Geschenke ganz, Schleifen leicht erhaben mit gerundeter Kante); Bemalung entfällt. Halsschnitt 0,1 mm verschoben (vorher 12 nicht-mannigfaltige Kanten). Skript läuft mit manifold3d 4.
 - 15.12.2026, später: Kopf (Baum ab Fußrand) in x/y um 1,3 vergrößert, Griff unverändert; Kugeln haben Vorrang vor der mitgewachsenen Schleife.
+- 15.12.2026, Nachmittag: Bänder rundum um die Kartons; Objekteinstellungen für Stützen und Spülen; Stützen-Verstärker unter Stecker und Hals.
 - Noch nicht gedruckt erprobt. Die Steckermaße sind die des vorhandenen Adapters, nur die Drucklage ist anders (liegend statt stehend).

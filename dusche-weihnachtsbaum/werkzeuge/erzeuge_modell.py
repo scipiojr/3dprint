@@ -73,6 +73,7 @@ LINIEN_Z0 = [ACHSE_Z, -7.5, -7.5]   # untere Grenze der Oberseite je Ebene: übe
 LINIE_B = 1.2           # Breite (3 Bahnen à 0,4)
 LINIE_T = 0.6           # Tiefe (3 Lagen à 0,2)
 # Schleifen leicht erhaben, mit gerundeter Kante (Viertelkreis, Radius = Höhe)
+BAND_T = 0.8           # Bänder rundum um den Karton: Tiefe an Seiten und Unterseite
 SCHLEIFE_H = 0.5        # Höhe über der Kartonoberseite
 SCHLEIFE_STUFEN = 5     # Stufen à 0,1 mm (der Slicer mittelt sie zu einer weichen Kante)
 Z_STERN_SCHNITT = -5.9           # knapp unter der Sternoberseite (z = -5,625)
@@ -468,6 +469,32 @@ def kugel_bereich(c, r):
     return k ^ quader(-200, 200, z0=c[2] - KUGEL_TIEFE, z1=50)
 
 
+def baender_rundum(karton):
+    """Bänder, die um den Karton herumlaufen: äußere BAND_T-Schicht des vollen Kartons (Seiten, Stirn,
+    Unterseite) in den Streifen der beiden Bänder. Schicht = Karton minus Kern; Kern = Karton geschnitten
+    mit sich selbst, um ±BAND_T in x, y und z verschoben."""
+    kern = karton
+    for v in ([1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]):
+        kern = kern ^ karton.translate([BAND_T * c for c in v])
+    haut = karton - kern
+    streifen = []
+    for sg in (1, -1):
+        y0, y1 = sorted((sg * Y_INNEN, sg * (Y_INNEN + KANTE)))
+        x0, x1 = X_DECKEL - KANTE, X_DECKEL
+        yc, xc = (y0 + y1) / 2, (x0 + x1) / 2
+        streifen += [quader(x0 - 5, x1 + 5, yc - BAND / 2, yc + BAND / 2),    # Band längs: über Stirn und Boden
+                     quader(xc - BAND / 2, xc + BAND / 2, y0 - 5, y1 + 5)]    # Band quer: über beide Seiten und Boden
+    return haut ^ mf.Manifold.batch_boolean(streifen, mf.OpType.Add)
+
+
+def stuetz_verstaerker():
+    """Bereiche, in denen Stützen vom Bett erzwungen werden: unter dem Stecker (schwebt, Bund 1,65 mm über
+    dem Bett) und unter dem Hals (Unterseite z = -8 zwischen Griff und Fußrand)."""
+    stecker_u = quader(X_STECKER - 31.5, X_STECKER + 0.5, -9.0, 9.0, Z_BETT, ACHSE_Z)
+    hals_u = quader(X_HALS - 0.5, X_FUSS + 0.5, -10.0, 10.0, Z_BETT, -7.0)
+    return stecker_u + hals_u
+
+
 def linien(ganz):
     """Weiße Linie auf dem Randwulst jeder Tannenebene: oberste LINIE_T mm, LINIE_B breit."""
     haut = ganz - ganz.translate([0, 0, -LINIE_T])
@@ -540,10 +567,21 @@ def schreibe_3mf(quelle, aus, teile, titel):
             o.writestr(info, d)
 
 
+# Objekteinstellungen in der 3MF (wie Bambu/Orca sie je Objekt speichern). Stützen wie im Original (Baum,
+# nur vom Bett, 30°); innen verhindern die Blocker Stützen. Spülen beim Farbwechsel in Füllung und Stützen
+# statt nur in den Spülturm; Stützen in Grün (Filament 1), damit sie keine eigenen Wechsel brauchen.
+OBJEKT_EINSTELLUNGEN = {
+    'enable_support': '1', 'support_type': 'tree(auto)', 'support_on_build_plate_only': '1',
+    'support_threshold_angle': '30', 'support_filament': '1', 'support_interface_filament': '1',
+    'flush_into_infill': '1', 'flush_into_support': '1', 'flush_into_objects': '0',
+}
+
+
 def model_settings(teile, haupt, name):
     t = ['<?xml version="1.0" encoding="UTF-8"?>\n<config>\n',
          f'  <object id="{haupt}">\n    <metadata key="name" value="{name}"/>\n',
          f'    <metadata key="extruder" value="{teile[0][2]}"/>\n',
+         *[f'    <metadata key="{k}" value="{v}"/>\n' for k, v in OBJEKT_EINSTELLUNGEN.items()],
          f'    <metadata face_count="{sum(len(x[1].f) for x in teile)}"/>\n']
     for i, (tn, m, f, *rest) in enumerate(teile):
         art = rest[0] if rest else 'normal_part'
@@ -643,6 +681,7 @@ def main(quelle, ziel, mit_geschenken):
         relief = schleifen_relief(ganz, rot_2d)
         rot = saeubern((h ^ extrudiere(rot_2d, rand=1)) + relief)  # Schleifen dürfen über den Kartonrand auf den Fuß
         ganz = ganz + relief
+        rot = saeubern(rot + (baender_rundum(karton) ^ geschenk))   # Bänder rundum (Seiten, Stirn, Boden)
         weiss = saeubern(geschenk - rot)
         weitere = [('Geschenke', Teil(weiss), F_WEISS), ('Schleifen', Teil(rot), F_ROT)]
         name += '_geschenke'
@@ -700,6 +739,9 @@ def main(quelle, ziel, mit_geschenken):
     bb = Teil(zylinder_x(X_STECKER - 31, X_STECKER, 7.6) + zylinder_x(X_STECKER, X_BOHR_ENDE, 9.6))
     bb.v += versatz
     teile.append(('Stuetzen-Blocker Bohrung', bb, F_GRUEN, 'support_blocker'))
+    sv = Teil(stuetz_verstaerker())
+    sv.v += versatz
+    teile.append(('Stuetzen-Verstaerker Stecker und Hals', sv, F_GRUEN, 'support_enforcer'))
     if mit_geschenken:
         gb = Teil(geschenk_blocker(wolb))
         gb.v += versatz

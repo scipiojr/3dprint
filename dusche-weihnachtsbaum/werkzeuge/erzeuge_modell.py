@@ -75,7 +75,7 @@ LINIE_T = 0.6           # Tiefe (3 Lagen à 0,2)
 # Schleifen leicht erhaben, mit gerundeter Kante (Viertelkreis, Radius = Höhe)
 BAND_T = 0.8           # Bänder rundum um den Karton: Tiefe an Seiten und Unterseite
 SCHLEIFE_H = 0.5        # Höhe über der Kartonoberseite
-SCHLEIFE_STUFEN = 5     # Stufen à 0,1 mm (der Slicer mittelt sie zu einer weichen Kante)
+SCHLEIFE_STUFEN = 2     # Stufen à 0,25 mm (bei 0,28-mm-Lagen druckt der Drucker ohnehin nur etwa 2)
 Z_STERN_SCHNITT = -5.9           # knapp unter der Sternoberseite (z = -5,625)
 HAUT = 0.8                       # Dicke der aufgebrachten Farbe oben (4 Lagen à 0,2)
 
@@ -465,7 +465,7 @@ def stern_bereich(baum):
 
 
 def kugel_bereich(c, r):
-    k = mf.Manifold.sphere(r + KUGEL_ZUGABE, 64).scale([KOPF_S, KOPF_S, 1]).translate(list(c))
+    k = mf.Manifold.sphere(r + KUGEL_ZUGABE, 32).scale([KOPF_S, KOPF_S, 1]).translate(list(c))
     return k ^ quader(-200, 200, z0=c[2] - KUGEL_TIEFE, z1=50)
 
 
@@ -603,6 +603,8 @@ def model_settings(teile, haupt, name):
 
 
 # ---------------- Kopfgröße ----------------
+VEREINFACHUNG = 0.01    # mm: Netze vereinfachen (Kanten zusammenlegen, max. Abweichung etwa so groß). Weniger
+                        # Dreiecke -> schlankerer G-Code; der Kobra S1 hing sich bei ~360 000 Dreiecken auf.
 KOPF_S = 1.3            # Baum (Kopf) in x/y vergrößert, ab der Unterkante des Fußrands (X_FUSS); Griff, Hals und
                         # Höhe (z) bleiben. 1,3 ergibt etwa +35 mm Länge und +25 mm Breite. Per --kopf= änderbar.
 
@@ -650,7 +652,7 @@ STERN_FLAECHE = (300, 600)
 def main(quelle, ziel, mit_geschenken):
     os.makedirs(ziel, exist_ok=True)
     baum, baum_id, farbe = lade_original(zipfile.ZipFile(quelle).read(OBJ))
-    baum = kopf_skalieren(baum)
+    baum = kopf_skalieren(baum).simplify(VEREINFACHUNG)
 
     # Hals und Baum bleiben; Schnitt 0,1 mm hinter X_HALS, sonst treffen sich Schnittebene, Griffzylinder
     # und Halsflanke in einem Punkt (nicht-mannigfaltige Kanten)
@@ -716,10 +718,13 @@ def main(quelle, ziel, mit_geschenken):
     assert abs(summe - ganz.volume()) < 0.5, ('Teile überlappen', summe, ganz.volume())
     assert stuecke(gruen) == 1, 'Baum zerfällt'
     # Baum ohne Bemalung: alle Farben sind eigene Bauteile, im Slicer frei umzufärben
-    teile = [('Baum', Teil(gruen), F_GRUEN), ('Stern', Teil(stern), F_GOLD),
-             ('Kugeln rot', Teil(kugel_rot), F_ROT), ('Kugeln gold', Teil(kugel_gold), F_GOLD),
-             ('Linien', Teil(weisse_linien), F_WEISS)] + weitere
-    komplett = Teil(ganz)                # alles in einem Stück, für eine einzelne STL
+    v = lambda k: k.simplify(VEREINFACHUNG)
+    if mit_geschenken:
+        weitere = [('Geschenke', Teil(v(weiss)), F_WEISS), ('Schleifen', Teil(v(rot)), F_ROT)]
+    teile = [('Baum', Teil(v(gruen)), F_GRUEN), ('Stern', Teil(v(stern)), F_GOLD),
+             ('Kugeln rot', Teil(v(kugel_rot)), F_ROT), ('Kugeln gold', Teil(v(kugel_gold)), F_GOLD),
+             ('Linien', Teil(v(weisse_linien)), F_WEISS)] + weitere
+    komplett = Teil(ganz.simplify(VEREINFACHUNG))                # alles in einem Stück, für eine einzelne STL
 
     assert stuecke(duschkopf) == 1 and duschkopf.status() == mf.Error.NoError, 'Duschkopf nicht einteilig'
 
@@ -760,6 +765,8 @@ if __name__ == '__main__':
     for x in sys.argv[1:]:
         if x.startswith('--duesen-d='):
             DUESE_D = float(x.split('=', 1)[1])
+        if x.startswith('--vereinfachung='):
+            VEREINFACHUNG = float(x.split('=', 1)[1])
         if x.startswith('--kopf='):
             KOPF_S = float(x.split('=', 1)[1])
     if abs(KOPF_S - 1) > 1e-9:

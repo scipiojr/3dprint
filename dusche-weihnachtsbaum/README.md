@@ -133,8 +133,11 @@ Die Bemalung (paint_color) des Originals wird nicht mehr verwendet. Jede Farbe i
 | `flush_into_infill` | an | Spülmaterial beim Farbwechsel in die Füllung (unsichtbar, vor allem im Griff) |
 | `flush_into_support` | an | Spülmaterial in die Stützen |
 | `flush_into_objects` | aus | kein Zusatzobjekt zum Spülen |
+| `layer_height` | 0,28 mm | weniger Lagen = weniger Farbwechsel (siehe Druckzeit) |
 
 Stützen-Bauteile in der 3MF: **Blocker** in Kammer, Bohrung und Geschenkkammern (dort wären Stützen nicht entfernbar) und ein **Verstärker** (`Stuetzen-Verstaerker Stecker und Hals`, Untertyp `support_enforcer`) unter dem Stecker (Bund 1,65 mm über dem Bett) und unter dem Hals (Unterseite z = −8). Eine lagenweise Überhangprüfung (30°) fand außerhalb der Blocker nur diese beiden Stellen und ein paar mm² am Fußrand.
+
+**Druckzeit.** Mit 0,2-mm-Lagen dauerte der Druck fast 13 h, davon grob 10 h Farbwechsel: Kugeln, Linien, Schleifen und Kartons liegen auf der schrägen Oberseite und ziehen sich durch fast alle Lagen, in 81 von 107 Lagen sind alle 4 Farben. Gezählte Wechsel: Geschenke 295 → 212, Standard 234 → 169 bei 0,28 mm (geschätzt ~9,5 h). Weitere Hebel: alle Kugeln in einer Farbe (Geschenke 0,28 mm: 170 Wechsel); Spülfaktor im Slicer auf etwa 0,7–0,8 senken (vorsichtig bei Wechseln zu Weiß). Linien weglassen spart fast nichts, weil Weiß durch die Kartons ohnehin in den Lagen ist. Feine Teile bei 0,28 mm: Linien (0,6 mm) und Farbschicht (0,8 mm) bekommen 2–3 Lagen, die 0,5-mm-Erhebung der Schleifen etwa 2 Lagen.
 
 Der **Spülturm** (Prime Tower) und die Spülmengen sind Projekteinstellungen, die eine 3MF ohne Druckerprofil nicht mitbringt. Empfehlung: Spülturm an (im Original 35 mm breit), Spülmengen aus der Tabelle des Slicers. Weil in Füllung und Stützen gespült wird, kann der Slicer einen Teil der Spülmenge dort unterbringen; der Rest geht in den Turm bzw. in den Abfallschacht (Kobra S1).
 
@@ -167,4 +170,5 @@ Der **Spülturm** (Prime Tower) und die Spülmengen sind Projekteinstellungen, d
 - 15.12.2026: Farben als eigene Bauteile (Stern, Kugeln rot/gold, Linien, Geschenke ganz, Schleifen leicht erhaben mit gerundeter Kante); Bemalung entfällt. Halsschnitt 0,1 mm verschoben (vorher 12 nicht-mannigfaltige Kanten). Skript läuft mit manifold3d 4.
 - 15.12.2026, später: Kopf (Baum ab Fußrand) in x/y um 1,3 vergrößert, Griff unverändert; Kugeln haben Vorrang vor der mitgewachsenen Schleife.
 - 15.12.2026, Nachmittag: Bänder rundum um die Kartons; Objekteinstellungen für Stützen und Spülen; Stützen-Verstärker unter Stecker und Hals.
+- 15.12.2026: Lagenhöhe 0,28 mm als Objekteinstellung (Druckzeit).
 - Noch nicht gedruckt erprobt. Die Steckermaße sind die des vorhandenen Adapters, nur die Drucklage ist anders (liegend statt stehend).

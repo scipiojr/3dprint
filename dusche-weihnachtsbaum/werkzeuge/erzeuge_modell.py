@@ -574,6 +574,9 @@ OBJEKT_EINSTELLUNGEN = {
     'enable_support': '1', 'support_type': 'tree(auto)', 'support_on_build_plate_only': '1',
     'support_threshold_angle': '30', 'support_filament': '1', 'support_interface_filament': '1',
     'flush_into_infill': '1', 'flush_into_support': '1', 'flush_into_objects': '0',
+    # 0,28 statt 0,2 mm: Fast die ganze Druckzeit sind Farbwechsel (in fast jeder Lage 3-4 Farben);
+    # weniger Lagen = weniger Wechsel (Geschenke 295 -> 212, Standard 234 -> 169)
+    'layer_height': '0.28',
 }
 
 

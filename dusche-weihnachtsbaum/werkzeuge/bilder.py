@@ -151,7 +151,7 @@ def innenraum(ordner, datei):
     for e in sb.discrete:
         ax.fill(e[:, 0], e[:, 2], color="tab:blue", alpha=0.25, lw=0)
         ax.plot(e[:, 0], e[:, 2], color="tab:blue", lw=0.6)
-    ax.set_aspect("equal"); ax.set_xlim(-30, 125)
+    ax.set_aspect("equal"); ax.set_xlim(-30, 160)
     ax.set_title("Längsschnitt y = 0: blau = Stützen-Blocker in der Kammer (Pfosten Ø 1,5 mm stehen unverändert)", fontsize=8)
     ax.tick_params(labelsize=6)
     fig.tight_layout(); fig.savefig(datei); plt.close(fig)
@@ -162,15 +162,15 @@ if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     innenraum(ordner, out / "innenraum.png")
     einfach, mit = teile(ordner, False), teile(ordner, True)
-    alles = np.array([[-122, -43, -11], [122, 43, 11]])
+    alles = np.array([[-142, -57, -11], [142, 57, 11]])
     ansicht(einfach, out / "uebersicht.png", 35, -60, alles, (8, 5))
     ansicht(mit, out / "geschenke.png", 55, -70, alles, (9, 4.6), licht=(-0.3, -0.5, 1))
     def ausschnitt(n, m, c, x0, x1):
         i = np.nonzero((m.triangles_center[:, 0] > x0) & (m.triangles_center[:, 0] < x1))[0]
         return n, m.submesh([i], append=True), c[i]
-    nah = [ausschnitt(n, m, c, -35, 30) for n, m, c in mit
-           if ((m.triangles_center[:, 0] > -35) & (m.triangles_center[:, 0] < 30)).any()]
+    nah = [ausschnitt(n, m, c, -45, 35) for n, m, c in mit
+           if ((m.triangles_center[:, 0] > -45) & (m.triangles_center[:, 0] < 35)).any()]
     ansicht(nah, out / "geschenke_draufsicht.png", 90, -90,
-            np.array([[-35, -43, -11], [30, 43, 11]]), (6.5, 8), licht=(0.2, -0.3, 1))
+            np.array([[-45, -57, -11], [35, 57, 11]]), (6.5, 8.5), licht=(0.2, -0.3, 1))
     schnitt(einfach[0][1], out / "schnitt.png")
     ansicht(mit, out / "unterseite.png", -55, -70, alles, (9, 4.6), licht=(-0.3, -0.5, -1))

@@ -2,6 +2,8 @@
 
 Der „Xmas tree shower head“ von QuiqueCrimson (MakerWorld, Profil „Decorated“) hat am Griffende einen 1/2"-Außengewindezapfen für den Duschschlauch. In dieser Version ist der Zapfen durch den Stecker der **Hansgrohe-Schnellkupplung (Quick Connect 28346000)** ersetzt, und der eckige Griff ist rund. Der Duschkopf klickt damit direkt in die Kupplung am Schlauch, ohne Zwischenadapter. Gedruckt wird auf einem **Anycubic mit ACE (4 Farben)**.
 
+**Kopf vergrößert (15.12.2026):** Der Baum ist in x/y um den Faktor 1,3 größer als im Original (`KOPF_S`, Aufruf `--kopf=1.3`; `--kopf=1` ergibt die Originalgröße). Vergrößert wird ab der Unterkante des Fußrands, Griff, Hals und Stecker bleiben gleich, die Höhe (21,25 mm) auch. Der Baum wird dadurch etwa 35 mm länger und 25 mm breiter. Kugeln, Linien, Stern, Geschenke (Karton 33,8 mm, Bänder, Schleife, Düsenraster, Zulauf) und das Ende der Bohrung wachsen mit. Die Düsen im Baum werden mit vergrößert (ø 1,5 → 1,95) und dann auf ø 2,0 aufgebohrt.
+
 Es gibt zwei Varianten:
 
 - **Standard:** runder Griff, Schnellkupplung.
@@ -106,7 +108,7 @@ Die Bemalung (paint_color) des Originals wird nicht mehr verwendet. Jede Farbe i
 | Stern | 3 Gold | die ganze 5-mm-Sternplatte an der Spitze, vom Bett bis oben (Umriss bei z = −5,9 abgenommen) |
 | Kugeln rot | 2 Rot | 4 Kugelkappen (r ≈ 2,5) |
 | Kugeln gold | 3 Gold | 5 Kugelkappen |
-| Linien | 4 Weiß | 1,2 mm breite, 0,6 mm tiefe Linie auf dem Randwulst jeder Tannenebene (Mitte x = −1, 29, 59), über die ganze Breite |
+| Linien | 4 Weiß | 1,2 mm breite, 0,6 mm tiefe Linie auf dem Randwulst jeder Tannenebene (Mitte im Original x = −1, 29, 59, mit dem Kopf umgerechnet), über die ganze Breite |
 | Geschenke | 4 Weiß | beide Kartons ganz (nur Geschenk-Variante) |
 | Schleifen | 2 Rot | Bänder und Schleifen, leicht erhaben (nur Geschenk-Variante) |
 
@@ -116,11 +118,11 @@ Die Bemalung (paint_color) des Originals wird nicht mehr verwendet. Jede Farbe i
 
 **Allgemein**
 - Die Druckeinstellungen des Originals (Bambu X1C, 19 Filamente) sind nicht in der 3MF. Anycubic Slicer Next nimmt beim Öffnen das eigene Drucker- und Filamentprofil.
-- Das Modell ist 242,9 × 85 × 21,25 mm groß. Es passt auf 250er-Betten (Kobra 3, Kobra S1), nicht auf 220er. Der Duschkopf ist ein geschlossenes, einteiliges Netz (`*_komplett.stl`), jedes Bauteil für sich ebenfalls geschlossen.
+- Das Modell ist 278,5 × 110,5 × 21,25 mm groß (Geschenk-Variante oben 0,1 mm mehr durch die erhabene Schleife). **Gerade passt es nicht auf ein 250er-Bett.** Um 45° gedreht braucht es nur 205 × 205 mm und passt auf Kobra 3 / Kobra S1 (250 × 250), mit Platz für den Spülturm. Der Duschkopf ist ein geschlossenes, einteiliges Netz (`*_komplett.stl`), jedes Bauteil für sich ebenfalls geschlossen.
 
 ## Druck
 
-- Lage wie im Original: flach, Baum liegend, Unterseite aufs Bett.
+- Lage wie im Original: flach, Baum liegend, Unterseite aufs Bett, **auf dem Bett um 45° drehen** (sonst zu lang für 250 mm).
 - Im Slicer einstellen, weil die Einstellungen nicht mitkommen:
   - Im Projekt 4 Filamente anlegen und den ACE-Slots zuordnen (1 Grün, 2 Rot, 3 Gold, 4 Weiß). Fehlen Filamente, zeigt der Slicer die Bauteile in Filament 1.
   - **Stützen an**: Baum, nur vom Druckbett. In der Kammer verhindert der Blocker aus der 3MF jede Stütze; falls der Slicer den Blocker nicht übernimmt, im Slicer einen Stützen-Blocker über die Kammer legen (x = 7 … 92, y = ±29, z = −8,5 … 4).
@@ -147,4 +149,5 @@ Die Bemalung (paint_color) des Originals wird nicht mehr verwendet. Jede Farbe i
 - 12.11.2026, vierte Runde (Innenraum): Bohrung als Tropfen (selbsttragend), Stützen-Blocker für die Kammer in der 3MF. Kammer und Pfosten unverändert (Analyse siehe Innenraum).
 - 12.11.2026, abends: Modelle mit dem neu vermessenen Stecker (Commit ed41b63) neu erzeugt; Tropfenspitze im Stecker gekappt, Blocker in der Bohrung.
 - 15.12.2026: Farben als eigene Bauteile (Stern, Kugeln rot/gold, Linien, Geschenke ganz, Schleifen leicht erhaben mit gerundeter Kante); Bemalung entfällt. Halsschnitt 0,1 mm verschoben (vorher 12 nicht-mannigfaltige Kanten). Skript läuft mit manifold3d 4.
+- 15.12.2026, später: Kopf (Baum ab Fußrand) in x/y um 1,3 vergrößert, Griff unverändert; Kugeln haben Vorrang vor der mitgewachsenen Schleife.
 - Noch nicht gedruckt erprobt. Die Steckermaße sind die des vorhandenen Adapters, nur die Drucklage ist anders (liegend statt stehend).

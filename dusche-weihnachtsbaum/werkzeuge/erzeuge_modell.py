@@ -308,12 +308,13 @@ def ellipse(cx, cy, a, b, winkel):
 def schleife(yc):
     """Aufgemalte Schleife: Knoten an der Deckelkante, zwei Schlaufen schräg nach oben auf den untersten Ast."""
     xk = X_DECKEL - 0.8
-    teile = [Point(xk, yc).buffer(2.6, 48)]
+    k = SCHLEIFE_S
+    teile = [Point(xk, yc).buffer(2.6 * k, 48)]
     for s in (1, -1):
         w = s * 50                              # 50° gegen die Baumachse, je eine Seite
         r = np.radians(w)
-        cx, cy = xk + 6.2 * np.cos(r), yc + 6.2 * np.sin(r)
-        teile.append(ellipse(cx, cy, 6.6, 3.8, w).difference(ellipse(cx, cy, 4.6, 1.8, w)))
+        cx, cy = xk + 6.2 * k * np.cos(r), yc + 6.2 * k * np.sin(r)
+        teile.append(ellipse(cx, cy, 6.6 * k, 3.8 * k, w).difference(ellipse(cx, cy, 4.6 * k, 1.8 * k, w)))
     return unary_union(teile)
 
 
@@ -334,7 +335,7 @@ def geschenke_2d():
 def woelbung(baum):
     """Oberseite des Baumfußes z = f(|y|), abgetastet bei x = X_PROFIL (Strahlen von oben)."""
     m = trimesh.Trimesh(*(lambda g: (np.asarray(g.vert_properties)[:, :3], np.asarray(g.tri_verts)))(baum.to_mesh()))
-    ys = np.arange(0, 45.01, 0.25)
+    ys = np.arange(0, 70.01, 0.25)
     z = np.full(len(ys), np.nan)
     orte, strahl, _ = m.ray.intersects_location(np.c_[np.full(len(ys), X_PROFIL), ys, np.full(len(ys), 50.0)],
                                                 np.tile([0, 0, -1.0], (len(ys), 1)))
@@ -458,12 +459,12 @@ def stern_bereich(baum):
     s = m.section(plane_origin=[0, 0, Z_STERN_SCHNITT], plane_normal=[0, 0, 1])
     flaechen = [Polygon(e[:, :2]).buffer(0) for e in s.discrete if len(e) > 3]
     stern = max(flaechen, key=lambda p: p.centroid.x)
-    assert stern.centroid.x > 95 and 300 < stern.area < 600, ('Stern nicht gefunden', stern.centroid, stern.area)
+    assert stern.centroid.x > 95 and STERN_FLAECHE[0] < stern.area < STERN_FLAECHE[1], ('Stern nicht gefunden', stern.centroid, stern.area)
     return extrudiere_z(stern.buffer(0.05), Z_BETT - 1, Z_OBEN + 1)
 
 
 def kugel_bereich(c, r):
-    k = mf.Manifold.sphere(r + KUGEL_ZUGABE, 64).translate(list(c))
+    k = mf.Manifold.sphere(r + KUGEL_ZUGABE, 64).scale([KOPF_S, KOPF_S, 1]).translate(list(c))
     return k ^ quader(-200, 200, z0=c[2] - KUGEL_TIEFE, z1=50)
 
 
@@ -473,7 +474,7 @@ def linien(ganz):
     bander = [haut ^ quader(x - LINIE_B / 2, x + LINIE_B / 2, z0=z0, z1=50) for x, z0 in zip(LINIEN_X, LINIEN_Z0)]
     # Ebene 1: außerhalb der Bohrung (|y| > 6) darf die Linie weiter hinunter bis an die Außenkante
     for s_ in (1, -1):
-        y0, y1 = (6, 100) if s_ > 0 else (-100, -6)
+        y0, y1 = (8, 100) if s_ > 0 else (-100, -8)   # Bohrung im Fußrand (mit dem Kopf verbreitert) aussparen
         bander.append(haut ^ quader(LINIEN_X[0] - LINIE_B / 2, LINIEN_X[0] + LINIE_B / 2, y0, y1, z0=-7.5, z1=50))
     return mf.Manifold.batch_boolean(bander, mf.OpType.Add)
 
@@ -560,10 +561,55 @@ def model_settings(teile, haupt, name):
     return ''.join(t)
 
 
+# ---------------- Kopfgröße ----------------
+KOPF_S = 1.3            # Baum (Kopf) in x/y vergrößert, ab der Unterkante des Fußrands (X_FUSS); Griff, Hals und
+                        # Höhe (z) bleiben. 1,3 ergibt etwa +35 mm Länge und +25 mm Breite. Per --kopf= änderbar.
+
+
+def kopf_x(x):
+    return X_FUSS + (x - X_FUSS) * KOPF_S
+
+
+def kopf_skalieren(baum):
+    """Baum ab X_FUSS in x und y um KOPF_S vergrößern (Mitte y = 0); Hals davor unverändert.
+    Der Hals reicht 0,5 mm in den (vollen) Fußrand, damit beide Teile sicher verschmelzen."""
+    if abs(KOPF_S - 1) < 1e-9:
+        return baum
+    hals = baum ^ quader(-200, X_FUSS + 0.5)
+    kopf = (baum ^ quader(X_FUSS, 200)).translate([-X_FUSS, 0, 0]).scale([KOPF_S, KOPF_S, 1]).translate([X_FUSS, 0, 0])
+    return hals + kopf
+
+
+def konstanten_skalieren():
+    """Alle Maße, die am Baum hängen, auf den vergrößerten Kopf umrechnen."""
+    global X_DECKEL, X_PROFIL, X_BOHR_ENDE, LINIEN_X, KUGELN, DUESE_D_ORIGINAL, KANTE, BAND, DUESEN_X, DUESEN_Y
+    global PFOSTEN_X, PFOSTEN_Y, KANAL_X, SCHLEIFE_S, STERN_FLAECHE
+    s = KOPF_S
+    xd_alt = X_DECKEL
+    X_DECKEL, X_PROFIL, X_BOHR_ENDE = kopf_x(X_DECKEL), kopf_x(X_PROFIL), kopf_x(X_BOHR_ENDE)
+    LINIEN_X = [kopf_x(x) for x in LINIEN_X]
+    KUGELN = [((kopf_x(c[0]), c[1] * s, c[2]), r, f) for c, r, f in KUGELN]
+    DUESE_D_ORIGINAL = DUESE_D_ORIGINAL * s          # Düsen und Pfosten im Baum werden mit vergrößert
+    # Geschenke wachsen mit (Anker: Deckelkante x und Griffmantel y)
+    gx = lambda x: X_DECKEL + (x - xd_alt) * s
+    gy = lambda y: Y_INNEN + (y - Y_INNEN) * s
+    KANTE, BAND = KANTE * s, BAND * s
+    DUESEN_X, DUESEN_Y = [gx(x) for x in DUESEN_X], [gy(y) for y in DUESEN_Y]
+    PFOSTEN_X, PFOSTEN_Y = [gx(x) for x in PFOSTEN_X], [gy(y) for y in PFOSTEN_Y]
+    KANAL_X = gx(KANAL_X)
+    SCHLEIFE_S = s
+    STERN_FLAECHE = (300 * s * s, 600 * s * s)
+
+
+SCHLEIFE_S = 1.0
+STERN_FLAECHE = (300, 600)
+
+
 # ---------------- Ablauf ----------------
 def main(quelle, ziel, mit_geschenken):
     os.makedirs(ziel, exist_ok=True)
     baum, baum_id, farbe = lade_original(zipfile.ZipFile(quelle).read(OBJ))
+    baum = kopf_skalieren(baum)
 
     # Hals und Baum bleiben; Schnitt 0,1 mm hinter X_HALS, sonst treffen sich Schnittebene, Griffzylinder
     # und Halsflanke in einem Punkt (nicht-mannigfaltige Kanten)
@@ -612,6 +658,10 @@ def main(quelle, ziel, mit_geschenken):
     assert stuecke(kugel_rot) == 4 and stuecke(kugel_gold) == 5, (stuecke(kugel_rot), stuecke(kugel_gold))
     belegt = stern + kugel_rot + kugel_gold
     if mit_geschenken:
+        # Kugeln haben Vorrang vor Schleife und Karton (die größere Schleife reicht bis an eine Kugel)
+        rot = saeubern(rot - stern - kugel_rot - kugel_gold)
+        weiss = saeubern(weiss - stern - kugel_rot - kugel_gold)
+        weitere = [('Geschenke', Teil(weiss), F_WEISS), ('Schleifen', Teil(rot), F_ROT)]
         belegt = belegt + weiss + rot
     weisse_linien = saeubern(linien(ganz) - belegt)
     gruen = ganz
@@ -665,4 +715,8 @@ if __name__ == '__main__':
     for x in sys.argv[1:]:
         if x.startswith('--duesen-d='):
             DUESE_D = float(x.split('=', 1)[1])
+        if x.startswith('--kopf='):
+            KOPF_S = float(x.split('=', 1)[1])
+    if abs(KOPF_S - 1) > 1e-9:
+        konstanten_skalieren()
     main(a[0], a[1], '--geschenke' in sys.argv)

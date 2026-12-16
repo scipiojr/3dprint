@@ -221,6 +221,77 @@ def duesen_freiraum(baum, pts):
     return frei
 
 
+PFOSTEN_ZIEL = 4.6      # mm: größter Abstand eines Deckenpunkts zum nächsten Pfosten/zur Wand (Original 4,8;
+                        # nach der Vergrößerung 9,8 -> Decke hing bei 0,28-mm-Lagen durch)
+
+
+def zusatz_pfosten(duschkopf):
+    """Zusätzliche Pfosten in der Baumkammer, bis kein Deckenpunkt weiter als PFOSTEN_ZIEL von einem
+    Pfosten oder der Wand entfernt ist. Pfosten ø DUESE_D_ORIGINAL (wie die vorhandenen), stehen auf der
+    Düsenplatte und reichen 0,6 mm in die Decke; Düsen bleiben frei (Abstand >= 2,2 mm)."""
+    g = duschkopf.to_mesh()
+    m = trimesh.Trimesh(np.asarray(g.vert_properties)[:, :3], np.asarray(g.tri_verts), process=False)
+    z_k = X_PLATTE + 0.4
+    s = m.section(plane_origin=[0, 0, z_k], plane_normal=[0, 0, 1])
+    schleifen = [Polygon(e[:, :2]).buffer(0) for e in s.discrete if len(e) > 3]
+    aussen = max(schleifen, key=lambda p: p.area)
+    kammer = max([p for p in schleifen if p is not aussen and p.area > 500 and p.centroid.x > X_FUSS],
+                 key=lambda p: p.area)
+    pfosten = [p.centroid for p in schleifen if p.area < 6 and kammer.contains(p.representative_point())]
+    sp = m.section(plane_origin=[0, 0, (Z_BETT + X_PLATTE) / 2], plane_normal=[0, 0, 1])
+    duesen = [Polygon(e[:, :2]).centroid for e in sp.discrete if len(e) > 3 and Polygon(e[:, :2]).area < 6]
+    r_p = DUESE_D_ORIGINAL / 2
+    stuetzen = [(p.x, p.y) for p in pfosten]
+    gitter = [(x, y) for x in np.arange(kammer.bounds[0], kammer.bounds[2], 0.5)
+              for y in np.arange(kammer.bounds[1], kammer.bounds[3], 0.5) if kammer.contains(Point(x, y))]
+    G = np.array(gitter)
+    wand = np.array([kammer.exterior.distance(Point(x, y)) for x, y in gitter])
+    neu, gesperrt = [], np.zeros(len(G), bool)
+
+    def abstand():
+        S = np.array(stuetzen)
+        d = np.min(np.hypot(G[:, None, 0] - S[None, :, 0], G[:, None, 1] - S[None, :, 1]), axis=1) - r_p
+        return np.minimum(d, wand)
+
+    D = np.array([[p.x, p.y] for p in duesen])
+    for _ in range(200):
+        a = abstand()
+        a[gesperrt] = -1
+        i = int(np.argmax(a))
+        if a[i] <= PFOSTEN_ZIEL:
+            break
+        # gültiger Platz in der Nähe: frei von Düsen und Wand, möglichst nah am schlechtesten Punkt
+        ok = (np.min(np.hypot(G[:, None, 0] - D[None, :, 0], G[:, None, 1] - D[None, :, 1]), axis=1) >= 2.2) \
+            & (wand >= 1.5 + r_p) \
+            & ~((np.abs(G[:, 1] - ACHSE_Y) < 6.0) & (G[:, 0] < kammer.bounds[0] + 9.0))   # Mündung der Bohrung frei
+        kand = np.where(ok & (np.hypot(G[:, 0] - G[i, 0], G[:, 1] - G[i, 1]) <= 2.5))[0]
+        if len(kand) == 0:
+            gesperrt[i] = True
+            continue
+        j = kand[np.argmin(np.hypot(G[kand, 0] - G[i, 0], G[kand, 1] - G[i, 1]))]
+        x, y = G[j]
+        # Höhe: Decke und Oberseite rund um den Pfosten
+        o = np.array([[x + r_p * np.cos(w), y + r_p * np.sin(w), z_k] for w in np.linspace(0, 2 * np.pi, 9)])
+        loc, ri, _ = m.ray.intersects_location(o, np.tile([0, 0, 1.0], (len(o), 1)), multiple_hits=True)
+        hoehen = {}
+        for p_, k in zip(loc, ri):
+            hoehen.setdefault(k, []).append(p_[2])
+        if len(hoehen) < len(o):
+            gesperrt[i] = True
+            continue
+        decke = max(min(v) for v in hoehen.values())
+        oben = min(sorted(v)[1] if len(v) > 1 else 99 for v in hoehen.values())
+        z1 = min(decke + 0.6, oben - 0.5)
+        if z1 <= decke:
+            gesperrt[i] = True
+            continue
+        neu.append(mf.Manifold.cylinder(z1 - (X_PLATTE - 0.3), r_p, r_p, 24).translate([x, y, X_PLATTE - 0.3]))
+        stuetzen.append((x, y))
+    a = abstand()
+    print(f'Zusatzpfosten: {len(neu)} (vorhanden {len(pfosten)}), größter Abstand jetzt {a.max():.1f} mm')
+    return duschkopf + mf.Manifold.batch_boolean(neu, mf.OpType.Add) if neu else duschkopf
+
+
 def duesen_aufbohren(duschkopf, baum, d):
     """Düsen des Baums von ø 1,5 auf ø d aufbohren (nur in der Düsenplatte). Düsen, die dicht an der
     Kammerwand oder einem Pfosten sitzen, werden nur so weit aufgebohrt, wie der Platz reicht
@@ -577,6 +648,8 @@ OBJEKT_EINSTELLUNGEN = {
     # 0,28 statt 0,2 mm: Fast die ganze Druckzeit sind Farbwechsel (in fast jeder Lage 3-4 Farben);
     # weniger Lagen = weniger Wechsel (Geschenke 295 -> 212, Standard 234 -> 169)
     'layer_height': '0.28',
+    # Oberseite tropfte: mehr geschlossene Decklagen (6 x 0,28 = 1,7 mm) und dichtere Füllung darunter
+    'top_shell_layers': '6', 'top_shell_thickness': '1.6', 'sparse_infill_density': '20%',
 }
 
 
@@ -661,6 +734,7 @@ def main(quelle, ziel, mit_geschenken):
     # Tropfenform der Bohrung (Decke selbsttragend) vom Steckerschaft bis zur Kammer
     duschkopf = duschkopf - bohrung_dach(X_BOHR_ANFANG, X_BOHR_ENDE)
     duschkopf = duesen_aufbohren(duschkopf, baum, DUESE_D)   # Düsen im Baum auf ø DUESE_D
+    duschkopf = zusatz_pfosten(duschkopf)                     # Kammerdecke enger stützen
     # Stern und Geschenke sind eigene Bauteile (ganz, auch Unterseite und Seiten). Im Slicer
     # bekommt jedes Teil sein Filament, und Malen/Füllen bleibt an der Bauteilgrenze stehen.
     sternprisma = stern_bereich(baum)

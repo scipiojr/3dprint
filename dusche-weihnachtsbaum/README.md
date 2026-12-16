@@ -134,6 +134,8 @@ Die Bemalung (paint_color) des Originals wird nicht mehr verwendet. Jede Farbe i
 | `flush_into_support` | an | Spülmaterial in die Stützen |
 | `flush_into_objects` | aus | kein Zusatzobjekt zum Spülen |
 | `layer_height` | 0,28 mm | weniger Lagen = weniger Farbwechsel (siehe Druckzeit) |
+| `top_shell_layers`, `top_shell_thickness` | 6, 1,6 mm | Oberseite tropfte bei 0,28 mm: mehr geschlossene Decklagen |
+| `sparse_infill_density` | 20 % | etwas dichtere Füllung unter den Decklagen |
 
 Stützen-Bauteile in der 3MF: **Blocker** in Kammer, Bohrung und Geschenkkammern (dort wären Stützen nicht entfernbar) und ein **Verstärker** (`Stuetzen-Verstaerker Stecker und Hals`, Untertyp `support_enforcer`) unter dem Stecker (Bund 1,65 mm über dem Bett) und unter dem Hals (Unterseite z = −8). Eine lagenweise Überhangprüfung (30°) fand außerhalb der Blocker nur diese beiden Stellen und ein paar mm² am Fußrand.
 
@@ -174,4 +176,5 @@ Der **Spülturm** (Prime Tower) und die Spülmengen sind Projekteinstellungen, d
 - 15.12.2026, Nachmittag: Bänder rundum um die Kartons; Objekteinstellungen für Stützen und Spülen; Stützen-Verstärker unter Stecker und Hals.
 - 15.12.2026: Lagenhöhe 0,28 mm als Objekteinstellung (Druckzeit).
 - 15.12.2026: Netze vereinfacht (Kobra S1 hing sich auf), 360 000 → 98 000 Dreiecke.
-- Noch nicht gedruckt erprobt. Die Steckermaße sind die des vorhandenen Adapters, nur die Drucklage ist anders (liegend statt stehend).
+- 16.12.2026: Oberseite tropfte. Ursache u. a.: Mit dem vergrößerten Kopf waren die Pfostenabstände in der Kammer mitgewachsen (größte freie Deckenspannweite 9,8 statt 4,8 mm). 51 Zusatzpfosten (`zusatz_pfosten()`, Ziel `PFOSTEN_ZIEL` = 4,6 mm, Düsen und Mündung der Bohrung frei), jetzt höchstens 5,1 mm (nur vor der Mündung). Dazu 6 Decklagen und 20 % Füllung als Objekteinstellung.
+- Gedruckt (Versuch 15.12.2026): erste Lage mit allen 4 Farben sauber; Abbrüche (Codes 10409/11504) lagen am Farbwechsel des Druckers, nicht an der Datei. Die Steckermaße sind die des vorhandenen Adapters, nur die Drucklage ist anders (liegend statt stehend).
